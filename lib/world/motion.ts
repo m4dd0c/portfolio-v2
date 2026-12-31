@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { handAt, legAt, rollAt } from "./swim";
 
 /** Things people do with their hands (or legs) besides walking and talking. */
-export type Act = "sit" | "pot" | "iron" | "water" | "hold" | "cheer" | "pour";
+export type Act = "sit" | "pot" | "iron" | "water" | "hold" | "cheer" | "pour" | /** One hand on the hip, the other wagging a finger */ "scold" | /** Hands on the head */ "aghast";
 
 /** Little things people do when nothing is going on, and how many seconds each takes. */
 export const IDLES = { stretch: 5, sway: 5.4, yawn: 3.4, look: 4.4, lace: 4, pet: 5.6 };
@@ -395,7 +395,7 @@ export function createMotion(rig: Rig) {
         quick = 14;
       }
       // Talking hands move from one gesture to the next, with pauses, not back and forth.
-      const free = chat.x * (act === "pot" || act === "hold" || act === "cheer" || (act === "water" && s > 0) || act === "pour" ? 0 : 1);
+      const free = chat.x * (act === "pot" || act === "hold" || act === "cheer" || act === "scold" || act === "aghast" || (act === "water" && s > 0) || act === "pour" ? 0 : 1);
       if (time > h.next || h.next > time + 4) {
         const lively = Math.random() < (s === (seed > 40 ? 1 : -1) ? 0.72 : 0.4);
         h.beat = { x: s * between(0.07, 0.27), y: between(0.12, 0.36), z: between(0.24, 0.38), on: lively ? between(0.75, 1) : between(0, 0.2) };
@@ -413,6 +413,15 @@ export function createMotion(rig: Rig) {
         [x, y, z] = [s * lerp(0.2 + wave * 0.035, apart, clap), lerp(0.88 - dip * 0.22, 0.36, clap), lerp(0.1 + wave * 0.03, 0.3, clap)];
         [px, py, pz] = [s, lerp(-0.2, -0.8, clap), lerp(0.3, -0.3, clap)];
         quick = 24;
+      }
+      if (act === "scold") {
+        [x, y, z] = s > 0 ? [0.17 + Math.sin(t * 9) * 0.035, 0.47 + Math.sin(t * 4.5) * 0.03, 0.36] : [-0.19, 0.045, 0.045];
+        [px, py, pz] = s > 0 ? [0.8, -0.8, -0.1] : [s, 0.15, -0.55];
+        quick = 14;
+      } else if (act === "aghast") {
+        [x, y, z] = [s * 0.125, 0.74 + breath * 0.01, 0.09];
+        [px, py, pz] = [s, -0.1, 0.25];
+        quick = 11;
       }
       // Hands for the idle moments
       const main = s > 0;

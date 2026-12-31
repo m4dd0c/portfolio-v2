@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { conversations, type NpcId } from "@/lib/world/dialogue";
+import type { Opening } from "@/lib/world/gossip";
 import type { World } from "@/lib/world/start";
 import type { MapFace } from "@/lib/world/map";
 import type { Volumes } from "@/lib/world/sound";
@@ -11,6 +12,7 @@ import css from "./ink.module.css";
 import Intro from "./intro";
 import PaperMap, { PLACES } from "./paper-map";
 import PlaceName from "./place-name";
+import Remark, { type RemarkPlacer } from "./remark";
 import Settings from "./settings";
 import SpeechBubble, { type Placer } from "./speech-bubble";
 
@@ -59,14 +61,15 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   // The hint sits over the planet, so it goes once it has been read.
   const [hint, setHint] = useState(false);
   const [place, setPlace] = useState<{ index: number; visit: number } | null>(null);
-  const [talking, setTalking] = useState<NpcId | null>(null);
+  const [talking, setTalking] = useState<{ id: NpcId; opening: Opening } | null>(null);
+  const placeRemark = useRef<RemarkPlacer>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     // three.js is large, so it loads after the page has painted.
     import("@/lib/world/start")
-      .then(({ start }) => start(host.current!, signFont, () => cancelled, { onArrive: () => setArrived(true), onBegin: () => setBegun(true), onNear: setNear, onPlace: (index) => setPlace((last) => ({ index, visit: (last?.visit ?? 0) + 1 })), onTalk: (id) => { setTalking(id); setMapOpen(false); }, onBubble: (bubble) => placeBubble.current?.(bubble) }))
+      .then(({ start }) => start(host.current!, signFont, () => cancelled, { onArrive: () => setArrived(true), onBegin: () => setBegun(true), onNear: setNear, onPlace: (index) => setPlace((last) => ({ index, visit: (last?.visit ?? 0) + 1 })), onTalk: (id, opening) => { setTalking(id && opening ? { id, opening } : null); setMapOpen(false); }, onRemark: (remark) => placeRemark.current?.(remark), onBubble: (bubble) => placeBubble.current?.(bubble) }))
       .then((created) => {
         if (cancelled) return created.dispose();
         world.current = created;
@@ -98,7 +101,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   }, []);
   const restart = useCallback(() => world.current?.restart(), []);
   const talk = useCallback(() => world.current?.talk(), []);
-  const endTalk = useCallback(() => world.current?.endTalk(), []);
+  const endTalk = useCallback((rudely: boolean) => world.current?.endTalk(rudely), []);
 
   const toggleDrone = useCallback((on: boolean) => {
     world.current?.fly(on);
@@ -195,6 +198,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       )}
       {flying && <Hint shown={hint} place="bottom-8" mouse="Drag or WASD to fly · scroll to zoom" touch="Drag to fly · pinch to zoom" />}
       <PlaceName name={place && PLACES[place.index].name} visit={place?.visit} hidden={mapOpen || flying || talking !== null} />
+      <Remark place={placeRemark} hidden={state !== "ready" || mapOpen} />
       <SpeechBubble place={placeBubble} hidden={state !== "ready" || mapOpen} onTalk={talk} />
       {near && !talking && !mapOpen && (
         <InkButton key={near} tone="sun" seed={6} tabIndex={-1} onClick={talk} className={`${centred} bottom-8 px-6 py-2.5 text-xl pointer-coarse:bottom-32`}>
@@ -203,7 +207,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
           <Key>E</Key>
         </InkButton>
       )}
-      {talking && <DialogueBox key={talking} who={talking} onClose={endTalk} />}
+      {talking && <DialogueBox key={talking.id} who={talking.id} opening={talking.opening} onClose={endTalk} />}
       {title && <Intro {...title} onBegin={enter} onRestart={restart} />}
       {state !== "ready" && (
         <p className="absolute inset-0 grid place-items-center text-lg" role="status">

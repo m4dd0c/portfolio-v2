@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { InkButton, Key, Paper } from "./ink";
 import css from "./ink.module.css";
 import { conversations, type NpcId } from "@/lib/world/dialogue";
+import type { Opening } from "@/lib/world/gossip";
 
 /** One line of conversation, typed out, with replies to choose from. Remount it per line. */
 function Line({ text, replies, onReply }: { text: string; replies: { say: string; next?: string }[]; onReply: (next?: string) => void }) {
@@ -60,12 +61,12 @@ function Line({ text, replies, onReply }: { text: string; replies: { say: string
   );
 }
 
-export default function DialogueBox({ who, onClose }: { who: NpcId; onClose: () => void }) {
-  const [line, setLine] = useState("start");
-  const { name, role, lines } = conversations[who];
+export default function DialogueBox({ who, opening, onClose }: { who: NpcId; opening: Opening; onClose: (rudely: boolean) => void }) {
+  const [line, setLine] = useState(opening.first);
+  const { name, role } = conversations[who];
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose(true);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -81,10 +82,10 @@ export default function DialogueBox({ who, onClose }: { who: NpcId; onClose: () 
         <Paper tone="brick" seed={7} />
         {name} <span className="opacity-80">{role}</span>
       </h2>
-      <button type="button" onClick={onClose} aria-label="End conversation" className="absolute top-2 right-3 grid size-9 place-items-center rounded-full text-xl hover:bg-[#f0cf9d]">
+      <button type="button" onClick={() => onClose(true)} aria-label="End conversation" className="absolute top-2 right-3 grid size-9 place-items-center rounded-full text-xl hover:bg-[#f0cf9d]">
         ×
       </button>
-      <Line key={line} {...lines[line]} onReply={(next) => (next ? setLine(next) : onClose())} />
+      <Line key={line} {...opening.lines[line]} onReply={(next) => (next ? setLine(next) : onClose(false))} />
     </section>
   );
 }

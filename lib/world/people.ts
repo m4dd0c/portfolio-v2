@@ -61,7 +61,7 @@ export function createPeople(sites: Site[], material: THREE.Material) {
     sites[k].root.add(stand);
     if (id === "presser") person.hands[1].add(new Kit().box(0.13, 0.09, 0.24, "#4b3a55", { at: [0, -0.33, 0.02] }).tube(0.015, 0.015, 0.16, "#9a5f3c", { at: [0, -0.26, 0.02], rot: [Math.PI / 2, 0, 0] }).mesh(material));
     if (id !== "bhai") sites[k].block(x, z, 0.4, 0.4, 1.7 + y);
-    return { id, position: stand.position, stand, person, chai, talking: 0, turning: 0, phase: i * 2.3 };
+    return { id, position: stand.position, stand, person, chai, talking: 0, speaking: 0, turning: 0, phase: i * 2.3 };
   });
 
   return {
@@ -79,12 +79,13 @@ export function createPeople(sites: Site[], material: THREE.Material) {
       }
       return best;
     },
+    all: people,
     get: (id: NpcId) => people.find((p) => p.id === id)!,
     update(player: THREE.Vector3, talkingTo: NpcId | null, time: number, dt: number) {
       for (const p of people) {
         const d = p.position.distanceTo(player);
         if (d > 45) continue;
-        const talking = p.id === talkingTo;
+        const talking = p.id === talkingTo || time < p.speaking;
         p.talking += ((talking ? 1 : 0) - p.talking) * (1 - Math.exp(-dt * 6));
         const { rotation } = p.person.object, act = ACTS[p.id];
         // Eyes and head find the player first. The feet only follow in a conversation, or when it gets uncomfortable.

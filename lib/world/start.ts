@@ -5,6 +5,7 @@ import { createCat } from "./cat";
 import type { NpcId } from "./dialogue";
 import { createCrowd } from "./crowd";
 import { createDrone } from "./drone";
+import { openingFor, type Opening } from "./gossip";
 import { createHorizon } from "./horizon";
 import { InkPipeline } from "./ink";
 import { createInput } from "./input";
@@ -13,6 +14,8 @@ import { SCOOTER } from "./layout";
 import { drawMap, locate, type MapFace, type Whereabouts } from "./map";
 import { skyMaterial, toon, world } from "./materials";
 import { createLull } from "./lull";
+import { createMemory } from "./memory";
+import { createNotice } from "./notice";
 import { createPeople } from "./people";
 import { occupied } from "./physics";
 import { createPigeons } from "./pigeons";
@@ -51,6 +54,8 @@ const SAVE_SECONDS = 2;
 /** Whose head the speech bubble is over, if anyone's, and where its tail should point, in pixels. */
 export type Bubble = { id: NpcId | null; x: number; y: number };
 
+export type Spoken = { text: string | null; x: number; y: number };
+
 export type Events = {
   /** The fall from space is over. */
   onArrive: () => void;
@@ -59,11 +64,14 @@ export type Events = {
   onNear: (id: NpcId | null) => void;
   /** The player has settled in another district, by index. Also once on landing. */
   onPlace: (district: number) => void;
-  onTalk: (id: NpcId | null) => void;
+  /** With what they say first, which depends on what they know about you. */
+  onTalk: (id: NpcId | null, opening?: Opening) => void;
+  /** Somebody says something in passing. Every frame, always with the same object; no text means silence. */
+  onRemark: (remark: Readonly<Spoken>) => void;
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
 };
-export type World = { /** Leaves the title for the street. */ enter: () => void; /** There is a saved place to go back to. */ returning: boolean; /** Came by a link, so there was no title. */ landed: boolean; talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; dispose: () => void };
+export type World = { /** Leaves the title for the street. */ enter: () => void; /** There is a saved place to go back to. */ returning: boolean; /** Came by a link, so there was no title. */ landed: boolean; talk: () => void; /** `rudely`: walked off before the end. */ endTalk: (rudely?: boolean) => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; dispose: () => void };
 
 /** Builds the planet inside `host`. */
 export async function start(host: HTMLElement, signFont: string, isCancelled: () => boolean, events: Events): Promise<World> {
@@ -152,6 +160,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const cat = createCat(characters, solids, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) }, (p, along) => spray.splash(p, 0.3, along), saved?.cat);
   const ball = createBall(characters, solids, toPlanet(TAPRI, 3.4, 9.2));
   planet.add(cat.object, cat.loot, ball.object);
+  const memory = createMemory();
+  const notice = createNotice(memory, player, crowd.neighbours, people);
   const lull = createLull(player, cat, planet);
 
   const pipeline = new InkPipeline(renderer);
@@ -209,10 +219,12 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     begin();
     talkingTo = near;
     input.enabled = false;
-    events.onTalk(talkingTo);
+    events.onTalk(talkingTo, openingFor(talkingTo, memory));
   };
-  const endTalk = () => {
+  const endTalk = (rudely = false) => {
     if (!talkingTo) return;
+    memory.meet(talkingTo);
+    if (rudely) memory.did("rude", "", [talkingTo]);
     talkingTo = null;
     input.enabled = true;
     view.sinceLook = 0;
@@ -437,10 +449,12 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   };
 
   // A bubble over whoever is close enough to talk to
+  const spoken: Spoken = { text: null, x: 0, y: 0 };
   const bubble: Bubble = { id: null, x: 0, y: 0 };
   const updateBubble = () => {
     bubble.id = null;
-    if (near && !talkingTo && !drone.airborne) {
+    // Not while they are saying something out loud anyway.
+    if (near && !talkingTo && !drone.airborne && notice.remark?.head !== people.get(near).person.head) {
       people.get(near).person.head.getWorldPosition(probe);
       // Up is away from the middle of the planet.
       probe.addScaledVector(direction.copy(probe).sub(planet.position).normalize(), 0.52).project(camera);
@@ -452,6 +466,18 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
       }
     }
     events.onBubble(bubble);
+
+    spoken.text = null;
+    if (notice.remark) {
+      notice.remark.head.getWorldPosition(probe);
+      probe.addScaledVector(direction.copy(probe).sub(planet.position).normalize(), 0.42).project(camera);
+      if (probe.z < 1 && Math.abs(probe.x) < 1.1 && Math.abs(probe.y) < 1.3) {
+        spoken.text = notice.remark.text;
+        spoken.x = (probe.x * 0.5 + 0.5) * host.clientWidth;
+        spoken.y = Math.max((0.5 - probe.y * 0.5) * host.clientHeight, 96);
+      }
+    }
+    events.onRemark(spoken);
   };
 
   /** Shows what a click would do: turn the view, or reach for the cat or whoever is close enough to talk to. */
@@ -492,6 +518,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     ahead.set(Math.sin(player.heading), 0, Math.cos(player.heading)).applyQuaternion(inverse.copy(planet.quaternion).invert());
     cat.update({ player: player.position, playerSpeed: player.speed, ahead, ball }, time, dt);
     ball.update(player.position, player.speed, dt);
+    notice.update(arrival === 1 && !waiting && !drone.airborne && !talkingTo, moving, cat.awake, time, dt);
     people.update(player.position, talkingTo, time, dt);
     crowd.update(player.position, planet.worldToLocal(probe.copy(camera.position)), time, dt, drone.airborne);
     pigeons.update(view.yaw + Math.PI, time, dt);
@@ -544,6 +571,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     restart() {
       leaving = true;
       forget();
+      memory.forget();
       window.location.reload();
     },
     dispose() {

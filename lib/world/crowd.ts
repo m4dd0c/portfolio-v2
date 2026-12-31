@@ -105,6 +105,18 @@ const WALKING: [number, number, number][] = [
   [1.2, 0.7, 1], [-0.7, 1.9, -1], [1.2, 2.9, 1], [-0.7, 4.0, -1], [1.2, 5.2, 1],
 ];
 
+/** What has just come over somebody: a gesture, turning to face you, or both. */
+export type Mood = { act?: Act; until: number; speaking: boolean };
+export type Neighbour = {
+  person: ReturnType<typeof createPerson>;
+  stand: THREE.Object3D;
+  kind: "standing" | "sitting" | "kid" | "walker";
+  mood: Mood | null;
+  /** Walkers only: how fast they are going, and until when they are trying to get away from you. */
+  speed: number;
+  hurry: number;
+};
+
 const AXIS = new THREE.Vector3(0, 0, 1);
 
 export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THREE.Material) {
@@ -124,7 +136,8 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     stand.add(person.object);
     planet.add(stand);
     sites[k].block(x, z, 0.36, 0.36, 1.7 + y);
-    return { person, stand, act, phase: i * 1.7 };
+    const kind: Neighbour["kind"] = act === "sit" ? "sitting" : own && KIDS.includes(own) ? "kid" : "standing";
+    return { person, stand, act, phase: i * 1.7, kind, mood: null as Mood | null, speed: 0, hurry: 0 };
   });
 
   const walkers = WALKING.map(([lane, angle, way], i) => {
@@ -132,7 +145,7 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     const stand = new THREE.Group();
     stand.add(person.object);
     planet.add(stand);
-    return { person, stand, lane, angle, way, pace: 1.0 + (i % 3) * 0.18, speed: 0 };
+    return { person, stand, lane, angle, way, pace: 1.0 + (i % 3) * 0.18, speed: 0, kind: "walker" as const, mood: null as Mood | null, hurry: 0 };
   });
   // A game of tag, round and round the meadow. The last one is "it".
   const tag = KIDS.slice(0, 4).map((kid, i) => {
@@ -169,16 +182,32 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     return { yaw, pitch: 0 };
   };
   const facing = new THREE.Vector3();
+  /** Turns the body to face you while a mood lasts, and back again after. */
+  const turnTo = (who: Neighbour, player: THREE.Vector3, time: number, dt: number) => {
+    if (who.mood && time > who.mood.until) who.mood = null;
+    const { rotation } = who.person.object;
+    let wanted = 0;
+    if (who.mood && who.kind !== "sitting") {
+      towards.copy(player).sub(who.stand.position).applyQuaternion(inverse.copy(who.stand.quaternion).invert());
+      wanted = Math.atan2(towards.x, towards.z);
+    }
+    const left = Math.atan2(Math.sin(wanted - rotation.y), Math.cos(wanted - rotation.y));
+    rotation.y += left * (1 - Math.exp(-dt * 5));
+    return who.mood;
+  };
 
   return {
+    /** Everyone who might have something to say about you. The children playing tag are too busy. */
+    neighbours: [...idle, ...walkers] as Neighbour[],
     /** `eye` is the camera, in planet space. */
     /** `above`: seen from the drone, so nobody is out of sight just for being far from the player. */
     update(player: THREE.Vector3, eye: THREE.Vector3, time: number, dt: number, above = false) {
       fromAbove = above;
       glances = 0;
-      for (const { person, stand, phase, act } of idle) {
+      for (const someone of idle) {
+        const { person, stand, phase, act } = someone, mood = turnTo(someone, player, time, dt);
         stand.visible = seen(stand.position, player, eye);
-        if (stand.visible) person.animate({ speed: 0, air: 0, squash: 0, talking: Math.max(0, Math.sin(time * 0.5 + phase)) * 0.7, act, gaze: act ? null : noticed(stand, player) }, time + phase, dt);
+        if (stand.visible) person.animate({ speed: 0, air: 0, squash: 0, talking: mood?.speaking ? 1 : Math.max(0, Math.sin(time * 0.5 + phase)) * 0.7, act: act === "sit" || act === "hold" ? act : mood?.act ?? act, gaze: mood && !(someone.kind === "sitting") ? { yaw: 0, pitch: 0 } : act && act !== "sit" ? null : noticed(stand, player) }, time + phase, dt);
       }
       const giveWay = tag.some((k) => k.stand.position.distanceTo(player) < 1.1);
       for (const [i, k] of tag.entries()) {
@@ -196,13 +225,14 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
         ahead.copy(player).sub(w.stand.position);
         // Politely stop rather than walk through the player.
         const blocked = ahead.length() < 1.3 && ahead.dot(facing) > 0;
-        w.speed += ((blocked ? 0 : w.pace) - w.speed) * (1 - Math.exp(-dt * 6));
+        const mood = turnTo(w, player, time, dt);
+        w.speed += ((blocked || mood ? 0 : time < w.hurry ? 2.5 : w.pace) - w.speed) * (1 - Math.exp(-dt * 6));
         w.angle += (w.speed * w.way * dt) / R;
         along(w.angle, w.lane, w.stand.position);
         along(w.angle + w.way * 0.02, w.lane, facing).sub(w.stand.position);
         standing(w.stand.position, facing, w.stand.quaternion);
         w.stand.visible = seen(w.stand.position, player, eye);
-        if (w.stand.visible) w.person.animate({ speed: w.speed, air: 0, squash: 0, talking: 0, gaze: noticed(w.stand, player) }, time + w.lane + w.pace * 9, dt);
+        if (w.stand.visible) w.person.animate({ speed: w.speed, air: 0, squash: 0, talking: mood?.speaking ? 1 : 0, act: mood?.act, gaze: mood ? { yaw: 0, pitch: 0 } : noticed(w.stand, player) }, time + w.lane + w.pace * 9, dt);
       }
     },
   };

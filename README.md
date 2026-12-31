@@ -46,9 +46,10 @@ Then open [localhost:3000/tapri](http://localhost:3000/tapri).
 
 - **Six districts** on one small planet: Tapri, Market, Old Town, Hill Side, Sea Side and Park.
 - **Eleven people to talk to**, and a crowd that gets on with its evening.
+- **Neighbours who notice.** Follow someone too long and they lose their temper. Jump off something high and people talk about it, even days later.
 - **A cat** that follows you, once you have woken it, and misbehaves.
 - **Sound and music made in code**, with no audio files.
-- **A saved place.** Your position and the cat's are kept in the browser's local storage, so you can carry on later.
+- **A saved place.** Your position, the cat's and what people remember about you are kept in the browser's local storage, so you can carry on later.
 - **Things hidden in plain sight.** Finding them is your job.
 
 To skip the title and start in a district, add its name to the address: `/tapri#market`, `#oldtown`, `#hill`, `#seaside` or `#park`. This replaces your saved place.
@@ -85,6 +86,7 @@ Good places to start in `lib/world/`:
 | What people say | `dialogue.ts` |
 | Who they are and where they stand | `people.ts` |
 | Movement and collision | `player.ts`, `physics.ts`, `swim.ts` |
+| What people notice and remember | `notice.ts`, `memory.ts`, `gossip.ts` |
 | The cat | `cat.ts` |
 | Shaders and ink lines | `materials.ts`, `ink.ts` |
 | Sound and music | `sound.ts`, `sound-beds.ts`, `music.ts` |

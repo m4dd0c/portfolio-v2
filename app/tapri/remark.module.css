@@ -1,0 +1,30 @@
+/* The outer box is moved by the engine; its origin is the tip of the tail. */
+.spot { position: absolute; top: 0; left: 0; width: 0; height: 0; will-change: transform; }
+.said {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  isolation: isolate;
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  color: #3a1f33;
+  transform-origin: 50% calc(100% + 12px);
+  transform: translateX(-50%) scale(0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.18s ease-in, opacity 0.18s, visibility 0s 0.18s;
+}
+.spot[data-shown] .said {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%);
+  transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .said, .spot[data-shown] .said { transform: translateX(-50%); transition: opacity 0.15s; }
+}
