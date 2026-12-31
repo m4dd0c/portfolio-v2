@@ -188,16 +188,17 @@ void main() {
     vec3 on = normalize(vP), stream;
     float land = shore(on, stream);
     vec3 far = abs(on);
-    bool hillside = -on.x > max(far.y, far.z), seaside = on.z > max(far.x, far.y);
+    bool hillside = -on.x > max(far.y, far.z);
     float lawn = fbm(vP * 0.33 + 21.0) * 0.75 + noise(vP * 2.2) * 0.25;
     vec3 grass = mix(vec3(0.29, 0.41, 0.17), vec3(0.21, 0.35, 0.16), smoothstep(0.52, 0.53, fbm(vP * 0.6 + 4.0)));
     base = mix(base, grass, smoothstep(0.395, 0.405, lawn) * step(0.55, land + noise(vP * 3.0) * 0.4));
-    float bayside = seaside ? bay(on) : 1000.0;
-    if ((hillside || seaside) && (land < 2.2 || bayside < 14.4)) {
-      // Sand: a wide beach on the bay, a thin strip along the rest, darker where the water has just been.
+    float bayside = bay(on);
+    if ((hillside && land < 2.2) || bayside < 15.0) {
+      // Sand: a wide beach in front of the promenade, thinner round the bay and thinnest up the river, darker where the water has just been.
       float edge = (noise(vP * 1.3) - 0.5) * 0.9 + (noise(vP * 4.0) - 0.5) * 0.3;
-      bool paved = bayside > 3.8 && bayside < 14.4 && land > 1.0 + edge;
-      if (paved) {
+      float beach = sandy(on), front = smoothstep(3.0, 3.8, beach), behind = concrete(on, bayside);
+      // Along the promenade the edges are laid; everywhere else grass and sand creep over them.
+      if (behind > 0.0 && land > 1.0 + edge && min(PLANET * abs(asin(on.x)) - 13.3, 1.0) < edge) {
         // Big concrete slabs, so the flats stand on something solid.
         vec2 slab = vec2(asin(on.x), asin(on.y)) * PLANET / vec2(2.6, 2.2);
         vec2 f = fract(slab), g = min(f, 1.0 - f) * vec2(2.6, 2.2);
@@ -205,9 +206,9 @@ void main() {
         base *= 1.0 - 0.08 * smoothstep(0.58, 0.6, fbm(vP * 0.7 + 5.0));
         float joint = min(g.x, g.y), soft = length(fwidth(slab)) * 1.2 + 0.002;
         base *= 1.0 - 0.45 * (1.0 - smoothstep(0.014, 0.014 + soft, joint)) * (1.0 - smoothstep(12.0, 26.0, vDepth));
-      } else if (bayside < 3.8 || land < (seaside ? 1.3 : 0.55) + edge) {
+      } else if (bayside < beach + edge * (1.0 - front) || land < 0.55 + edge) {
         base = mix(vec3(0.80, 0.56, 0.31), vec3(0.72, 0.48, 0.26), smoothstep(0.52, 0.54, fbm(vP * 1.1 + 2.0)));
-        base *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.03, land - (seaside ? 0.55 : 0.2) - edge * 0.3 - 0.15 * sin(uTime * 0.9)));
+        base *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.03, land - (bayside < beach + 0.5 ? 0.55 : 0.2) - edge * 0.3 - 0.15 * sin(uTime * 0.9)));
       }
     }
     if (land < 0.0) {

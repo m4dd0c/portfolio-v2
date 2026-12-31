@@ -1,9 +1,8 @@
 import * as THREE from "three";
 import { deckAt, hillAt } from "./land";
-import { districtAt, HILL, SEASIDE, toFlat } from "./planet";
+import { HILL, toFlat } from "./planet";
 import { inland, seaAt, shoreAt } from "./shore";
 
-export const RIM = { width: 0.32, height: 0.15 };
 /** How deep the river and the pond are: just below the knee. */
 export const DEPTH = 0.32;
 
@@ -22,17 +21,12 @@ export function heightAt(p: THREE.Vector3) {
   return flat ? Math.max(hillAt(flat.x, flat.z), deckAt(flat.x, flat.z)) : 0;
 }
 
-/** Whether the water here has a sandy edge rather than a stone one. */
-export const isNatural = (k: number) => k === HILL || k === SEASIDE;
-
-/** What feet stand on: hill, bridge, stone rim, or the bed sloping away under the water. */
+/** What feet stand on: hill, bridge, level ground, or the bed sloping away under the water. */
 export function bedAt(p: THREE.Vector3) {
   const height = heightAt(p);
   if (height > 0) return height;
   const bank = shoreAt(p);
-  if (bank > RIM.width) return 0;
-  const top = isNatural(districtAt(p)) ? 0 : RIM.height;
-  return bank > 0 ? top : THREE.MathUtils.lerp(top, -DEPTH, THREE.MathUtils.smoothstep(-bank, 0, 0.7));
+  return bank > 0 ? 0 : -DEPTH * THREE.MathUtils.smoothstep(-bank, 0, 0.7);
 }
 
 /** As close to the sea as anyone gets, in metres. */

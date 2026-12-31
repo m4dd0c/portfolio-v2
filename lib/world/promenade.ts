@@ -25,3 +25,9 @@ export function alongSea(x: number, inland: number) {
 export const BEACH = 3.05;
 /** The same, counted from the foot of the promenade instead of from the water. */
 export const alongWall = (x: number, inland: number) => alongSea(x, inland + BEACH);
+
+/** The path: along the bay behind the wall, then off at either end to the hill and to the market. */
+export function promenade(): [number, number][] {
+  const middle = Array.from({ length: 27 }, (_, i) => alongWall(-13 + i, 2.3)).map((p): [number, number] => [p.x, p.z]);
+  return [[-18.85, 0], ...middle, [18.85, 0]];
+}

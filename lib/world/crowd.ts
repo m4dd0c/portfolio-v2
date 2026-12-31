@@ -7,6 +7,7 @@ import { createPerson, type Look } from "./person";
 import { MARKET, HILL, PARK, TAPRI, orient, R, SEASIDE, standing, OLD_TOWN, toPlanet } from "./planet";
 import { alongWall } from "./promenade";
 import { bendAt } from "./road";
+import { STAGE } from "./seaside";
 import type { Site } from "./site";
 
 const SKINS = ["#a9693f", "#8f5a38", "#b87848", "#c98d5c"];
@@ -89,6 +90,11 @@ const STANDING: Spot[] = [
   bay(6.2, 2.5, 1.5, LOOKS[1]), bay(7, 2.6, -1.6, LOOKS[0]),
   bay(-8.4, 2.8, 0.9, LOOKS[5]), bay(-7.9, 2.2, -2.2, LOOKS[2]),
   bay(11.4, 2.6, 1.8, TEENS[1]), bay(12.1, 2.3, -1.2, TEENS[5]),
+  // Someone on the stage, and the people who came to listen
+  { at: [SEASIDE, -14.75, -5.6, Math.PI / 2], look: TEENS[2], y: STAGE.height },
+  { at: [SEASIDE, -11.4, -4.7, -1.75], look: TEENS[1], act: "cheer" }, { at: [SEASIDE, -10.9, -5.9, -1.5], look: TEENS[3] }, { at: [SEASIDE, -11.5, -6.8, -1.3], look: KIDS[0], act: "cheer" },
+  // Queueing for bhel
+  { at: [SEASIDE, 15, -4.4, 1.5], look: LOOKS[1] }, { at: [SEASIDE, 14.7, -8, 1.4], look: KIDS[2] },
   // Kids cheering the others on
   { at: [HILL, -4.2, 9.4, -1.5], look: KIDS[3], act: "cheer" }, { at: [HILL, -4.6, 7.4, -1.1], look: KIDS[4], act: "cheer" },
   { at: [HILL, 5.6, 9.3, -1.5], look: KIDS[2] }, { at: [HILL, 4.9, 9.9, 2.2], look: KIDS[0] },

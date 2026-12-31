@@ -1,18 +1,19 @@
 import * as THREE from "three";
 import { home } from "./districts";
+import { trail } from "./land";
 import { avenue } from "./green";
 import { Kit, newId } from "./kit";
 import { toon } from "./materials";
 import { bench, BLUE, CREAM, DARK, GREEN, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
 import { orient, SEASIDE, toPlanet } from "./planet";
-import { alongSea, alongWall, BEACH } from "./promenade";
+import { alongSea, alongWall, BEACH, promenade } from "./promenade";
 import { slabMaterial, strip } from "./road";
 import { shoreAt } from "./shore";
 import { text } from "./signs";
 import type { Site } from "./site";
 import { boat, cycle, dog, kiosk, thela } from "./street";
 
-const END = 14.2;
+const END = 13.8;
 /** Gaps in the sea wall, with a way down to the water. */
 const GAPS = [-7.4, 0, 7.4];
 
@@ -45,6 +46,93 @@ function deco(site: Site, x: number, z: number, turn: number, w: number, d: numb
   });
 }
 
+/** Bulbs on a wire between two points. */
+function bulbs(site: Site, a: [number, number, number], b: [number, number, number], sag = 0.35) {
+  site.props.wire(a, b, sag);
+  const n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.55));
+  for (let i = 1; i < n; i++) {
+    const t = i / n, at = (j: 0 | 1 | 2) => a[j] + (b[j] - a[j]) * t;
+    site.props.leaf(0.06, "#ffe3a0", { at: [at(0), at(1) - sag * (1 - (2 * t - 1) ** 2) - 0.06, at(2)], glow: 1, ink: 0.4 });
+  }
+}
+
+/** The mohalla's open-air stage, facing +z. Anyone may take the mic. */
+export const STAGE = { x: -15.1, z: -5.6, turn: Math.PI / 2, height: 0.42 };
+function stage(site: Site) {
+  const { props } = site;
+  site.group(STAGE.x, STAGE.z, STAGE.turn, () => {
+    const w = 4.6, d = 2.5, h = STAGE.height;
+    props.box(w, h - 0.06, d, "#7a5140", { at: [0, (h - 0.06) / 2, 0] });
+    for (let i = 0; i < 6; i++) props.box(w + 0.1, 0.07, d / 6 - 0.03, i % 2 ? WOOD : "#a86a44", { at: [0, h - 0.035, (i - 2.5) * (d / 6)], ink: 0.7 });
+    props.box(1.1, h / 2, 0.45, "#a86a44", { at: [0, h / 4, d / 2 + 0.25] });
+    site.block(0, 0, w, d, h);
+    site.block(0, d / 2 + 0.25, 1.1, 0.45, h / 2);
+    // The painted wall behind it
+    props.box(w + 0.2, 2.9, 0.2, "#7a3b6b", { at: [0, 1.45, -d / 2 - 0.12] }).box(w + 0.4, 0.12, 0.34, CREAM, { at: [0, 2.95, -d / 2 - 0.12] });
+    site.block(0, -d / 2 - 0.12, w + 0.2, 0.3, 3);
+    site.sign(w, 2.3, { at: [0, 1.68, -d / 2 + 0.0], ink: 0.6 }, (c, cw, ch, f) => {
+      c.fillStyle = "#7a3b6b";
+      c.fillRect(0, 0, cw, ch);
+      // Rings of sound
+      for (let i = 5; i > 0; i--) {
+        c.fillStyle = [MUSTARD, "#e8964a", RED, MAROON, "#5b2b52"][i - 1];
+        c.beginPath();
+        c.arc(cw / 2, ch * 1.05, ch * 0.2 * i, 0, 7);
+        c.fill();
+      }
+      text(c, f, "खुला मंच", cw / 2, ch * 0.36, ch * 0.34, CREAM, cw * 0.7, "#3a1f33");
+      text(c, f, "OPEN MIC", cw / 2, ch * 0.7, ch * 0.2, CREAM, cw * 0.6, "#3a1f33");
+    });
+    // Its back, for whoever comes from the hill
+    [9, 4, 6].forEach((n, i) => site.poster(n, 1.1, { at: [(i - 1) * 1.25, 1.55 + (i % 2) * 0.12, -d / 2 - 0.23], rot: [0, Math.PI, (i - 1) * 0.04] }));
+    for (const s of [-1, 1]) {
+      // Speakers, stacked
+      for (const [y, tall] of [[0, 0.95], [0.95, 0.65]]) {
+        props.soft(0.72, tall, 0.55, 0.04, "#4b3a55", { at: [s * 1.85, h + y + tall / 2, -0.55] });
+        props.tube(tall * 0.3, tall * 0.3, 0.04, DARK, { at: [s * 1.85, h + y + tall * 0.42, -0.26], rot: [Math.PI / 2, 0, 0] }, 20).tube(tall * 0.12, tall * 0.12, 0.05, STEEL, { at: [s * 1.85, h + y + tall * 0.42, -0.25], rot: [Math.PI / 2, 0, 0], ink: 0.5 }, 14);
+      }
+      site.block(s * 1.85, -0.55, 0.72, 0.55, h + 1.6);
+      props.tube(0.05, 0.06, 3.7, "#5a4654", { at: [s * 2.5, 1.85, d / 2 + 0.1] });
+      site.block(s * 2.5, d / 2 + 0.1, 0.14, 0.14, 3.6);
+      bulbs(site, [s * 2.5, 3.65, d / 2 + 0.1], [s * 2.35, 2.95, -d / 2 - 0.1], 0.2);
+    }
+    bulbs(site, [-2.5, 3.65, d / 2 + 0.1], [2.5, 3.65, d / 2 + 0.1], 0.45);
+    // The mic
+    props.tube(0.14, 0.16, 0.03, DARK, { at: [0, h + 0.015, 0.62] }).tube(0.013, 0.013, 1.2, STEEL, { at: [0, h + 0.6, 0.62], ink: 0.6 }).ball(0.05, DARK, { at: [0, h + 1.24, 0.6] });
+    // Crates and a rug for whoever is listening
+    ([[-1.5, 2.9, RED], [-0.7, 3.4, BLUE], [1.2, 3.0, MUSTARD], [1.9, 3.6, TEAL]] as const).forEach(([x, z, color], i) => {
+      props.box(0.5, 0.36, 0.4, color, { at: [x, 0.18, z], rot: [0, i * 0.7, 0] }).box(0.36, 0.1, 0.42, DARK, { at: [x, 0.2, z], rot: [0, i * 0.7, 0], ink: 0.4 });
+      site.block(x, z, 0.5, 0.45, 0.36, i * 0.7);
+    });
+  });
+}
+
+/** The chowpatty: a lane of snacks between the market and the beach. */
+function chowpatty(site: Site) {
+  const { props } = site;
+  kiosk(site, 16.3, -4.6, -Math.PI / 2, "भेलपुरी गैंग", "#e0a04a", MAROON);
+  kiosk(site, 16.1, -7.7, -Math.PI / 2, "ठंडा गोला", "#9fc4c4", TEAL_DARK);
+  for (const [x, z, color] of [[13.6, -3.5, RED], [14, -6.4, TEAL]] as const) {
+    site.group(x, z, 0.3, () => {
+      props.tube(0.5, 0.5, 0.05, CREAM, { at: [0, 0.72, 0] }, 24).tube(0.04, 0.06, 0.72, STEEL, { at: [0, 0.36, 0] }).tube(0.24, 0.26, 0.04, DARK, { at: [0, 0.03, 0] });
+      props.tube(0.12, 0.09, 0.05, MUSTARD, { at: [0.15, 0.77, 0.1], ink: 0.6 }).tube(0.05, 0.04, 0.13, "#c47a3d", { at: [-0.18, 0.81, -0.05], ink: 0.6 });
+      site.block(0, 0, 0.8, 0.8, 0.75);
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.1 + 0.6, sx = Math.cos(a) * 0.95, sz = Math.sin(a) * 0.95;
+        props.tube(0.19, 0.19, 0.06, color, { at: [sx, 0.45, sz] }, 16);
+        for (let j = 0; j < 3; j++) props.tube(0.015, 0.02, 0.43, DARK, { at: [sx + Math.cos(j * 2.1) * 0.13, 0.21, sz + Math.sin(j * 2.1) * 0.13], ink: 0.5 }, 6);
+        site.block(sx, sz, 0.32, 0.32, 0.46);
+      }
+    });
+  }
+  const posts: [number, number][] = [[14.9, -1.4], [12.2, -4.8], [14.9, -9.6]];
+  for (const [x, z] of posts) {
+    props.tube(0.05, 0.07, 3.6, "#5a4654", { at: [x, 1.8, z] });
+    site.block(x, z, 0.14, 0.14, 3.5);
+  }
+  posts.forEach(([x, z], i) => bulbs(site, [x, 3.55, z], [posts[(i + 1) % 3][0], 3.55, posts[(i + 1) % 3][1]], 0.4));
+}
+
 /** A beach, then a long curve of sea wall and promenade, with everyone out for the evening. The ground itself is painted by the EARTH shader. */
 export function buildSeaside(site: Site) {
   const { props } = site;
@@ -59,39 +147,38 @@ export function buildSeaside(site: Site) {
   };
   const slabs = slabMaterial(), kerb = toon();
   lay(strip(line(BEACH + 2.3), -1.75, 1.75, 0.024, "#d8c0a6"), slabs);
+  // It carries on past the wall at both ends, to the hill's footbridge and to the market
+  const path = promenade(), way = trail(path, 1);
+  for (const end of [way.filter(([x]) => x < -11.5), way.filter(([x]) => x > 11.5)]) {
+    lay(strip(end, -0.95, 0.95, 0.021, "#d8c0a6"), slabs);
+    for (const [x, z] of end) site.clear.push([x, z, 2.8, 2.8]);
+  }
   for (const inland of [0.5, 4.1]) lay(strip(line(BEACH + inland), -0.09, 0.09, 0.05, "#e6d3b8"), kerb);
   site.ground(0, -15.6, 2.2, 6.4, "#d8c0a6", slabs, 0.018);
   for (let i = 0; i < 26; i++) for (const [inland, deep] of [[1.8, 4.6], [8.6, 10.4]]) {
     const p = alongSea(-13.5 + i * 1.08, inland);
     site.clear.push([p.x, p.z, 2.8, deep]);
   }
+  site.clear.push([-14, -5.6, 7.5, 7], [14.8, -5.6, 6, 9.4]);
 
-  // The wall everybody sits on, and the concrete jacks that take the waves at either end of the beach
+  // The wall everybody sits on
   const [stone, cap] = [newId(), newId()];
   for (let x = -END + 0.5; x <= END - 0.4; x += 1) {
     if (GAPS.some((g) => Math.abs(g - x) < 0.95)) continue;
     const p = alongWall(x, 0.85);
     if (shoreAt(toPlanet(SEASIDE, p.x, p.z)) < 0.9) continue;
-    const w = 1.04 * Math.hypot(1, Math.tan(p.turn));
+    const [a, b] = [alongWall(x - 0.5, 0.85), alongWall(x + 0.5, 0.85)];
+    const w = 1.03 * Math.hypot(b.x - a.x, b.z - a.z);
     site.group(p.x, p.z, p.turn, () => {
       props.box(w, 0.44, 0.62, "#cdb9a8", { at: [0, 0.22, 0], ink: 0.8, id: stone }).box(w, 0.09, 0.76, CREAM, { at: [0, 0.47, 0], ink: 0.8, id: cap });
       site.block(0, 0, w, 0.7, 0.5);
     });
   }
-  for (let i = 0; i < 46; i++) {
-    const x = -13.7 + i * 0.6;
-    if (Math.abs(x) < 10.8) continue;
-    const p = alongSea(x, -0.15 - (i % 3) * 0.42);
-    const jack = new THREE.CylinderGeometry(0.1, 0.17, 0.62, 7).translate(0, 0.28, 0);
-    const grey = ["#a8a0a6", "#938b96", "#b8aeb0"][i % 3], id = newId();
-    site.group(p.x, p.z, i * 1.3, () => {
-      const axes = [[0, 0, 0], [1.91, 0, 0], [1.91, 2.09, 0], [1.91, 4.19, 0]] as const;
-      for (const [tilt, spin] of axes) {
-        const leg = jack.clone().applyMatrix4(new THREE.Matrix4().makeRotationX(tilt)).applyMatrix4(new THREE.Matrix4().makeRotationY(spin)).applyMatrix4(new THREE.Matrix4().makeRotationX(0.4 + (i % 4) * 0.5));
-        props.add(leg, grey, { at: [0, 0.22, 0], id, ink: 0.8 });
-      }
-      site.block(0, 0, 0.7, 0.7, 0.45);
-    });
+  // Smooth old rocks where the beach thins out
+  for (const [x, out, r] of [[-15.2, 0.5, 0.6], [-15.9, 0.1, 0.36], [-14.4, -0.1, 0.28], [15.4, 0.4, 0.55], [14.6, 0, 0.32], [16, -0.1, 0.4]] as const) {
+    const p = alongSea(x, out);
+    props.add(new THREE.IcosahedronGeometry(r, 2), r > 0.5 ? "#b59a86" : "#a68c80", { at: [p.x, r * 0.25, p.z], rot: [r, r * 9, 0], scale: [1.25, 0.75, 1], ink: 0.8 });
+    site.block(p.x, p.z, r * 1.9, r * 1.6, r * 0.9);
   }
 
   // A string of lamps all the way round the bay, with palms between them
@@ -114,13 +201,12 @@ export function buildSeaside(site: Site) {
   }
 
   // Seafront flats
-  const flats = [[-2.9, 5.2, 4, "#e9c08a", "SAGAR", -1], [2.9, 5.4, 5, "#d79a8c", "LEHAR", 1], [7.2, 5, 4, "#9fb8a8", "KINARA", -1]] as const;
-  for (const [x, w, floors, color, name, corner] of flats) {
-    const p = alongSea(x, 11.6);
-    deco(site, p.x, p.z, p.turn, w, 4.2, floors, color, name, corner);
-  }
+  const flats = [[-4.25, -9.35, 0.115, 5.2, 4, "#e9c08a", "SAGAR", -1], [4.25, -9.35, -0.115, 5.4, 5, "#d79a8c", "LEHAR", 1], [9.95, -8.2, -0.28, 5, 4, "#9fb8a8", "KINARA", -1]] as const;
+  for (const [x, z, turn, w, floors, color, name, corner] of flats) deco(site, x, z, turn, w, 4.2, floors, color, name, corner);
   home(site, 4, 5.2, -15.4, -Math.PI / 2, 4.2, 3.8, 5.2, "LOW CORTISOL कुल्फ़ी");
   home(site, 8, -5.2, -15.4, Math.PI / 2, 4.2, 3.8, 6.4, "इज़्ज़त का फ़ालूदा");
+  stage(site);
+  chowpatty(site);
   home(site, 1, 11.4, -14.4, -Math.PI / 2, 4.4, 4, 5);
 
   // Evening trade along the promenade
@@ -137,10 +223,10 @@ export function buildSeaside(site: Site) {
   }));
   stall(9.8, 5.2, (x, z, turn) => thela(site, x, z, turn, "coconut"));
   stall(5.2, 5.2, (x, z, turn) => thela(site, x, z, turn, "panipuri"));
-  stall(-10.6, 5.6, (x, z, turn) => kiosk(site, x, z, turn, "6 7 गुब्बारे", "#e07a9a", TEAL_DARK));
+  kiosk(site, -13.4, -10.6, 0.7, "6 7 गुब्बारे", "#e07a9a", TEAL_DARK);
   stall(2.2, 3.4, (x, z, turn) => cycle(site, x, z, turn, RED));
   stall(9.1, 2.3, (x, z) => dog(site, x, z, 0.8));
-  for (const [x, z, turn, color] of [[-4.6, 9.6, 0.4, RED], [5.8, 11.4, -0.5, BLUE], [0.6, 14.6, 0.15, MUSTARD], [-10.4, 13.2, 0.8, TEAL], [17.3, -4.2, 1.5, TEAL], [-17.3, -6.4, 1.64, RED]] as const) boat(site, x, z, turn, color);
+  for (const [x, z, turn, color] of [[-4.6, 9.6, 0.4, RED], [5.8, 11.4, -0.5, BLUE], [0.6, 14.6, 0.15, MUSTARD], [-10.4, 13.2, 0.8, TEAL]] as const) boat(site, x, z, turn, color);
 
   // The beach: umbrellas, a sandcastle, and boats pulled up out of the water
   for (const [x, inland, a, b] of [[-4.9, 1.7, RED, CREAM], [3.4, 1.5, BLUE, CREAM], [8.8, 1.8, MUSTARD, CREAM]] as const) {
@@ -167,7 +253,7 @@ export function buildSeaside(site: Site) {
 
   // The mela wheel at the quiet end, pushed by hand
   const hub = 3.3;
-  const spot = alongSea(-7.6, 11.2);
+  const spot = { x: -9.9, z: -8.7, turn: 0.3 };
   site.group(spot.x, spot.z, spot.turn, () => {
     for (const s of [-1, 1]) for (const e of [-1, 1]) props.line([[e * 1.5, 0, s * 0.75], [e * 0.7, hub * 0.55, s * 0.65], [0, hub, s * 0.55]], 0.07, BLUE);
     site.block(0, 0, 3.4, 1.8, 4);

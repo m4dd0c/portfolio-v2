@@ -54,13 +54,13 @@ export function trail(points: Point[], step: number): Point[] {
   return out;
 }
 
-/** From the pond, under the road, across the meadow and out to sea, wider all the way: x, z, half width, metres so far. */
+/** From the pond, under the road, across the meadow and round into the bay, wider all the way: x, z, half width, metres so far. */
 export const RIVER = (() => {
-  const line = trail([[1, -4.6], [1.3, -2.4], [1.3, 0], [1.4, 2.4], [2.2, 4.8], [2.6, 7.2], [1.4, 9.8], [-0.3, 12.2], [-0.5, 14.8], [0, 18.4]], 1.1);
+  const line = trail([[1, -4.6], [1.3, -2.4], [1.3, 0], [1.4, 2.4], [2.2, 4.8], [2.6, 7.2], [2, 9.8], [0.2, 12.5], [-2.5, 14.8], [-5.6, 16.6], [-8.8, 18.2], [-12, 19.8]], 1.1);
   let along = 0;
   return line.map(([x, z], i): [number, number, number, number] => {
     if (i) along += Math.hypot(x - line[i - 1][0], z - line[i - 1][1]);
-    return [x, z, 1.55 + 0.4 * smooth(3, 10, z) + 1.5 * smooth(11, 18, z), along];
+    return [x, z, 1.55 + 0.4 * smooth(3, 10, z) + 1 * smooth(12, 18, z), along];
   });
 })();
 
@@ -72,7 +72,7 @@ export function blend(a: number, b: number, k: number) {
 
 /** Metres to the edge of the pond or the river, negative in the water, and simply "far" away from both. `freshShader` is the same sum; change them together. */
 export function freshBank(x: number, z: number) {
-  if (Math.abs(x) > 9.5 || z < -12 || z > 24) return 1000;
+  if (x < -22 || x > 9.5 || z < -12 || z > 32) return 1000;
   let river = 1000;
   for (let i = 0; i + 1 < RIVER.length; i++) {
     const [ax, az, aw] = RIVER[i], [bx, bz, bw] = RIVER[i + 1];
@@ -96,7 +96,7 @@ float blend(float a, float b, float k) {
 }
 vec3 fresh(vec2 p) {
   vec3 river = vec3(1000.0, 0.0, 0.0);
-  if (abs(p.x) > 9.5 || p.y < -12.0 || p.y > 24.0) return river;
+  if (p.x < -22.0 || p.x > 9.5 || p.y < -12.0 || p.y > 32.0) return river;
   for (int i = 0; i < ${RIVER.length - 1}; i++) {
     vec4 a = RIVER[i], b = RIVER[i + 1];
     vec2 way = b.xy - a.xy, off = p - a.xy;

@@ -4,10 +4,11 @@ import { Kit, paint } from "./kit";
 import { BRIDGE, FALLS, freshBank, hillAt, hump, lane, MASSIF, RIVER, trail } from "./land";
 import { toon } from "./materials";
 import { CREAM, WOOD } from "./parts";
-import { HILL, toPlanet } from "./planet";
+import { slabMaterial, strip } from "./road";
+import { HILL, reach, toPlanet } from "./planet";
 import type { Site } from "./site";
 import { hoarding } from "./street";
-import { heightAt } from "./water";
+import { bankAt, heightAt } from "./water";
 
 const STONES = ["#b59a86", "#a68c80", "#c4a78c"];
 
@@ -113,6 +114,9 @@ function footbridge(site: Site, x: number, z: number, turn: number) {
   });
 }
 
+/** From the seaside's promenade, up the river bank to the footbridge. */
+const PATH = trail([[0, 18.85], [1.5, 16.6], [3.6, 13.9], [5.2, 11.2], [5.2, 8.6]], 1);
+
 /** A rocky hill: a river from under its summit, waterfalls, a pond to wade in and a bridge on the way to the sea. */
 export function buildHillSide(site: Site) {
   const { props } = site;
@@ -142,7 +146,7 @@ export function buildHillSide(site: Site) {
     const x = pond ? Math.sin(a) * (2 + (i % 7) * 0.65) - 0.4 : rx + (i % 2 ? 1 : -1) * (1.7 + (i % 5) * 0.32);
     const z = pond ? -5.4 + Math.cos(a) * (1 + (i % 5) * 0.5) : rz + Math.sin(a) * 0.5;
     const r = 0.18 + (i % 6) * 0.07, bank = freshBank(x, z);
-    if (bank < r * 0.2 || bank > 0.8 || hillAt(x, z) > 0.4 || (Math.abs(z) < 3.4 && Math.abs(x - BRIDGE.x) < 6) || Math.abs(z - 8.1) < 1.3) continue;
+    if (bank < r * 0.2 || bank > 0.8 || hillAt(x, z) > 0.4 || bankAt(toPlanet(HILL, x, z)) < r * 0.2 || reach(HILL, x, z) > 0.94 || (Math.abs(z) < 3.4 && Math.abs(x - BRIDGE.x) < 6) || Math.abs(z - 8.1) < 1.3) continue;
     if (banks.every(([bx, bz, br]) => Math.hypot(bx - x, bz - z) > br + r + 0.35)) banks.push([x, z, r]);
   }
   banks.forEach(([x, z, r], i) => boulder(site, x, z, r, i, r > 0.24));
@@ -151,17 +155,18 @@ export function buildHillSide(site: Site) {
   site.block(6.4, -4.4, 1.7, 1.2, 0.54, 0.4);
 
   bridge(site);
+  place(strip(PATH, -0.85, 0.85, 0.02, "#d8c0a6"), slabMaterial(), false);
   footbridge(site, 2.3, 8.1, 0.12);
   hoarding(site, -10.2, 3.9, Math.PI - 0.25, "कुछ तूफ़ानी करते हैं", "TAKE THE RAMP. JUMP IN.", "#2f6b68");
 
   // Lily pads in the still corners of the pond
   for (const [x, z, r] of [[-3.6, -5.4, 0.3], [-3.1, -5.9, 0.2], [-4.4, -6.3, 0.22], [3.9, -5.2, 0.28], [3.5, -4.8, 0.18]] as const) props.tube(r, r, 0.02, "#6f9a52", { at: [x, 0.03, z], ink: 0.8 }, 14);
 
-  site.clear.push([-7.6, 9, 7, 6.6], [-15, -7.4, 3.6, 9], [-8, -11.5, 15, 3.4], [-1, -11, 7, 4.4], [6.4, -4.4, 2.4, 2], [2.3, 8.1, 7.4, 2]);
+  site.clear.push([-7.6, 9, 7, 6.6], ...PATH.map(([x, z]): [number, number, number, number] => [x, z, 2.4, 2.4]), [-15, -7.4, 3.6, 9], [-8, -11.5, 15, 3.4], [-1, -11, 7, 4.4], [6.4, -4.4, 2.4, 2], [2.3, 8.1, 7.4, 2]);
   avenue(site, [
     ["pine", -4.6, -15.6, 1.05], ["pine", 3.6, -11.6, 0.6], ["deodar", 3.9, -18.2, 0.62], ["deodar", 0.2, -18.4, 0.55], ["pine", 4.6, -16.6, 0.5], ["pine", -5.6, -18, 0.8], ["deodar", -7.2, -17.6, 0.7], ["deodar", 9, -15.2, 0.85], ["pine", 10.6, -13.8, 0.9], ["deodar", 7.4, -14.2, 0.7],
     ["pine", -6.4, -4.6, 1.1], ["deodar", 8.8, -4.4, 1.1], ["pine", 11.6, -5.2, 1.15], ["pine", -9.4, -5.2, 1], ["deodar", -12.6, -5.4, 1.1], ["deodar", 14.4, -5.6, 1],
-    ["pine", 9.8, 4.6, 1.15], ["deodar", 8.6, 8.4, 1.25], ["pine", 10.4, 10.6, 1.1], ["deodar", -14.2, 6.6, 1.2], ["pine", -4.4, 14, 1.1], ["gulmohar", 5.2, 12.6, 1.2],
+    ["pine", 9.8, 4.6, 1.15], ["deodar", 8.6, 8.4, 1.25], ["pine", 10.4, 10.6, 1.1], ["deodar", -14.2, 6.6, 1.2], ["pine", -4.4, 14, 1.1], ["gulmohar", 7.4, 13, 1.2],
   ]);
   for (const [x, z] of [[-5.4, -5.2], [5.6, -6.4], [-3.4, -10.6], [6.6, -10]]) site.group(0, 0, 0, () => bush(props, x, z, 1, "#f2b632"), hillAt(x, z));
 

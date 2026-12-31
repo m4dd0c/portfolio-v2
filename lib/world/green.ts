@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { newId, type Kit, type Vec3 } from "./kit";
 import { lawnAt } from "./grass";
 import { foliage } from "./leaves";
-import { districts, reach, SEASIDE, toPlanet } from "./planet";
-import { bayAt } from "./shore";
+import { districts, reach, toPlanet } from "./planet";
+import { isBare } from "./shore";
 import { room, type Site } from "./site";
 import { bankAt, heightAt } from "./water";
 
@@ -168,7 +168,7 @@ export function meadow(site: Site, seed: number, trees: number, bushes: number, 
       if (site.clear.some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 + gap * 0.5 && Math.abs(z - cz) < d / 2 + gap * 0.5)) continue;
       if (taken.some(([tx, tz, r]) => Math.hypot(tx - x, tz - z) < Math.max(apart, r))) continue;
       const p = toPlanet(site.index, x, z);
-      if (bankAt(p) < gap + 0.45) continue;
+      if (bankAt(p) < gap + 0.45 || isBare(p)) continue;
       const height = heightAt(p);
       // Nothing takes root on a cliff.
       if ([[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].some(([a, b]) => Math.abs(heightAt(toPlanet(site.index, x + a, z + b)) - height) > 0.35)) continue;
@@ -186,8 +186,7 @@ export function meadow(site: Site, seed: number, trees: number, bushes: number, 
     if (paved(x, z) || bankAt(p) < 0.7 || room(site, x, z) < 0.03) return null;
     const height = heightAt(p);
     if (height < 0.02 && !lawnAt(p)) return null;
-    // Bare sand and concrete by the bay
-    if (site.index === SEASIDE && (bayAt(p) < 14.6 || bankAt(p) < 1.9)) return null;
+    if (isBare(p)) return null;
     return height;
   };
   spread(patches, 0.15, 0.9, (x, z, n) => site.grass.patch(site.index, x, z, n, random, open));

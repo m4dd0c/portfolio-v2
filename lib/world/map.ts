@@ -4,9 +4,9 @@ import { FALLS } from "./land";
 import { laneIn, laneOut } from "./lane";
 import { TREES } from "./layout";
 import { OLD_TOWN, MARKET, districtAt, districts, HILL, HALF, PARK, TAPRI, SEASIDE, toPlanet } from "./planet";
-import { alongWall } from "./promenade";
+import { promenade } from "./promenade";
 import { bend } from "./road";
-import { bayAt, drawnShoreAt } from "./shore";
+import { drawnShoreAt, seaAt } from "./shore";
 import type { Site } from "./site";
 import { heightAt } from "./water";
 
@@ -31,7 +31,7 @@ const PATHS: Record<number, () => string> = {
   [MARKET]: () => path(MARKET, [[0, -15.8], [0, 15.8]]),
   [OLD_TOWN]: () => path(OLD_TOWN, [[2.4, 0], [2.4, -7]]) + path(OLD_TOWN, [[0, 1], [0, 4.6]]),
   [HILL]: () => path(HILL, [[-16, -2], [-15.4, -11.4], [-6, -11.6], [-1.5, -11.2]]),
-  [SEASIDE]: () => path(SEASIDE, [[0, -HALF], [0, -4]]) + path(SEASIDE, Array.from({ length: 21 }, (_, i) => alongWall(-11.2 + i * 1.12, 2.4)).map((p) => [p.x, p.z])),
+  [SEASIDE]: () => path(SEASIDE, [[0, -HALF], [0, -4]]) + path(SEASIDE, promenade().slice(2, -2)),
   [PARK]: () => path(PARK, [...laneIn(), [0, 6.4]]) + path(PARK, [[0, 1.6], [0, -4]]),
 };
 
@@ -46,7 +46,7 @@ export function drawMap(sites: Site[]): MapFace[] {
     const draw = (points: [number, number][], closed: boolean) => points.map(([u, v], i) => `${i ? "L" : "M"}${(50 + u * 50).toFixed(1)} ${(50 + v * 50).toFixed(1)}`).join("") + (closed ? "Z" : "");
     return {
       sea: water.map((shape) => draw(shape, true)).join(""),
-      beach: k === SEASIDE ? traceCoast(k, (p) => bayAt(p) - 3.7).water.map((shape) => draw(shape, true)).join("") : "",
+      beach: k === SEASIDE ? traceCoast(k, (p) => seaAt(p) - 3.7).water.map((shape) => draw(shape, true)).join("") : "",
       coast: joinLines(segments).map((line) => draw(line, false)).join(""),
       hill: k === HILL ? [1, 3.2].map((h) => traceCoast(k, (p) => h - heightAt(p)).water.map((shape) => draw(shape, true)).join("")).join("|") : "",
       road: onRoad ? path(k, steps.map((x) => [x, oz + bend(k, x)])) : "",

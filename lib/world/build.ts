@@ -1,5 +1,4 @@
 import { buildBazaar } from "./districts";
-import { buildCoast } from "./coast";
 import { avenue, meadow } from "./green";
 import { buildHillSide } from "./hillside";
 import { buildLane } from "./lane";
@@ -13,7 +12,6 @@ import { buildRoad, slabMaterial, tarmacMaterial } from "./road";
 import { buildSeaside } from "./seaside";
 import type { Site } from "./site";
 import { buildTapri } from "./tapri";
-import { isNatural } from "./water";
 
 /** Everything that stands still: roads first, then the districts, then planting in whatever space is left. */
 export function buildWorld(sites: Site[]) {
@@ -25,6 +23,7 @@ export function buildWorld(sites: Site[]) {
     sites[MARKET].ground(0, s * 3.75, HALF * 2 - 1.6, 1.1, SLAB, slabs, 0.018);
     sites[MARKET].ground(0, s * 9.1, 2.6, 14, SLAB, slabs);
   }
+  sites[MARKET].ground(0, 17.45, 2.2, 2.8, SLAB, slabs);
   sites[OLD_TOWN].ground(0, -3.75, HALF * 2 - 1.6, 1.1, SLAB, slabs, 0.018);
   buildLane(sites[TAPRI], sites[PARK], slabs);
   sites[TAPRI].ground(0.6, -0.1, 9, 1.35, SLAB, slabs);
@@ -41,15 +40,7 @@ export function buildWorld(sites: Site[]) {
   meadow(sites[MARKET], 17, 7, 14, 75);
   meadow(sites[OLD_TOWN], 43, 6, 13, 70);
   meadow(sites[HILL], 91, 15, 28, 150, ["pine", "deodar", "gulmohar", "pine", "neem"]);
-  meadow(sites[SEASIDE], 29, 8, 16, 85, ["palm", "gulmohar", "palm", "neem"]);
+  meadow(sites[SEASIDE], 29, 13, 24, 150, ["palm", "gulmohar", "neem", "palm"]);
   meadow(sites[PARK], 53, 11, 27, 150);
-  const stone = toon();
-  for (const site of sites) {
-    if (isNatural(site.index)) continue;
-    const edge = buildCoast(site.index, stone);
-    if (!edge) continue;
-    site.root.add(edge);
-    site.still.push(edge);
-  }
   return { lamp, updates };
 }

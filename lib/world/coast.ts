@@ -1,8 +1,6 @@
 import * as THREE from "three";
-import { paint } from "./kit";
-import { districts, R } from "./planet";
-import { inland, shoreAt } from "./shore";
-import { RIM } from "./water";
+import { districts } from "./planet";
+import { shoreAt } from "./shore";
 
 type Point = [number, number];
 const CELLS = 72;
@@ -72,32 +70,4 @@ export function joinLines(segments: [Point, Point][]) {
     lines.push(line);
   });
   return lines;
-}
-
-/** A stone edge along the water. */
-export function buildCoast(k: number, stone: THREE.Material) {
-  const edge: number[] = [], edgeNormals: number[] = [];
-  const quad = (to: number[], a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => [a, b, c, b, d, c].forEach((p) => to.push(p.x, p.y, p.z));
-  for (const line of joinLines(traceCoast(k).segments)) {
-    const points = line.map((p) => onBall(k, p));
-    const land = points.map((p) => inland(p, new THREE.Vector3()));
-    const lift = (i: number, inset: number, h: number) => points[i].clone().multiplyScalar(R).addScaledVector(land[i], inset).setLength(R + h);
-    for (let i = 0; i + 1 < points.length; i++) {
-      const j = i + 1;
-      quad(edge, lift(i, 0, RIM.height), lift(j, 0, RIM.height), lift(i, RIM.width, RIM.height), lift(j, RIM.width, RIM.height));
-      for (let n = 0; n < 6; n++) edgeNormals.push(points[i].x, points[i].y, points[i].z);
-      for (const [inset, side] of [[0, -1], [RIM.width, 1]]) {
-        quad(edge, lift(i, inset, 0), lift(j, inset, 0), lift(i, inset, RIM.height), lift(j, inset, RIM.height));
-        for (let n = 0; n < 6; n++) edgeNormals.push(land[i].x * side, land[i].y * side, land[i].z * side);
-      }
-    }
-  }
-  if (!edge.length) return null;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(edge, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(edgeNormals, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((edge.length / 3) * 2).fill(0), 2));
-  const kerb = new THREE.Mesh(paint(g, "#dcc3a4"), stone);
-  kerb.receiveShadow = true;
-  return kerb;
 }

@@ -92,8 +92,9 @@ export function buildBazaar(site: Site) {
       site.block(0, 0, 0.95, 0.5, 0.95);
     });
   }
-  // Where the gully meets the water, somewhere to sit and look at it
-  for (const e of [-1, 1]) bench(site, 0, e * 15.4, e > 0 ? 0 : Math.PI);
+  // At one end somewhere to sit; the other carries on to the sea
+  bench(site, 0, -15.4, Math.PI);
+  bench(site, 1.9, 16.7, -Math.PI / 2);
   garland(site, [-2.1, 3.2, -9.05], [2.1, 3.2, -9.05], 4);
   garland(site, [-2.1, 3.2, 9.05], [2.1, 3.2, 9.05], 4);
 }

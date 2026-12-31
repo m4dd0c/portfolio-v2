@@ -6,11 +6,11 @@ import { InkButton, Key, MapIcon, Sprig } from "./ink";
 import css from "./paper-map.module.css";
 
 /** In the engine's district order: name, and where it sits on the 400 × 400 sheet. */
-const PLACES = [
+const PLACES: { name: string; x: number; y: number; label: number; aside?: number }[] = [
   { name: "Tapri", x: 100, y: 150, label: 92 },
   { name: "Market", x: 200, y: 150, label: 84 },
   { name: "Old Town", x: 300, y: 150, label: 84 },
-  { name: "Hill Side", x: 0, y: 150, label: 84 },
+  { name: "Hill Side", x: 0, y: 150, label: 80, aside: 21 },
   { name: "Sea Side", x: 100, y: 250, label: 22 },
   { name: "Park", x: 100, y: 50, label: 95 },
 ];
@@ -58,8 +58,8 @@ function Sheet({ id, faces, font }: { id: string; faces: MapFace[]; font: string
             </g>
           ))}
         </g>
-        {PLACES.map(({ name, x, y, label }) => (
-          <text key={name} x={x + 50} y={y + label} textAnchor="middle" fontSize="12.5" fontFamily={font} fill={INK} stroke={PAPER} strokeWidth="3.5" strokeLinejoin="round" paintOrder="stroke">
+        {PLACES.map(({ name, x, y, label, aside = 0 }) => (
+          <text key={name} x={x + 50 + aside} y={y + label} textAnchor="middle" fontSize="12.5" fontFamily={font} fill={INK} stroke={PAPER} strokeWidth="3.5" strokeLinejoin="round" paintOrder="stroke">
             {name}
           </text>
         ))}
