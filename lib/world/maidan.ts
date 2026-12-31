@@ -1,9 +1,10 @@
 import type { Kit } from "./kit";
 import { GATE, PITCH, TREES, WALL_Z } from "./layout";
 import { broadleaf } from "./green";
-import { carrom, charpai, cycle, dog, handPump, hoarding, kiosk, laundry, milestone, moneyPlant, phoneBooth, postBox, taxi, thela } from "./street";
+import { carrom, charpai, cycle, dog, handPump, hoarding, kiosk, laundry, milestone, moneyPlant, phoneBooth, postBox, thela } from "./street";
 import { text } from "./signs";
 import type { Site } from "./site";
+import { taxi } from "./taxi";
 
 const CREAM = "#f6e3c0";
 const WOOD = "#9a5f3c";
@@ -26,7 +27,7 @@ export function buildMaidan(site: Site) {
   site.clear.push([PITCH.x, PITCH.z, 12, 5]);
 
   // Street life around the tapri
-  taxi(site, 8.6, 5.25, Math.PI);
+  taxi(site, 8.6, 5.25, Math.PI, true);
   kiosk(site, 10.3, -3.6, 0, "JUICY", "#e0a04a", "#7a3b6b", true);
   phoneBooth(site, -15.2, -4.3, 0.15);
   postBox(site, -5.6, -1.5, 0);

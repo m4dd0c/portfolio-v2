@@ -7,7 +7,8 @@ import { BLUE, CREAM, DARK, lampPost, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DA
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
-import { bus, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, taxi, thela } from "./street";
+import { taxi } from "./taxi";
+import { bus, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, thela } from "./street";
 
 const CLAY = "#b9603a", DARK_CLAY = "#9a4a30";
 /** The raised side of the square. */

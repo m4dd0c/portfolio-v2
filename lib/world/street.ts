@@ -8,20 +8,6 @@ import { text } from "./signs";
 const wheel = (site: Site, x: number, z: number, r = 0.3) =>
   site.props.ring(r - 0.07, 0.075, DARK, { at: [x, r, z] }).tube(r * 0.5, r * 0.5, 0.1, STEEL, { at: [x, r, z], rot: [Math.PI / 2, 0, 0] });
 
-/** Mumbai's black and yellow taxi, facing +x. */
-export function taxi(site: Site, x: number, z: number, turn: number) {
-  site.group(x, z, turn, () => {
-    const k = site.props;
-    for (const wx of [-1.05, 1.1]) for (const s of [-1, 1]) wheel(site, wx, s * 0.66, 0.29);
-    k.soft(3.5, 0.5, 1.42, 0.16, "#33282f", { at: [0, 0.58, 0] });
-    k.cut([[-1.05, 0], [0.75, 0], [0.4, 0.56], [-0.78, 0.56]], 1.2, "#b8d0d4", { at: [-0.1, 0.8, 0] }, 0.05);
-    k.soft(1.45, 0.1, 1.3, 0.05, MUSTARD, { at: [-0.28, 1.42, 0] }).box(0.36, 0.14, 0.2, CREAM, { at: [-0.2, 1.54, 0] });
-    for (const s of [-1, 1]) k.box(0.07, 0.56, 0.05, "#33282f", { at: [-0.25, 1.08, s * 0.65] }).ball(0.1, "#ffe9b8", { at: [1.74, 0.64, s * 0.48], scale: [0.5, 1, 1] }).box(0.05, 0.12, 0.22, RED, { at: [-1.75, 0.64, s * 0.5] });
-    k.box(0.08, 0.13, 1.44, STEEL, { at: [1.78, 0.42, 0] }).box(0.08, 0.13, 1.44, STEEL, { at: [-1.78, 0.42, 0] });
-    site.block(0, 0, 3.6, 1.45, 1.45);
-  });
-}
-
 /** A painted goods truck, facing +x. */
 export function truck(site: Site, x: number, z: number, turn: number) {
   site.group(x, z, turn, () => {

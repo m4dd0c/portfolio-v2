@@ -1,13 +1,16 @@
 import * as THREE from "three";
-import { Kit } from "./kit";
+import { Kit, newId } from "./kit";
 
 const BIRDS = 7;
-const SIZE = 0.8;
+const GREY = "#b4b7d2";
+const SIZE = 0.62;
+/** Below 1 slows the whole flight down without changing its shape. */
+const CALM = 0.5;
 /** `start` is how far round it begins, or sets its rhythm. */
 type Flock = { start: number; wide: number; high: number; /** Loops about in front of the player instead of circling them. */ ahead: boolean };
 const FLOCKS: Flock[] = [
-  { start: 0.4, wide: 18, high: 4, ahead: true },
-  { start: 2.6, wide: 20, high: 4.6, ahead: false },
+  { start: 0.4, wide: 16, high: 3.7, ahead: true },
+  { start: 2.6, wide: 18, high: 4.2, ahead: false },
 ];
 /** Radians a second round the circle. */
 const PACE = 0.17;
@@ -16,6 +19,7 @@ type Bird = { lag: number; aside: number; above: number; seed: number; beat: num
 
 /** Where a bird is at a given moment: the flock's wandering path, a little late, drifting about its own place in it. */
 function whereabouts({ start, wide, high, ahead }: Flock, { lag, aside, above, seed }: Bird, time: number, front: number, out: THREE.Vector3) {
+  time *= CALM;
   const t = time - lag;
   // A long figure of eight, or right round
   const loop = t * 0.24 + start;
@@ -34,13 +38,21 @@ function whereabouts({ start, wide, high, ahead }: Flock, { lag, aside, above, s
  */
 export function createPigeons(material: THREE.Material) {
   const object = new THREE.Group();
-  const body = new Kit()
-    .ball(0.085, "#8f93ad", { scale: [0.85, 0.8, 1.7], ink: 0.6 })
-    .ball(0.05, "#5f7a86", { at: [0, 0.045, 0.14], ink: 0.6 })
-    .cut([[-0.035, 0], [0.035, 0], [0.075, -0.17], [-0.075, -0.17]], 0.015, "#5a5a75", { at: [0, 0, -0.1], rot: [Math.PI / 2, 0, 0], ink: 0.6 })
-    .mesh(material).geometry;
+  // Round as a dumpling: one plump shape with a pale tummy, dots for eyes, pink cheeks and stubby wings
+  const plump = newId();
+  const kit = new Kit()
+    .ball(0.15, GREY, { scale: [0.98, 0.92, 1.12], id: plump, ink: 0.7, glow: 0.55 })
+    .ball(0.118, GREY, { at: [0, 0.068, 0.1], id: plump, ink: 0.7, glow: 0.55 })
+    .ball(0.128, "#fbf3e6", { at: [0, -0.034, 0.045], scale: [0.95, 0.9, 1.1], id: plump, ink: 0.7, glow: 0.55 })
+    .add(new THREE.ConeGeometry(0.026, 0.06, 8), "#f2a65a", { at: [0, 0.05, 0.232], rot: [Math.PI / 2, 0, 0], ink: 0.4 })
+    .soft(0.13, 0.03, 0.13, 0.014, "#7f82a3", { at: [0, 0.03, -0.19], rot: [0.25, 0, 0], ink: 0.6 });
+  for (const s of [-1, 1]) {
+    kit.ball(0.024, "#2b2130", { at: [s * 0.066, 0.085, 0.19], ink: 0 }).ball(0.009, "#ffffff", { at: [s * 0.066, 0.095, 0.212], ink: 0, glow: 1 });
+    kit.ball(0.022, "#f0a3a0", { at: [s * 0.088, 0.045, 0.176], scale: [1, 0.7, 0.6], ink: 0 });
+  }
+  const body = kit.mesh(material).geometry;
   const wings = [-1, 1].map((s) =>
-    new Kit().cut([[0, 0.1], [s * 0.2, 0.12], [s * 0.42, -0.04], [s * 0.2, -0.08], [0, -0.1]], 0.014, "#c5c8d8", { rot: [Math.PI / 2, 0, 0], ink: 0.6 }).mesh(material).geometry,
+    new Kit().ball(0.13, "#dfe0ee", { at: [s * 0.12, 0, -0.01], scale: [1.05, 0.16, 0.68], ink: 0.7, glow: 0.55 }).ball(0.075, "#8d90b0", { at: [s * 0.215, 0.002, -0.025], scale: [0.72, 0.24, 0.8], ink: 0 }).mesh(material).geometry,
   );
 
   const birds = FLOCKS.flatMap((flock, f) =>
@@ -51,14 +63,14 @@ export function createPigeons(material: THREE.Material) {
         aside: (chance(2) - 0.5) * 3,
         above: (chance(3) - 0.5) * 1.3,
         seed: chance(4) * 40,
-        beat: 19 + chance(5) * 5,
+        beat: 11 + chance(5) * 3,
       };
       const group = new THREE.Group();
       group.scale.setScalar(SIZE);
       group.rotation.order = "YXZ";
       const flaps = wings.map((wing, w) => {
         const mesh = new THREE.Mesh(wing, material);
-        mesh.position.set(w ? 0.04 : -0.04, 0.03, 0);
+        mesh.position.set(w ? 0.1 : -0.1, 0.05, 0);
         group.add(mesh);
         return mesh;
       });
@@ -77,7 +89,7 @@ export function createPigeons(material: THREE.Material) {
     /** `facing` is the way the camera looks. */
     update(facing: number, time: number, dt: number) {
       front ??= facing;
-      const drift = THREE.MathUtils.clamp(Math.atan2(Math.sin(facing - front), Math.cos(facing - front)) * 0.3, -0.16, 0.16);
+      const drift = THREE.MathUtils.clamp(Math.atan2(Math.sin(facing - front), Math.cos(facing - front)) * 0.2, -0.09, 0.09);
       front += drift * dt;
       for (const { flock, bird, group, flaps } of birds) {
         whereabouts(flock, bird, time, front, at);
@@ -88,7 +100,7 @@ export function createPigeons(material: THREE.Material) {
         const climb = Math.atan2(before.y + after.y, Math.hypot(before.x + after.x, before.z + after.z));
 
         // Flapping fades into a glide and back, sooner when climbing.
-        const effort = THREE.MathUtils.smoothstep(Math.sin(time * 0.8 + bird.seed) + 0.5 * Math.sin(time * 0.33 + bird.seed * 2) + climb * 3, -0.55, 0.15);
+        const effort = THREE.MathUtils.smoothstep(Math.sin(time * 0.45 + bird.seed) + 0.5 * Math.sin(time * 0.19 + bird.seed * 2) + climb * 3, -0.55, 0.15);
         const phase = time * bird.beat + bird.seed;
         const lift = 0.16 * (1 - effort) + effort * (0.12 + 0.72 * Math.sin(phase));
         flaps[0].rotation.z = -lift;
@@ -96,7 +108,7 @@ export function createPigeons(material: THREE.Material) {
         group.position.copy(at);
         // Each downstroke lifts the body a little.
         group.position.y -= 0.03 * effort * Math.sin(phase);
-        group.rotation.set(-climb * 0.8, heading, THREE.MathUtils.clamp(-turn * 0.9, -0.7, 0.7));
+        group.rotation.set(-climb * 0.8, heading, THREE.MathUtils.clamp(-turn * 1.6, -0.7, 0.7));
       }
     },
   };
