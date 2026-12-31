@@ -4,18 +4,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { conversations, type NpcId } from "@/lib/world/dialogue";
 import type { World } from "@/lib/world/start";
 import type { MapFace } from "@/lib/world/map";
+import type { Volumes } from "@/lib/world/sound";
 import DialogueBox from "./dialogue-box";
-import { DroneIcon, InkButton, Key, Paper, SoundIcon, Sprig } from "./ink";
+import { DroneIcon, GearIcon, InkButton, Key, Paper, Sprig } from "./ink";
 import css from "./ink.module.css";
 import PaperMap, { PLACES } from "./paper-map";
 import PlaceName from "./place-name";
+import Settings from "./settings";
 import SpeechBubble, { type Placer } from "./speech-bubble";
 
 const centred = "absolute! inset-x-4 mx-auto w-fit max-w-[calc(100%-2rem)]";
 
 /** Storage can be switched off, and then the choice simply isn't kept. */
-const remembered = () => { try { return localStorage.getItem("tapri-sound"); } catch { return null; } };
-const remember = (choice: string) => { try { localStorage.setItem("tapri-sound", choice); } catch {} };
+const remembered = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
+const remember = (key: string, choice: string) => { try { localStorage.setItem(key, choice); } catch {} };
+/** Both sliders start in the middle. */
+const MIDDLE: Volumes = { music: 0.5, effects: 0.5 };
+const rememberedVolumes = (): Volumes => {
+  const level = (key: string) => {
+    const kept = remembered(key), value = Number(kept);
+    return kept !== null && value >= 0 && value <= 1 ? value : 0.5;
+  };
+  return { music: level("tapri-music"), effects: level("tapri-effects") };
+};
 
 /** A line of help on a slip of paper. It fades when it's no longer needed. */
 function Hint({ shown, place, mouse, touch }: { shown: boolean; place: string; mouse: string; touch: string }) {
@@ -40,6 +51,8 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   const [mapOpen, setMapOpen] = useState(false);
   const [flying, setFlying] = useState(false);
   const [sound, setSound] = useState(true);
+  const [volumes, setVolumes] = useState(MIDDLE);
+  const [settings, setSettings] = useState(false);
   // The hint sits over the planet, so it goes once it has been read.
   const [hint, setHint] = useState(false);
   const [place, setPlace] = useState<{ index: number; visit: number } | null>(null);
@@ -54,9 +67,11 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       .then((created) => {
         if (cancelled) return created.dispose();
         world.current = created;
-        const quiet = remembered() === "off";
+        const quiet = remembered("tapri-sound") === "off", levels = rememberedVolumes();
         created.sound(!quiet);
+        created.volumes(levels);
         setSound(!quiet);
+        setVolumes(levels);
         setMap(created.map);
         setState("ready");
       })
@@ -91,11 +106,20 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   const toggleSound = useCallback((on: boolean) => {
     world.current?.sound(on);
     setSound(on);
-    remember(on ? "on" : "off");
+    remember("tapri-sound", on ? "on" : "off");
+  }, []);
+  const changeVolumes = useCallback((value: Volumes) => {
+    world.current?.volumes(value);
+    setVolumes(value);
+    remember("tapri-music", String(value.music));
+    remember("tapri-effects", String(value.effects));
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyN" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSound(!sound);
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === "KeyN") toggleSound(!sound);
+      else if (e.code === "KeyO") setSettings((open) => !open);
+      else if (e.code === "Escape") setSettings(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -116,8 +140,9 @@ export default function TapriScene({ signFont }: { signFont: string }) {
     <main className={`${css.cursors} fixed inset-0 overflow-hidden bg-[#f0b98d] text-[#3b2430]`}>
       <div
         ref={host}
+        onPointerDown={() => setSettings(false)}
         role="application"
-        aria-label="A tiny round neighbourhood at golden hour, with a chai stall in the middle, a market and an old town to the east, a hill with waterfalls to the west, a park to the north and a seaside promenade to the south. Run with W A S D or the arrow keys, press Space to jump, and press E to talk to people or pet the cat, press M for a map, press N for sound on or off, and press V to look down on it all from a drone."
+        aria-label="A tiny round neighbourhood at golden hour, with a chai stall in the middle, a market and an old town to the east, a hill with waterfalls to the west, a park to the north and a seaside promenade to the south. Run with W A S D or the arrow keys, press Space to jump, and press E to talk to people or pet the cat, press M for a map, press O for settings with volumes, press N for sound on or off, and press V to look down on it all from a drone."
         className={`relative h-full w-full transition-opacity duration-1000 ${state === "ready" ? "opacity-100" : "opacity-0"}`}
       />
       {state === "ready" && (
@@ -139,16 +164,20 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       )}
       {canFly && (
         <InkButton
-          tone="sun"
+          tone="cream"
           seed={12}
-          aria-pressed={sound}
-          onClick={() => toggleSound(!sound)}
+          aria-expanded={settings}
+          aria-controls="settings"
+          onClick={() => setSettings(!settings)}
           className={`absolute! right-5 px-4 py-2 text-lg ${flying ? "top-[138px] sm:top-[86px]" : "top-[200px] sm:top-[148px]"}`}
         >
-          <SoundIcon on={sound} />
-          {sound ? "Sound" : "Muted"}
-          <Key>N</Key>
+          <GearIcon />
+          Settings
+          <Key>O</Key>
         </InkButton>
+      )}
+      {canFly && settings && (
+        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} className={`right-5 ${flying ? "top-[200px] sm:top-[148px]" : "top-[262px] sm:top-[210px]"}`} />
       )}
       {flying && <Hint shown={hint} place="bottom-8" mouse="Drag or WASD to fly · scroll to zoom" touch="Drag to fly · pinch to zoom" />}
       <PlaceName name={place && PLACES[place.index].name} visit={place?.visit} hidden={mapOpen || flying || talking !== null} />

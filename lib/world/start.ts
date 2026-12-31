@@ -16,7 +16,7 @@ import { createLull } from "./lull";
 import { createPeople } from "./people";
 import { occupied } from "./physics";
 import { createPigeons } from "./pigeons";
-import { createSound } from "./sound";
+import { createSound, type Volumes } from "./sound";
 import { MARKET, districtAt, districts, HILL, PARK, TAPRI, orient, R, SEASIDE, OLD_TOWN, toFlat, toPlanet } from "./planet";
 import { createPlayer, RUN, turnTowards } from "./player";
 import { Site } from "./site";
@@ -58,13 +58,13 @@ export type Events = {
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
 };
-export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; dispose: () => void };
+export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; dispose: () => void };
 
 /** Builds the planet inside `host`. */
 export async function start(host: HTMLElement, signFont: string, isCancelled: () => boolean, events: Events): Promise<World> {
   // Signs are drawn to canvas, so the font must be ready first. A missing font is not fatal.
   await document.fonts.load(`64px ${signFont}`, SIGN_SAMPLE).catch(() => undefined);
-  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, sound() {}, map: [], whereabouts: () => undefined, dispose() {} };
+  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, dispose() {} };
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
@@ -489,6 +489,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     endTalk,
     fly,
     sound: (on) => void (sound.on = on),
+    volumes: (value) => void (sound.volumes = value),
     map,
     whereabouts: () => locate(player.position, player.heading, planet),
     dispose() {

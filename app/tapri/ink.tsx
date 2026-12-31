@@ -99,6 +99,13 @@ export const DroneIcon = () => (
   </svg>
 );
 
+export const GearIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 26 26" className="-my-1" aria-hidden>
+    <path d="M10.900 2.600h4.200l.6 3 2 .9 2.600-1.700 3 3-1.700 2.500.8 2 3 .6v4.200l-3 .6-.8 2 1.700 2.600-3 3-2.600-1.700-2 .8-.6 3h-4.200l-.6-3-2-.8-2.600 1.700-3-3 1.700-2.600-.8-2-3-.6v-4.200l3-.6.8-2-1.700-2.500 3-3 2.600 1.700 2-.9z" transform="translate(1.600 1) scale(.88)" fill="#f4a65a" {...pen} />
+    <circle cx="13" cy="13.900" r="3.600" fill="#fff6df" {...pen} />
+  </svg>
+);
+
 /** A little loudspeaker, with waves coming out of it unless it is hushed. */
 export const SoundIcon = ({ on }: { on: boolean }) => (
   <svg width="28" height="26" viewBox="0 0 28 26" className="-my-1" aria-hidden>

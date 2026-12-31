@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { HILL, MARKET, OLD_TOWN, PARK, SEASIDE, TAPRI, districtAt, toFlat, toPlanet } from "./planet";
 import { lawnAt } from "./grass";
+import { createMusic } from "./music";
 import { bend } from "./road";
 import { inland, freshAt, isSand, seaAt } from "./shore";
 import { type Bed, BEDS, type BedName, RATE } from "./sound-beds";
@@ -9,6 +10,9 @@ import { heightAt } from "./water";
 type Ground = "stone" | "grass" | "sand" | "water";
 /** What the mixer needs to know, all in the planet's own space. */
 export type Ears = { position: THREE.Vector3; /** The way the right ear points. */ right: THREE.Vector3; /** 0 on the street, 1 up with the drone. */ aloft: number; /** 0 in space, 1 landed. */ arrival: number; talking: boolean };
+
+/** Each from 0 to 1, as the sliders have them. */
+export type Volumes = { music: number; effects: number };
 
 const { clamp } = THREE.MathUtils;
 /** Footsteps sit under everything else. */
@@ -33,13 +37,20 @@ function groundAt(p: THREE.Vector3): Ground {
 
 /** Everything you hear. It stays silent, and costs nothing, until `wake` is called from a click or a key press, as browsers insist. */
 export function createSound() {
-  let ctx: AudioContext | null = null, master: GainNode, noise: AudioBuffer;
+  let ctx: AudioContext | null = null, master: GainNode, effects: GainNode, tune: GainNode, noise: AudioBuffer;
+  let music: ReturnType<typeof createMusic> | null = null, volumes: Volumes = { music: 0.5, effects: 0.5 }, hushed = false;
   let on = true, gone = false, worker: Worker | null = null;
   const beds = new Map<BedName, { gain: GainNode; pan: StereoPannerNode }>();
   const away = new THREE.Vector3(), shore = new THREE.Vector3();
   const wait = { mix: 0, birds: 2, gulls: 4, bell: 9, cycle: 5 };
   let foot = 0;
 
+  /** Squared, because ears hear a halved signal as only a little softer. */
+  const balance = () => {
+    if (!ctx) return;
+    effects.gain.setTargetAtTime(volumes.effects ** 2, ctx.currentTime, 0.05);
+    tune.gain.setTargetAtTime(volumes.music ** 2 * (hushed ? 0.5 : 1), ctx.currentTime, hushed ? 0.4 : 0.1);
+  };
   const settle = () => {
     if (!ctx) return;
     const loud = on && !document.hidden;
@@ -58,7 +69,7 @@ export function createSound() {
       source.buffer = buffer;
       source.loop = true;
       gain.gain.value = 0;
-      source.connect(gain).connect(pan).connect(master);
+      source.connect(gain).connect(pan).connect(effects);
       source.start(0, Math.random() * buffer.duration);
       beds.set(name, { gain, pan });
       if (beds.size === Object.keys(BEDS).length) worker?.terminate();
@@ -70,7 +81,7 @@ export function createSound() {
   const out = (gain: AudioNode, side: number) => {
     const pan = ctx!.createStereoPanner();
     pan.pan.value = clamp(side, -1, 1);
-    gain.connect(pan).connect(master);
+    gain.connect(pan).connect(effects);
   };
   /** A note that slides through `hz`, spread evenly over its length. */
   const note = (at: number, length: number, hz: number[], loud: number, side = 0, type: OscillatorType = "sine", attack = 0.012) => {
@@ -189,6 +200,13 @@ export function createSound() {
         master.gain.value = 0;
         // Holds back a crash of waves and a splash landing together
         master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+        effects = ctx.createGain();
+        tune = ctx.createGain();
+        effects.gain.value = tune.gain.value = 0;
+        effects.connect(master);
+        tune.connect(master);
+        balance();
+        music = createMusic(ctx, tune);
         noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
         const data = noise.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -201,12 +219,22 @@ export function createSound() {
       if (on) this.wake();
       settle();
     },
+    set volumes(value: Volumes) {
+      volumes = value;
+      balance();
+    },
     /** A foot coming down. `weight` is 1 for a step and more for a landing. */
     step(p: THREE.Vector3, weight = 1) {
       if (ctx?.state === "running") step(groundAt(p), weight);
     },
     update(ears: Ears, dt: number) {
       if (ctx?.state !== "running") return;
+      if (hushed !== ears.talking) {
+        hushed = ears.talking;
+        balance();
+      }
+      // Far enough ahead that a slow frame never leaves a gap
+      music?.upTo(ctx.currentTime + 1.5);
       if ((wait.mix -= dt) < 0) {
         wait.mix = 0.1;
         mix(ears);
