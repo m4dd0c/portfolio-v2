@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Kit, newId, paint } from "./kit";
+import { SHIN, THIGH } from "./motion";
 
 /** A straw hat, a bobbed haircut, a waistcoat and a full skirt. */
 export type Summer = { hat: string; ribbon: string; waistcoat: string; socks: string };
@@ -54,11 +55,15 @@ export function createHat(material: THREE.Material, { hat, ribbon }: Summer) {
 }
 
 type Leg = { side: number; thigh: THREE.Object3D; shin: THREE.Object3D };
-const AROUND = 36, DOWN = 8;
-const HIP = { x: 0.078, y: -0.05 }, KNEE = 0.39, WAIST = 0.05, LENGTH = 0.54;
+const AROUND = 44, DOWN = 11;
+const HIP = { x: 0.078, y: -0.05 }, WAIST = 0.05, LENGTH = 0.56;
+const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
-/** A skirt that is reshaped round the legs every frame, so knees never poke through. */
-export function createSkirt(material: THREE.Material, color: string, legs: Leg[]) {
+/**
+ * A skirt that is reshaped round the legs every frame. Each half goes with its own leg, as a wide sleeve would, and the
+ * cloth in between is stretched from one to the other. Whatever still touches a leg after that is pushed off it.
+ */
+export function createSkirt(material: THREE.Material, color: string, legs: Leg[], id: number) {
   const g = new THREE.BufferGeometry();
   const index: number[] = [];
   for (let j = 0; j < DOWN; j++) for (let i = 0; i < AROUND; i++) {
@@ -67,7 +72,7 @@ export function createSkirt(material: THREE.Material, color: string, legs: Leg[]
   }
   const count = AROUND * (DOWN + 1);
   // `paint` splits every triangle apart; this one has to stay joined to keep its folds soft.
-  const swatch = paint(new THREE.PlaneGeometry(1, 1), color, 1);
+  const swatch = paint(new THREE.PlaneGeometry(1, 1), color, 1, 0, id);
   for (const name of ["aColor", "aId", "aInk", "aGlow"]) {
     const one = swatch.attributes[name];
     const all = new Float32Array(count * one.itemSize);
@@ -83,39 +88,110 @@ export function createSkirt(material: THREE.Material, color: string, legs: Leg[]
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.frustumCulled = false;
 
-  const at = legs.map(() => ({ x: 0, y: 0, z: 0 }));
+  const at = position.array as Float32Array;
+  const hip = legs.map(() => new THREE.Vector3()), knee = legs.map(() => new THREE.Vector3()), calf = legs.map(() => new THREE.Vector3()), ankle = legs.map(() => new THREE.Vector3());
+  const P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3();
+  /** `length` metres along a leg that is lifted by `t` and tipped sideways by `tip`. */
+  const reach = (out: THREE.Vector3, from: THREE.Vector3, length: number, t: number, tip: number) =>
+    out.set(from.x + Math.cos(t) * Math.sin(tip) * length, from.y - Math.cos(t) * Math.cos(tip) * length, from.z - Math.sin(t) * length);
+
+  /** Which way is out of the skirt, for every point of the cloth. */
+  const outward = new Float32Array(count * 3), O = new THREE.Vector3();
+  /**
+   * Moves P outwards until it is off a bone `r0` thick at one end and `r1` at the other. With `through`, that goes for
+   * bones that have come right out on the far side too.
+   */
+  const clear = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, through: boolean) => {
+    A.subVectors(b, a);
+    const long = A.length(), along = B.subVectors(P, a).dot(A.divideScalar(long)), t = clamp(along / long, 0, 1);
+    const r = lerp(r0, r1, t);
+    B.addScaledVector(A, -t * long);
+    if (B.length() > r && !through) return;
+    // Past either end there is only the round tip to get off.
+    const on = along > 0 && along < long, d = N.copy(O);
+    if (on) d.addScaledVector(A, -O.dot(A));
+    const size = d.length();
+    if (size < 0.2) return;
+    d.divideScalar(size);
+    const facing = B.dot(d), root = facing * facing - B.lengthSq() + r * r;
+    if (root <= 0) return;
+    const way = Math.sqrt(root) - facing;
+    if (way > 0) P.addScaledVector(d, Math.min(way, 0.3));
+  };
+  const clearAll = (floor: number) => {
+    for (let i = AROUND * 2; i < count; i++) {
+      P.fromArray(at, i * 3);
+      O.fromArray(outward, i * 3);
+      for (let n = 0; n < 2; n++) {
+        clear(hip[n], knee[n], 0.086, 0.076, true);
+        // The cloth goes over a knee, but a heel kicked up behind stays outside it.
+        clear(knee[n], calf[n], 0.076, 0.068, true);
+        clear(calf[n], ankle[n], 0.068, 0.05, false);
+      }
+      // Kneeling, the hem lies on the ground instead of going through it.
+      if (P.y < floor) P.y = floor;
+      P.toArray(at, i * 3);
+    }
+  };
+
+  /** Where the cloth would be if it only had leg `n` to think about. */
+  const drape = (out: THREE.Vector3, n: number, v: number, sx: number, sz: number, fold: number) => {
+    const { side, thigh } = legs[n], t = thigh.rotation.x, tip = thigh.rotation.z;
+    const down = v * LENGTH, along = Math.max(0, down - (WAIST - HIP.y)), above = Math.max(0, WAIST - HIP.y - down);
+    const bend = smoothstep(down, 0.02, 0.2), turn = t * bend, lean = tip * bend;
+    const upper = Math.min(along, THIGH);
+    reach(out, hip[n], upper, t, tip);
+    // Past the knee it just hangs.
+    if (along > upper) reach(out, out, along - upper, t * 0.3, tip);
+    out.y += above;
+    // On top of a raised leg the cloth lies close; underneath it hangs free.
+    const over = clamp(-Math.sin(t) * sz * 1.5, 0, 1) * bend;
+    const x = sx * lerp(0.14, 0.25, v) * fold - side * HIP.x, z = sz * lerp(lerp(0.092, 0.215, v) * fold, 0.09, over);
+    const y = -Math.sin(turn) * z, forward = Math.cos(turn) * z;
+    out.x += x * Math.cos(lean) - y * Math.sin(lean);
+    out.y += x * Math.sin(lean) + y * Math.cos(lean);
+    out.z += forward;
+  };
+
+  const other = new THREE.Vector3();
   return {
     mesh,
-    update(time: number, speed: number) {
+    /** `height` is how far the hips are off the ground. */
+    update(time: number, speed: number, height: number) {
+      legs.forEach((leg, n) => {
+        const t = leg.thigh.rotation.x, tip = leg.thigh.rotation.z;
+        reach(knee[n], hip[n].set(leg.side * HIP.x, HIP.y, 0), THIGH, t, tip);
+        reach(ankle[n], knee[n], SHIN, t + leg.shin.rotation.x, tip);
+        calf[n].lerpVectors(knee[n], ankle[n], 0.3);
+      });
+      const apart = clamp(legs[1].thigh.rotation.x - legs[0].thigh.rotation.x, -1, 1);
       for (let j = 0; j <= DOWN; j++) {
         const v = j / DOWN;
-        // Where each leg is, this far down
-        const along = Math.max(0, v * LENGTH - (WAIST - HIP.y));
-        const above = Math.max(0, WAIST - HIP.y - v * LENGTH);
-        legs.forEach((leg, n) => {
-          const t = leg.thigh.rotation.x, s = t + leg.shin.rotation.x;
-          const upper = Math.min(along, KNEE), lower = along - upper;
-          // Legs tip sideways as well, when the weight is on one of them.
-          const tip = leg.thigh.rotation.z, down = Math.cos(t) * upper + Math.cos(s) * lower;
-          at[n].x = leg.side * HIP.x + Math.sin(tip) * down;
-          at[n].y = HIP.y + above - Math.cos(tip) * down;
-          at[n].z = -Math.sin(t) * upper - Math.sin(s) * lower;
-        });
-        const rx = THREE.MathUtils.lerp(0.148, 0.25, v), rz = THREE.MathUtils.lerp(0.104, 0.215, v);
         for (let i = 0; i < AROUND; i++) {
-          const a = (i / AROUND) * Math.PI * 2;
-          const sx = Math.sin(a), sz = Math.cos(a);
-          const [p, q] = at;
-          const dp = p.x * sx + p.z * sz, dq = q.x * sx + q.z * sz;
-          // The cloth hangs from whichever leg is furthest out on this side.
-          const w = 1 / (1 + Math.exp((dq - dp) * 22));
-          const reach = Math.max(dp, dq) + 0.082 + v * 0.014;
-          const hang = 1 / Math.hypot(sx / rx, sz / rz);
-          const r = Math.max(reach * Math.min(1, v * 3), hang) * (1 + 0.045 * v * Math.cos(a * 9 + 0.5));
+          const a = (i / AROUND) * Math.PI * 2, sx = Math.sin(a), sz = Math.cos(a);
+          const fold = 1 + 0.045 * v * Math.cos(a * 9 + 0.5);
+          // In front the leg that is further forward takes more than its half of the cloth, and the same behind.
+          const w = smoothstep(sx - 0.3 * sz * apart, -0.42, 0.42);
+          drape(P, 0, v, sx, sz, fold);
+          drape(other, 1, v, sx, sz, fold);
+          P.lerp(other, w);
           const flutter = v * v * (Math.sin(time * 1.7 + a * 2) * 0.006 + Math.sin(time * 9 + a * 3) * 0.004 * speed);
-          position.setXYZ(j * AROUND + i, sx * r, p.y * w + q.y * (1 - w) + flutter, sz * r - v * v * speed * 0.012);
+          P.y += flutter;
+          P.z -= v * v * speed * 0.008;
+          P.toArray(at, (j * AROUND + i) * 3);
+          const turn = lerp(legs[0].thigh.rotation.x, legs[1].thigh.rotation.x, w) * smoothstep(v * LENGTH, 0.02, 0.2);
+          O.set(sx, -Math.sin(turn) * sz, Math.cos(turn) * sz).toArray(outward, (j * AROUND + i) * 3);
         }
       }
+      const floor = 0.015 - height;
+      clearAll(floor);
+      // Evens out the dents, then checks once more.
+      for (let j = 2; j <= DOWN; j++) for (let i = 0; i < AROUND; i++) {
+        const o = j * AROUND, me = (o + i) * 3, left = (o + ((i + AROUND - 1) % AROUND)) * 3, right = (o + ((i + 1) % AROUND)) * 3;
+        const up = me - AROUND * 3, below = j < DOWN ? me + AROUND * 3 : me;
+        for (let c = 0; c < 3; c++) at[me + c] = at[me + c] * 0.5 + (at[left + c] + at[right + c]) * 0.17 + (at[up + c] + at[below + c]) * 0.08;
+      }
+      clearAll(floor);
       position.needsUpdate = true;
       g.computeVertexNormals();
     },

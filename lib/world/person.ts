@@ -143,10 +143,13 @@ export function createPerson(material: THREE.Material, look: Look) {
     head.add(hat);
   }
 
+  const skirtId = newId();
   const limbs = [-1, 1].map((side) => {
     const thigh = joint(hips, side * 0.078, -0.05, 0);
     const legs = !look.sari;
-    if (legs) thigh.add(new Kit().turned([[0.001, -0.44], [0.055, -0.42], [0.062, -0.3], [0.082, -0.08], [0.07, 0.03], [0.001, 0.06]], summer ? skin : bottom, { scale: summer ? [0.86, 1, 0.86] : 1, id: bottomId }).mesh(material));
+    // Under the skirt they are lined in the same cloth, knees and all.
+    if (summer) thigh.add(new Kit().turned([[0.001, -0.452], [0.034, -0.444], [0.056, -0.41], [0.057, -0.37], [0.054, -0.3], [0.07, -0.08], [0.06, 0.03], [0.001, 0.06]], bottom, { id: skirtId }).mesh(material));
+    else if (legs) thigh.add(new Kit().turned([[0.001, -0.44], [0.055, -0.42], [0.062, -0.3], [0.082, -0.08], [0.07, 0.03], [0.001, 0.06]], bottom, { id: bottomId }).mesh(material));
     const shin = joint(thigh, 0, -THIGH, 0);
     const foot = joint(shin, 0, -SHIN, 0);
     const lower = new Kit(), shoe = new Kit();
@@ -192,7 +195,7 @@ export function createPerson(material: THREE.Material, look: Look) {
     return { side, thigh, shin, foot, arm, forearm, hand, fingers };
   });
 
-  const skirt = summer ? createSkirt(material, bottom, limbs) : null;
+  const skirt = summer ? createSkirt(material, bottom, limbs, skirtId) : null;
   if (skirt) hips.add(skirt.mesh);
 
   const motion = createMotion({
@@ -213,7 +216,7 @@ export function createPerson(material: THREE.Material, look: Look) {
     },
     animate(m: Motion, time: number, dt: number) {
       motion(m, time, dt);
-      skirt?.update(time, m.speed);
+      skirt?.update(time, m.speed, hips.position.y);
     },
   };
 }

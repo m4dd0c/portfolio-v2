@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { newId, type Vec3 } from "./kit";
-import { CREAM, DARK, MAROON, MUSTARD, RED, STEEL, WOOD } from "./parts";
+import { CREAM, DARK, MAROON, MUSTARD, RED } from "./parts";
 import type { Site } from "./site";
 import { text } from "./signs";
 
@@ -56,8 +56,8 @@ const upwards = (keys: number[][], steps: number) =>
     return [(x0 + x1) / 2 + (a * (x1 - x0)) / 2, y, -b * w];
   })));
 
-/** Mumbai's black and yellow taxi, small and round, facing +x. With `luggage` somebody is off on holiday. */
-export function taxi(site: Site, x: number, z: number, turn: number, luggage = false) {
+/** Mumbai's black and yellow taxi, small and round, facing +x. */
+export function taxi(site: Site, x: number, z: number, turn: number) {
   site.group(x, z, turn, () => {
     const k = site.props;
     const paint = newId(), roof = newId();
@@ -116,12 +116,6 @@ export function taxi(site: Site, x: number, z: number, turn: number, luggage = f
       c.fillRect(0, 0, w, h);
       text(c, f, "TAXI", w / 2, h * 0.55, h * 0.95, MAROON, w * 0.9);
     });
-    if (luggage) {
-      for (const rx of [-0.72, -0.12]) k.line([[rx, 1.52, -0.46], [rx, 1.65, -0.44], [rx, 1.65, 0.44], [rx, 1.52, 0.46]], 0.016, STEEL, { ink: 0.5 }, 12);
-      for (const rz of [-0.42, 0, 0.42]) k.tube(0.014, 0.014, 0.66, STEEL, { at: [-0.42, 1.66, rz], rot: [0, 0, Math.PI / 2], ink: 0 }, 6);
-      k.soft(0.46, 0.2, 0.62, 0.05, MAROON, { at: [-0.45, 1.78, 0.06], rot: [0, 0.12, 0] }).soft(0.36, 0.15, 0.46, 0.05, "#5fa39a", { at: [-0.46, 1.955, 0.02], rot: [0, -0.2, 0] });
-      k.tube(0.075, 0.075, 0.5, WOOD, { at: [-0.43, 2.1, 0], rot: [Math.PI / 2, 0, 0.3] }, 12);
-    }
     site.block(0, 0, 3.3, 1.45, 1.6);
   });
 }

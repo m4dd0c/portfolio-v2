@@ -179,7 +179,6 @@ function neighbours(kit: Kit) {
     kit.box(0.08, 1.2, 0.9, TEAL_DARK, { at: [8.48, 3.9, z] });
     kit.box(0.08, 1.9, 1.0, MAROON, { at: [8.48, 1.1, z + 0.4] });
   }
-  kit.box(7, 7.5, 5, "#b98a94", { at: [-12.5, 3.7, -8] });
 }
 
 function pole(kit: Kit) {
