@@ -37,7 +37,7 @@ function Line({ text, replies, onReply }: { text: string; replies: { say: string
 
   return (
     <>
-      <p className="min-h-[3.25em] text-lg leading-relaxed" onClick={() => setShown(text.length)}>
+      <p className="min-h-[3.25em] text-xl leading-relaxed tracking-wide" onClick={() => setShown(text.length)}>
         <span className="sr-only">{text}</span>
         <span aria-hidden>{text.slice(0, shown)}</span>
       </p>
