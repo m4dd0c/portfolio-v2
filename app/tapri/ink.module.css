@@ -22,7 +22,7 @@
   letter-spacing: 0.015em;
 }
 
-/* Hand-painted paper: flat gouache with a light and a dark wash, inside a dashed pen line. */
+/* Hand-cut card with sharp corners, inside a dashed pen line. */
 .paper {
   position: absolute;
   inset: 0;
@@ -36,8 +36,7 @@
   fill: none;
   stroke: #3a1f33;
   stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-linecap: square;
 }
 .redrawn { opacity: 0; }
 
@@ -55,7 +54,7 @@
 }
 .button:hover { transform: rotate(-1.2deg) scale(1.05); }
 .button:active { transform: scale(0.95); transition-duration: 0.08s; }
-.button:focus-visible { outline: 3px solid #8e2f3b; outline-offset: 5px; border-radius: 1.5rem; }
+.button:focus-visible { outline: 3px solid #8e2f3b; outline-offset: 6px; }
 
 /* Under the pointer the line is drawn again and again, like the frames of a cartoon. */
 .button:hover .drawn, [data-state="near"] .drawn { animation: boil 0.5s steps(1) infinite; }
@@ -94,7 +93,7 @@
   height: 1.6em;
   padding: 0.1em 0.3em 0;
   border: 1.5px solid #3a1f33;
-  border-radius: 48% 52% 45% 55% / 55% 46% 54% 45%;
+  border-radius: 2px;
   background: #fffaf0;
   font: inherit;
   font-size: 0.82em;

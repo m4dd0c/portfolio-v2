@@ -2,47 +2,27 @@
 export const DASHES = "19 6.5 12 6 27 7 9 6";
 
 /**
- * A closed, slightly unsteady outline around a w × h box, starting at the middle of its bottom edge.
- * `seed` changes the hand that drew it. `tail` is the length of a speech bubble's tail, if it has one.
+ * A piece of card around a w × h box, cut by hand: sharp corners, and no two sides quite parallel.
+ * `seed` changes the hand that cut it. `tail` is the length of a speech bubble's tail, if it has one.
+ * `line` is the same outline for the pen. It sets off from every corner, so dashes never leave one open.
  */
-export function inkPath(w: number, h: number, radius: number, seed: number, tail = 0) {
-  const r = Math.min(radius, w / 2, h / 2);
-  const flat = w - 2 * r, side = h - 2 * r, bend = (Math.PI / 2) * r;
-  const length = 2 * (flat + side) + 4 * bend;
-  const wobble = Math.min(1.5, h / 32);
+export function cutCard(w: number, h: number, seed: number, tail = 0) {
+  const slip = Math.min(3.5, h * 0.07);
+  const off = (n: number) => Math.sin(seed * 12.9 + n * 4.7) * slip;
+  const corners = [[off(1), off(2)], [w + off(3), off(4)], [w + off(5), h + off(6)], [off(7), h + off(8)]];
+  const between = ([ax, ay]: number[], [bx, by]: number[], t: number) => [ax + (bx - ax) * t, ay + (by - ay) * t];
+  const f = ([x, y]: number[]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
-  const at = (s: number): [number, number] => {
-    const t = (s / length) * Math.PI * 2;
-    const off = (Math.sin(t * 3 + seed * 1.7) * 0.6 + Math.sin(t * 5 + seed * 4.1) * 0.5 + Math.sin(t * 8 + seed * 2.3) * 0.25) * wobble;
-    const corner = (cx: number, cy: number, from: number, d: number): [number, number] => {
-      const a = from + (d / bend) * (Math.PI / 2);
-      return [cx + Math.cos(a) * (r + off), cy + Math.sin(a) * (r + off)];
-    };
-    let d = s;
-    if (d < flat / 2) return [w / 2 - d, h + off];
-    if ((d -= flat / 2) < bend) return corner(r, h - r, Math.PI / 2, d);
-    if ((d -= bend) < side) return [-off, h - r - d];
-    if ((d -= side) < bend) return corner(r, r, Math.PI, d);
-    if ((d -= bend) < flat) return [r + d, -off];
-    if ((d -= flat) < bend) return corner(w - r, r, -Math.PI / 2, d);
-    if ((d -= bend) < side) return [w + off, r + d];
-    if ((d -= side) < bend) return corner(w - r, h - r, 0, d);
-    return [w - r - (d - bend), h + off];
-  };
+  const [a, b, c, d] = corners;
+  const mouth = tail ? [between(c, d, 0.5 - 9 / w), [w / 2 - 3, h + tail], between(c, d, 0.5 + 5 / w)] : [];
+  const shape = `M${[a, b, c, ...mouth, d].map(f).join("L")}Z`;
 
-  const gap = tail ? Math.min(8, flat / 2 + 2) : 0;
-  const steps = Math.max(12, Math.round(length / 14));
-  const points = Array.from({ length: steps + (tail ? 1 : 0) }, (_, i) => at(gap + ((length - 2 * gap) * i) / steps));
-  const n = points.length;
-  const p = (i: number) => (tail ? points[Math.max(0, Math.min(n - 1, i))] : points[(i + n) % n]);
-  const f = (v: number) => v.toFixed(1);
-
-  // A smooth curve through every point
-  let d = `M${f(points[0][0])} ${f(points[0][1])}`;
-  for (let i = 0; i < (tail ? n - 1 : n); i++) {
-    const [a, b, c, e] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
-    d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
-  }
-  if (tail) d += `Q${f(w / 2 + 4)} ${f(h + tail * 0.6)} ${f(w / 2 - 2)} ${f(h + tail)}Q${f(w / 2 - 5)} ${f(h + tail * 0.5)} ${f(points[0][0])} ${f(points[0][1])}`;
-  return `${d}Z`;
+  const sides: number[][][] = [[a, b], [b, c], [d, a]];
+  if (tail) sides.push([c, mouth[0]], [mouth[0], mouth[1]], [mouth[1], mouth[2]], [mouth[2], d]);
+  else sides.push([c, d]);
+  const line = sides.map(([from, to]) => {
+    const middle = f(between(from, to, 0.5));
+    return `M${f(from)}L${middle}M${f(to)}L${middle}`;
+  }).join("");
+  return { shape, line };
 }

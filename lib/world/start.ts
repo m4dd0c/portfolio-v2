@@ -43,6 +43,8 @@ const LINKS: Record<string, [number, number, number, number]> = {
   hill: [HILL, 4.4, -2.9, 3.5],
 };
 const ARRIVAL_SECONDS = 4.2;
+/** How far off centre the waiting planet hangs, leaving room for the title: sideways on wide screens, down on tall ones. */
+const ASIDE = 24, BELOW = 3;
 /** How much running a crash could cost. Leaving the page normally costs nothing. */
 const SAVE_SECONDS = 2;
 
@@ -61,13 +63,13 @@ export type Events = {
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
 };
-export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; dispose: () => void };
+export type World = { /** Leaves the title for the street. */ enter: () => void; /** There is a saved place to go back to. */ returning: boolean; /** Came by a link, so there was no title. */ landed: boolean; talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; dispose: () => void };
 
 /** Builds the planet inside `host`. */
 export async function start(host: HTMLElement, signFont: string, isCancelled: () => boolean, events: Events): Promise<World> {
   // Signs are drawn to canvas, so the font must be ready first. A missing font is not fatal.
   await document.fonts.load(`64px ${signFont}`, SIGN_SAMPLE).catch(() => undefined);
-  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, restart() {}, dispose() {} };
+  if (isCancelled()) return { enter() {}, returning: false, landed: false, talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, restart() {}, dispose() {} };
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
@@ -159,9 +161,9 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const view = { yaw: facing, pitch: 0.2, yawTo: facing, pitchTo: 0.2, distance: FOLLOW.distance, sinceLook: 10 };
   const focus = new THREE.Vector3(0, FOLLOW.height, 0);
   let begun = false;
-  const straightIn = Boolean(link || saved);
-  let blend = straightIn ? 1 : 0; // 0 = opening shot, 1 = following
-  let arrival = calm.matches || straightIn ? 1 : 0; // 0 = out in space, 1 = on the street
+  let waiting = !link; // behind the title, out in space
+  let blend = link || saved ? 1 : 0; // 0 = opening shot, 1 = following
+  let arrival = calm.matches || link ? 1 : 0; // 0 = out in space, 1 = on the street
   let openingDistance = OPENING.distance;
   let followDistance = FOLLOW.distance;
   let afloat = 0; // eases to 1 while swimming
@@ -194,6 +196,13 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     if (on) drone.launch(view.yaw);
     else drone.land();
     input.flying = on;
+  };
+  const enter = () => {
+    if (!waiting) return;
+    waiting = false;
+    input.enabled = true;
+    if (saved) begin();
+    if (arrival === 1) events.onArrive();
   };
   const talk = () => {
     if (!near || talkingTo || drone.airborne) return;
@@ -277,7 +286,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const direction = new THREE.Vector3();
   const openingPosition = new THREE.Vector3();
   const lookTarget = new THREE.Vector3();
-  const space = new THREE.Vector3();
+  const space = new THREE.Vector3(), titled = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const person = new THREE.Vector3();
   const lag = new THREE.Vector3();
 
@@ -370,15 +379,20 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     chatting += ((talkingTo ? 1 : 0) - chatting) * ease(5);
     lookTarget.y -= chatting * (camera.aspect < 1 ? 0.95 : 0.72);
 
+    let away = 0; // 1 = still out in space
     if (arrival < 1) {
       // Fall towards the planet from space.
-      arrival = Math.min(1, arrival + dt / (begun ? ARRIVAL_SECONDS * 0.35 : ARRIVAL_SECONDS));
+      if (!waiting) arrival = Math.min(1, arrival + dt / (begun ? ARRIVAL_SECONDS * 0.35 : ARRIVAL_SECONDS));
       const far = 1 - arrival;
       const e = far * far * far * (far * (far * 6 - 15) + 10);
+      away = e;
       const wide = Math.max(1, 1.1 / camera.aspect);
-      space.set(46 * wide, 32 * wide, 108 * wide);
+      space.set(46 * wide, 32 * wide, 108 * wide).applyAxisAngle(UP, calm.matches ? 0 : Math.sin(time * 0.16) * 0.5);
       camera.position.lerp(space, e);
-      lookTarget.lerp(planet.position, e);
+      const tall = camera.aspect < 1;
+      titled.set(space.z, 0, -space.x).setLength(tall ? 0 : -ASIDE * Math.min(1, camera.aspect - 0.7)).add(planet.position);
+      if (tall) titled.y += BELOW;
+      lookTarget.lerp(titled, e);
       world.uFogAmount.value = 1 - Math.min(1, e * 6);
       if (arrival === 1) events.onArrive();
     } else {
@@ -392,7 +406,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     camera.lookAt(lookTarget);
     camera.rotateZ(sway.roll * (1 - aloft));
     camera.near = THREE.MathUtils.lerp(0.12, 2, aloft);
-    camera.fov = THREE.MathUtils.lerp(OPENING.fov, FOLLOW.fov, t);
+    camera.fov = THREE.MathUtils.lerp(OPENING.fov, FOLLOW.fov, t * (1 - away));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
@@ -484,7 +498,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     updates.forEach((update) => update(time));
     lamp.getWorldPosition(world.uLamp.value);
 
-    const reachable = arrival === 1 && !drone.airborne ? (people.near(player.position)?.id ?? null) : null;
+    const reachable = arrival === 1 && !waiting && !drone.airborne ? (people.near(player.position)?.id ?? null) : null;
     if (reachable !== near && !talkingTo) {
       near = reachable;
       events.onNear(near);
@@ -492,7 +506,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     // Half a second in, so running along a border doesn't call out both names over and over.
     const here = districtAt(player.position);
     sinceBorder = here === place ? 0 : sinceBorder + dt;
-    if (arrival === 1 && (place < 0 || sinceBorder > 0.5) && here !== place) events.onPlace((place = here));
+    if (arrival === 1 && !waiting && (place < 0 || sinceBorder > 0.5) && here !== place) events.onPlace((place = here));
     updateCamera(dt, moving);
     right.setFromMatrixColumn(camera.matrixWorld, 0).applyQuaternion(inverse.copy(planet.quaternion).invert());
     sound.update({ position: player.position, right, aloft: drone.airborne ? 1 : 0, arrival, talking: talkingTo !== null }, dt);
@@ -509,12 +523,17 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
-  if (arrival === 1) events.onArrive();
-  if (straightIn) begin();
+  if (link) {
+    events.onArrive();
+    begin();
+  } else input.enabled = false;
   frame();
   renderer.setAnimationLoop(frame);
 
   return {
+    enter,
+    returning: saved !== null,
+    landed: Boolean(link),
     talk,
     endTalk,
     fly,

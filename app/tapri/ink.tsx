@@ -1,21 +1,21 @@
 "use client";
 
 import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
-import { DASHES, inkPath } from "@/lib/ink-line";
+import { cutCard, DASHES } from "@/lib/ink-line";
 import css from "./ink.module.css";
 
-/** Base coat, the light brushed over it, and the wash that pools at the bottom. */
+/** The card, and the painted band along its bottom edge. */
 const TONES = {
-  cream: ["#fbedcb", "#fff8e6", "#f0d3a0"],
-  leaf: ["#b9d08a", "#d6e4ad", "#94b56f"],
-  sky: ["#a9d6d8", "#d0ebe6", "#7fbcc6"],
-  sun: ["#f8cc5c", "#fde39a", "#eeac45"],
-  brick: ["#a8424a", "#bd5a58", "#8e2f3b"],
+  cream: ["#fbedcb", "#f0d3a0"],
+  leaf: ["#b9d08a", "#94b56f"],
+  sky: ["#a9d6d8", "#7fbcc6"],
+  sun: ["#f8cc5c", "#eeac45"],
+  brick: ["#a8424a", "#8e2f3b"],
 };
 export type Tone = keyof typeof TONES;
 
-/** The painted shape behind something. It fits itself to its parent, which needs `relative isolate`. */
-export function Paper({ tone = "cream", seed = 1, radius = 24, tail = 0 }: { tone?: Tone; seed?: number; radius?: number; tail?: number }) {
+/** The card behind something. It fits itself to its parent, which needs `relative isolate`. */
+export function Paper({ tone = "cream", seed = 1, tail = 0 }: { tone?: Tone; seed?: number; tail?: number }) {
   const svg = useRef<SVGSVGElement>(null);
   const clip = useId();
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -30,25 +30,23 @@ export function Paper({ tone = "cream", seed = 1, radius = 24, tail = 0 }: { ton
     return () => observer.disconnect();
   }, []);
 
-  const [base, light, dark] = TONES[tone];
-  const shape = size?.w && size.h ? { ...size, d: inkPath(size.w, size.h, radius, seed, tail) } : null;
+  const [base, dark] = TONES[tone];
+  const shape = size?.w && size.h ? { ...size, ...cutCard(size.w, size.h, seed, tail) } : null;
   return (
     <svg ref={svg} className={css.paper} aria-hidden>
       {shape && (
         <>
           <clipPath id={clip}>
-            <path d={shape.d} />
+            <path d={shape.shape} />
           </clipPath>
-          <path d={shape.d} fill="#5b3350" opacity="0.22" transform="translate(2 4)" />
-          {/* A cut-paper edge, so the pen line still shows against dark walls and trees. */}
-          <path d={shape.d} fill={base} stroke="#fff6df" strokeWidth="6.5" strokeLinejoin="round" />
+          {/* The edge of the card, so the pen line still shows against dark walls and trees. */}
+          <path d={shape.shape} fill="#3a1f33" stroke="#3a1f33" strokeWidth="7" opacity="0.38" transform="translate(3 4)" />
+          <path d={shape.shape} fill={base} stroke="#fff6df" strokeWidth="7" />
           <g clipPath={`url(#${clip})`}>
-            <path d={`M-4 ${shape.h - Math.min(shape.h * 0.26, 16)}q${shape.w * 0.22} 7 ${shape.w * 0.46} 1t${shape.w * 0.7} -5v60h${-shape.w * 1.4}z`} fill={dark} opacity="0.75" />
-            <path d={`M${shape.w * 0.13} ${Math.min(shape.h * 0.24, 13)}q${shape.w * 0.2} -5 ${shape.w * 0.42} -2`} stroke={light} strokeWidth={Math.min(shape.h * 0.17, 9)} strokeLinecap="round" fill="none" />
-            <path d={`M${shape.w * 0.64} ${Math.min(shape.h * 0.22, 11)}h${shape.w * 0.07}`} stroke={light} strokeWidth={Math.min(shape.h * 0.13, 7)} strokeLinecap="round" />
+            <path d={`M-9 ${shape.h - Math.min(shape.h * 0.2, 11)}L${shape.w + 9} ${shape.h - Math.min(shape.h * 0.13, 7)}v40H-9z`} fill={dark} />
           </g>
-          <path d={shape.d} className={`${css.line} ${css.drawn}`} strokeDasharray={DASHES} />
-          <path d={inkPath(shape.w, shape.h, radius, seed + 2.6, tail)} className={`${css.line} ${css.redrawn}`} strokeDasharray={DASHES} strokeDashoffset="9" />
+          <path d={shape.line} className={`${css.line} ${css.drawn}`} strokeDasharray={DASHES} />
+          <path d={cutCard(shape.w, shape.h, seed + 2.6, tail).line} className={`${css.line} ${css.redrawn}`} strokeDasharray={DASHES} />
         </>
       )}
     </svg>
@@ -57,7 +55,7 @@ export function Paper({ tone = "cream", seed = 1, radius = 24, tail = 0 }: { ton
 
 export const Key = ({ children }: { children: ReactNode }) => <kbd className={css.key}>{children}</kbd>;
 
-export function InkButton({ tone, seed, radius, className = "", onClick, children, ...rest }: ComponentProps<"button"> & { tone?: Tone; seed?: number; radius?: number }) {
+export function InkButton({ tone, seed, className = "", onClick, children, ...rest }: ComponentProps<"button"> & { tone?: Tone; seed?: number }) {
   return (
     <button
       type="button"
@@ -69,7 +67,7 @@ export function InkButton({ tone, seed, radius, className = "", onClick, childre
         if (e.detail > 0) e.currentTarget.blur();
       }}
     >
-      <Paper tone={tone} seed={seed} radius={radius} />
+      <Paper tone={tone} seed={seed} />
       {children}
     </button>
   );
@@ -77,7 +75,7 @@ export function InkButton({ tone, seed, radius, className = "", onClick, childre
 
 /** A button in the corner of the screen: an icon, a word and its key. Inside `data-quiet` it is only the icon, until it is wanted. */
 export const CornerButton = ({ icon, label, shortcut, className = "", children, ...rest }: Omit<ComponentProps<typeof InkButton>, "children"> & { icon: ReactNode; label: string; shortcut: string; children?: ReactNode }) => (
-  <InkButton {...rest} radius={18} className={`${css.corner} ${className}`}>
+  <InkButton {...rest} className={`${css.corner} ${className}`}>
     {children}
     {icon}
     <span className={css.words}>

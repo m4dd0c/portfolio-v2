@@ -8,6 +8,7 @@ import type { Volumes } from "@/lib/world/sound";
 import DialogueBox from "./dialogue-box";
 import { CornerButton, DroneIcon, GearIcon, InkButton, Key, Paper, Sprig } from "./ink";
 import css from "./ink.module.css";
+import Intro from "./intro";
 import PaperMap, { PLACES } from "./paper-map";
 import PlaceName from "./place-name";
 import Settings from "./settings";
@@ -32,7 +33,7 @@ const rememberedVolumes = (): Volumes => {
 function Hint({ shown, place, mouse, touch }: { shown: boolean; place: string; mouse: string; touch: string }) {
   return (
     <p className={`${css.lettered} ${centred} ${place} pointer-events-none isolate px-4 py-2.5 text-center text-base sm:px-6 sm:text-lg leading-tight transition-opacity duration-700 ${shown ? "opacity-100" : "opacity-0"}`}>
-      <Paper seed={5} radius={22} />
+      <Paper seed={5} />
       <span className="pointer-coarse:hidden">{mouse}</span>
       <span className="hidden pointer-coarse:inline">{touch}</span>
     </p>
@@ -44,6 +45,8 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   const world = useRef<World>(null);
   const placeBubble = useRef<Placer>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  /** The title, until the visitor sets off. Links to a district go past it. */
+  const [title, setTitle] = useState<{ returning: boolean; open: boolean } | null>(null);
   const [arrived, setArrived] = useState(false);
   const [begun, setBegun] = useState(false);
   const [near, setNear] = useState<NpcId | null>(null);
@@ -73,6 +76,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
         setSound(!quiet);
         setVolumes(levels);
         setMap(created.map);
+        if (!created.landed) setTitle({ returning: created.returning, open: true });
         setState("ready");
       })
       .catch((error) => {
@@ -88,6 +92,10 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   }, [signFont]);
 
   const whereabouts = useCallback(() => world.current?.whereabouts(), []);
+  const enter = useCallback(() => {
+    world.current?.enter();
+    setTitle((now) => now && { ...now, open: false });
+  }, []);
   const restart = useCallback(() => world.current?.restart(), []);
   const talk = useCallback(() => world.current?.talk(), []);
   const endTalk = useCallback(() => world.current?.endTalk(), []);
@@ -126,12 +134,12 @@ export default function TapriScene({ signFont }: { signFont: string }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === "KeyN") toggleSound(!sound);
-      else if (e.code === "KeyO") setSettings((open) => !open);
+      else if (e.code === "KeyO" && arrived) setSettings((open) => !open);
       else if (e.code === "Escape") setSettings(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sound, toggleSound]);
+  }, [arrived, sound, toggleSound]);
 
   useEffect(() => {
     if (!canFly) return;
@@ -189,13 +197,14 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       <PlaceName name={place && PLACES[place.index].name} visit={place?.visit} hidden={mapOpen || flying || talking !== null} />
       <SpeechBubble place={placeBubble} hidden={state !== "ready" || mapOpen} onTalk={talk} />
       {near && !talking && !mapOpen && (
-        <InkButton key={near} tone="sun" seed={6} radius={26} tabIndex={-1} onClick={talk} className={`${centred} bottom-8 px-6 py-2.5 text-xl pointer-coarse:bottom-32`}>
+        <InkButton key={near} tone="sun" seed={6} tabIndex={-1} onClick={talk} className={`${centred} bottom-8 px-6 py-2.5 text-xl pointer-coarse:bottom-32`}>
           <Sprig className="-top-3.5 -right-1 rotate-12" />
           Talk to {conversations[near].name}
           <Key>E</Key>
         </InkButton>
       )}
       {talking && <DialogueBox key={talking} who={talking} onClose={endTalk} />}
+      {title && <Intro {...title} onBegin={enter} onRestart={restart} />}
       {state !== "ready" && (
         <p className="absolute inset-0 grid place-items-center text-lg" role="status">
           {state === "loading" ? "Chai is brewing…" : "This scene needs WebGL 2, which isn’t available here."}

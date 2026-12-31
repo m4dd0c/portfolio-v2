@@ -7,8 +7,8 @@ const signFont = Yatra_One({ weight: "400", subsets: ["devanagari", "latin"] });
 const letterFont = Chewy({ weight: "400", subsets: ["latin"], variable: "--font-chewy" });
 
 export const metadata: Metadata = {
-  title: "Tapri: look test",
-  description: "A chai tapri at golden hour.",
+  title: "Mohalla",
+  description: "A tiny round neighbourhood at golden hour.",
 };
 
 export default function TapriPage() {

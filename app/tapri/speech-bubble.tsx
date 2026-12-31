@@ -24,7 +24,7 @@ export default function SpeechBubble({ place, hidden, onTalk }: { place: Ref<Pla
     <div className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-300 ${hidden ? "opacity-0" : ""}`} aria-hidden inert={hidden}>
       <div ref={spot} className={css.head} data-state="hidden">
         <button type="button" tabIndex={-1} className={css.bubble} onClick={(e) => { e.currentTarget.blur(); onTalk(); }}>
-          <Paper seed={3} radius={19} tail={13} />
+          <Paper seed={3} tail={13} />
           <span className={css.dots}><i /><i /><i /></span>
           <Key>E</Key>
         </button>

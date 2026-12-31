@@ -23,33 +23,33 @@
   cursor: var(--paw);
   touch-action: none;
 }
-.panel input:focus-visible { outline: 3px solid #8e2f3b; outline-offset: 1px; border-radius: 1rem; }
+.panel input:focus-visible { outline: 3px solid #8e2f3b; outline-offset: 1px; }
 .panel input::-webkit-slider-runnable-track {
   height: 12px;
   border: 2px solid #3a1f33;
-  border-radius: 7px 5px 8px 6px;
+  border-radius: 2px;
   background: linear-gradient(90deg, #7fae62 var(--full), #fffaf0 var(--full));
 }
 .panel input::-moz-range-track {
   height: 8px;
   border: 2px solid #3a1f33;
-  border-radius: 7px 5px 8px 6px;
+  border-radius: 2px;
   background: linear-gradient(90deg, #7fae62 var(--full), #fffaf0 var(--full));
 }
 .panel input::-webkit-slider-thumb {
   appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -8px;
+  width: 18px;
+  height: 26px;
+  margin-top: -9px;
   border: 2.4px solid #3a1f33;
-  border-radius: 48% 52% 45% 55% / 55% 46% 54% 45%;
+  border-radius: 3px;
   background: #f8cc5c;
 }
 .panel input::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 22px;
   border: 2.4px solid #3a1f33;
-  border-radius: 48% 52% 45% 55% / 55% 46% 54% 45%;
+  border-radius: 3px;
   background: #f8cc5c;
 }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }

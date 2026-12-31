@@ -11,7 +11,7 @@ const SLIDERS = [["music", "Music"], ["effects", "Sound effects"]] as const;
 export default function Settings({ volumes, onVolumes, sound, onSound, onRestart, className }: { volumes: Volumes; onVolumes: (volumes: Volumes) => void; sound: boolean; onSound: (on: boolean) => void; onRestart: () => void; className: string }) {
   return (
     <section id="settings" aria-label="Settings" className={`${css.panel} ${className}`}>
-      <Paper seed={8} radius={24} />
+      <Paper seed={8} />
       {SLIDERS.map(([name, label]) => {
         const percent = Math.round(volumes[name] * 100);
         return (
@@ -38,12 +38,12 @@ export default function Settings({ volumes, onVolumes, sound, onSound, onRestart
           </label>
         );
       })}
-      <InkButton tone="sun" seed={12} radius={20} aria-pressed={!sound} onClick={() => onSound(!sound)} className="self-start px-4 py-1.5">
+      <InkButton tone="sun" seed={12} aria-pressed={!sound} onClick={() => onSound(!sound)} className="self-start px-4 py-1.5">
         <SoundIcon on={sound} />
         {sound ? "Mute all" : "Unmute"}
         <Key>N</Key>
       </InkButton>
-      <InkButton tone="cream" seed={3} radius={20} onClick={onRestart} className="self-start px-4 py-1.5">
+      <InkButton tone="cream" seed={3} onClick={onRestart} className="self-start px-4 py-1.5">
         Start over
       </InkButton>
     </section>

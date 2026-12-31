@@ -47,7 +47,7 @@ function Line({ text, replies, onReply }: { text: string; replies: { say: string
             key={reply.say}
             tone="sun"
             seed={i * 2 + text.length}
-            radius={20}
+           
             onClick={() => onReply(reply.next)}
             className="px-4 py-2 text-left"
           >
@@ -76,9 +76,9 @@ export default function DialogueBox({ who, onClose }: { who: NpcId; onClose: () 
       aria-label={`Talking to ${name}`}
       className="absolute inset-x-4 bottom-6 mx-auto max-w-xl isolate px-7 pt-8 pb-6"
     >
-      <Paper seed={4} radius={30} />
+      <Paper seed={4} />
       <h2 className={`${css.lettered} absolute -top-5 left-6 isolate px-5 pt-2 pb-1.5 text-lg leading-tight text-[#fff3dc]`}>
-        <Paper tone="brick" seed={7} radius={18} />
+        <Paper tone="brick" seed={7} />
         {name} <span className="opacity-80">{role}</span>
       </h2>
       <button type="button" onClick={onClose} aria-label="End conversation" className="absolute top-2 right-3 grid size-9 place-items-center rounded-full text-xl hover:bg-[#f0cf9d]">
