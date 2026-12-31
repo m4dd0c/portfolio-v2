@@ -119,8 +119,8 @@ export function buildSeaside(site: Site) {
     const p = alongSea(x, 11.6);
     deco(site, p.x, p.z, p.turn, w, 4.2, floors, color, name, corner);
   }
-  home(site, 4, 5.2, -15.4, -Math.PI / 2, 4.2, 3.8, 5.2, "कुल्फ़ी");
-  home(site, 8, -5.2, -15.4, Math.PI / 2, 4.2, 3.8, 6.4, "फ़ालूदा");
+  home(site, 4, 5.2, -15.4, -Math.PI / 2, 4.2, 3.8, 5.2, "LOW CORTISOL कुल्फ़ी");
+  home(site, 8, -5.2, -15.4, Math.PI / 2, 4.2, 3.8, 6.4, "इज़्ज़त का फ़ालूदा");
   home(site, 1, 11.4, -14.4, -Math.PI / 2, 4.4, 4, 5);
 
   // Evening trade along the promenade
@@ -137,7 +137,7 @@ export function buildSeaside(site: Site) {
   }));
   stall(9.8, 5.2, (x, z, turn) => thela(site, x, z, turn, "coconut"));
   stall(5.2, 5.2, (x, z, turn) => thela(site, x, z, turn, "panipuri"));
-  stall(-10.6, 5.6, (x, z, turn) => kiosk(site, x, z, turn, "गुब्बारे", "#e07a9a", TEAL_DARK));
+  stall(-10.6, 5.6, (x, z, turn) => kiosk(site, x, z, turn, "6 7 गुब्बारे", "#e07a9a", TEAL_DARK));
   stall(2.2, 3.4, (x, z, turn) => cycle(site, x, z, turn, RED));
   stall(9.1, 2.3, (x, z) => dog(site, x, z, 0.8));
   for (const [x, z, turn, color] of [[-4.6, 9.6, 0.4, RED], [5.8, 11.4, -0.5, BLUE], [0.6, 14.6, 0.15, MUSTARD], [-10.4, 13.2, 0.8, TEAL], [17.3, -4.2, 1.5, TEAL], [-17.3, -6.4, 1.64, RED]] as const) boat(site, x, z, turn, color);

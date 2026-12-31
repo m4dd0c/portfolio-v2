@@ -43,8 +43,10 @@ export function home(site: Site, n: number, x: number, z: number, turn: number, 
 /** Shop street with a tight gully crossing it. Later, each shutter can open onto a project. */
 export function buildBazaar(site: Site) {
   const { props } = site;
-  const north = ["TAILOR", "कैसेट घर", "किराना", "चश्मे वाला", "मिठाई", "घड़ीसाज़"];
-  const south = ["PHOTO STUDIO", "साइकिल", "मसाले", "बर्तन", "पुस्तकें", "RADIO"];
+  // A dress shop, tapes, biscuits, an optician, a bakery and a watchmaker…
+  const north = ["LOOKING LIKE A WOW", "कैसेट घर", "₹10 वाला बिस्कुट", "देख रहा है बिनोद", "प्रशांत CROISSANT", "अपना टाइम आएगा"];
+  // …a photographer, a cycle garage, spices, pots and pans, exam books and radios.
+  const south = ["SIDE SMILE STUDIO", "स्टार गैरेज", "स्वादानुसार मसाले", "रसोड़े में कौन था", "पढ़ो लिखो IAS बनो", "मोये मोये RADIO"];
   [-15.2, -10, -4.7, 4.7, 10, 15.2].forEach((x, i) => {
     const w = Math.abs(x) > 15 ? 4.4 : 5.1;
     home(site, i, x, -6.5, 0, w, 5, [5.6, 4.4, 6.4, 7.0, 4.8, 6.2][i], north[i]);
@@ -53,7 +55,7 @@ export function buildBazaar(site: Site) {
   // The gully: houses lean in on both sides
   [-1, 1].forEach((s, i) => {
     [-1, 1].forEach((e, j) => {
-      home(site, 11 + i * 2 + j, s * 4.4, e * 13, -s * (Math.PI / 2), 5.4, 4.5, 5.6 + ((i + j) % 2) * 1.2, ["चूड़ियाँ", undefined, undefined, "इत्र"][i * 2 + j]);
+      home(site, 11 + i * 2 + j, s * 4.4, e * 13, -s * (Math.PI / 2), 5.4, 4.5, 5.6 + ((i + j) % 2) * 1.2, ["सो ब्यूटीफुल", undefined, undefined, "सो एलिगेंट"][i * 2 + j]);
       home(site, 15 + i * 2 + j, s * 10.6, e * 12.6, e > 0 ? Math.PI : 0, 5.6, 5, 5 + ((i * 2 + j) % 3));
       laundry(site, -2.1, e * (11.4 + i * 2.8), 2.1, e * (11.6 + i * 2.8), 4.1 + i * 0.5, i * 3 + j);
       lampPost(site, s * 17.6, e * 3.7, e > 0 ? Math.PI / 2 : -Math.PI / 2);

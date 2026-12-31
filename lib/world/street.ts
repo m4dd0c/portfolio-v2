@@ -21,7 +21,7 @@ export function truck(site: Site, x: number, z: number, turn: number) {
     for (const s of [-1, 1]) k.ball(0.13, "#ffe9b8", { at: [2.46, 1.0, s * 0.78], scale: [0.5, 1, 1] }).box(0.9, 0.5, 0.04, "#a9c7d0", { at: [1.75, 1.85, s * 0.98] });
     for (let i = 0; i < 7; i++) k.leaf(0.09, i % 2 ? MUSTARD : "#e8964a", { at: [2.5, 2.35 - Math.sin((i / 6) * Math.PI) * 0.22, -0.8 + i * 0.27] });
     site.sign(1.8, 0.5, { at: [-2.715, 1.75, 0], rot: [0, -Math.PI / 2, 0] }, (c, w, h, f) => text(c, f, "HORN OK PLEASE", w / 2, h / 2, h * 0.6, CREAM, w * 0.96, DARK));
-    site.sign(1.6, 0.4, { at: [-2.715, 1.25, 0], rot: [0, -Math.PI / 2, 0] }, (c, w, h, f) => text(c, f, "फिर मिलेंगे", w / 2, h / 2, h * 0.75, MUSTARD, w * 0.96, DARK));
+    site.sign(1.6, 0.4, { at: [-2.715, 1.25, 0], rot: [0, -Math.PI / 2, 0] }, (c, w, h, f) => text(c, f, "दुख ख़त्म? TATA!", w / 2, h / 2, h * 0.75, MUSTARD, w * 0.96, DARK));
     site.block(0, 0, 5.3, 2.1, 2.7);
   });
 }

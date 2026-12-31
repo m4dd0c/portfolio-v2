@@ -1,0 +1,115 @@
+/* Hand-painted paper: flat gouache with a light and a dark wash, inside a dashed pen line. */
+.paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.line {
+  fill: none;
+  stroke: #3a1f33;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.redrawn { opacity: 0; }
+
+.button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #3a1f33;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.button:hover { transform: rotate(-1.2deg) scale(1.05); }
+.button:active { transform: scale(0.95); transition-duration: 0.08s; }
+.button:focus-visible { outline: 3px solid #8e2f3b; outline-offset: 5px; border-radius: 1.5rem; }
+
+/* Under the pointer the line is drawn again and again, like the frames of a cartoon. */
+.button:hover .drawn, [data-state="near"] .drawn { animation: boil 0.5s steps(1) infinite; }
+.button:hover .redrawn, [data-state="near"] .redrawn { animation: boil 0.5s steps(1) -0.25s infinite; }
+@keyframes boil {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0.1em 0.3em 0;
+  border: 1.5px solid #3a1f33;
+  border-radius: 48% 52% 45% 55% / 55% 46% 54% 45%;
+  background: #fffaf0;
+  font: inherit;
+  font-size: 0.82em;
+  line-height: 1;
+}
+@media (pointer: coarse) {
+  .key { display: none; }
+}
+
+/* The bubble over someone's head. The outer box is moved by the engine; its origin is the tail's tip. */
+.head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.bubble {
+  position: absolute;
+  bottom: 13px;
+  left: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.85rem;
+  color: #3a1f33;
+  font-weight: 700;
+  transform-origin: 50% calc(100% + 13px);
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.22s ease-in, opacity 0.18s, visibility 0s 0.22s;
+}
+[data-state="near"] .bubble {
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1), opacity 0.15s;
+}
+[data-state="near"] .bubble { transform: translateX(-50%) scale(1.12); pointer-events: auto; cursor: pointer; }
+[data-state="near"] .bubble:hover { transform: translateX(-50%) scale(1.24); }
+[data-state="near"] .bubble:active { transform: translateX(-50%) scale(1.05); }
+.bubble .key { display: none; }
+@media not (pointer: coarse) {
+  [data-state="near"] .bubble .key { display: inline-grid; }
+}
+
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a1f33; }
+[data-state="near"] .dots i { animation: hop 1.3s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 0.13s !important; }
+.dots i:nth-child(3) { animation-delay: 0.26s !important; }
+@keyframes hop {
+  0%, 45%, 100% { transform: none; }
+  20% { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .button:hover, .button:active { transform: none; transition: none; }
+  .button:hover .drawn, .button:hover .redrawn, [data-state="near"] .drawn, [data-state="near"] .redrawn, [data-state="near"] .dots i { animation: none; }
+  .bubble, [data-state="near"] .bubble { transition: opacity 0.2s; }
+}

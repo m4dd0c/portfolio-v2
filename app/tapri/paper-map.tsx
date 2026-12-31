@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { MapFace, Whereabouts } from "@/lib/world/map";
+import { InkButton, Key, MapIcon, Sprig } from "./ink";
 import css from "./paper-map.module.css";
 
 /** In the engine's district order: name, and where it sits on the 400 × 400 sheet. */
@@ -161,19 +162,12 @@ export default function PaperMap({ faces, locate, font, open, onToggle }: { face
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={(e) => {
-          onToggle(!open);
-          // Hand the keys back to walking after a click, but not when tabbing.
-          if (e.detail > 0) e.currentTarget.blur();
-        }}
-        className="pointer-events-auto absolute top-[76px] right-4 flex items-center gap-2 rounded-full border-[3px] border-[#3a1f33] bg-[#fbe6c6] px-4 py-1.5 font-semibold hover:bg-[#fff2dc] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#8e2f3b] sm:top-6"
-      >
+      <InkButton tone="leaf" seed={2} aria-expanded={open} onClick={() => onToggle(!open)} className="pointer-events-auto absolute! top-[76px] right-5 px-4 py-2 text-lg sm:top-6">
+        <Sprig className="-top-3.5 -left-2.5 -rotate-12" />
+        <MapIcon />
         {open ? "Close" : "Map"}
-        <kbd className="rounded-md border-2 border-[#3a1f33] bg-[#f2b632] px-1.5 font-sans text-sm pointer-coarse:hidden">M</kbd>
-      </button>
+        <Key>M</Key>
+      </InkButton>
       <p className="sr-only" role="status">
         {open ? `Map open. You are at: ${PLACES[place].name}.` : ""}
       </p>

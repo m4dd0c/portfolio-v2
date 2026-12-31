@@ -53,14 +53,14 @@ export function buildOldTown(site: Site) {
   site.clear.push([0, 7.7, 21, 12]);
 
   // Houses shoulder to shoulder round three sides
-  home(site, 3, -7.7, 14.6, Math.PI, 5.1, 4, 7.4, "लॉज");
-  home(site, 1, -2.55, 14.6, Math.PI, 5.1, 4, 5.8, "मिट्टी घर");
+  home(site, 3, -7.7, 14.6, Math.PI, 5.1, 4, 7.4, "अतिथि कब जाओगे LODGE");
+  home(site, 1, -2.55, 14.6, Math.PI, 5.1, 4, 5.8, "मिट्टी पाओ");
   home(site, 6, 2.6, 14.6, Math.PI, 5.1, 4, 8.6);
-  home(site, 8, 7.75, 14.6, Math.PI, 5.1, 4, 6.4, "नाई");
-  home(site, 7, -12.5, 6.7, Math.PI / 2, 4.9, 4.3, 6.2, "फूल वाली");
+  home(site, 8, 7.75, 14.6, Math.PI, 5.1, 4, 6.4, "₹50 काट HAIR SALON");
+  home(site, 7, -12.5, 6.7, Math.PI / 2, 4.9, 4.3, 6.2, "फ्लावर नहीं, फायर");
   home(site, 2, -12.5, 11.7, Math.PI / 2, 4.9, 4.3, 8);
-  home(site, 5, 12.5, 6.7, -Math.PI / 2, 4.9, 4.3, 7.6, "पूड़ी सब्ज़ी");
-  home(site, 0, 12.5, 11.7, -Math.PI / 2, 4.9, 4.3, 5.6, "TRAVELS");
+  home(site, 5, 12.5, 6.7, -Math.PI / 2, 4.9, 4.3, 7.6, "खाना खाके जाना");
+  home(site, 0, 12.5, 11.7, -Math.PI / 2, 4.9, 4.3, 5.6, "टाटा बाय बाय TRAVELS");
   // The water tank everyone steers by
   site.group(3.6, 14.8, 0, () => {
     for (const a of [-1, 1]) for (const b of [-1, 1]) props.box(0.12, 1.6, 0.12, DARK, { at: [a * 0.7, 9.4, b * 0.7] });
@@ -101,15 +101,15 @@ export function buildOldTown(site: Site) {
     }
     text(c, f, word, w / 2, h * 0.55, h * 0.7, CREAM, w * 0.8, DARK);
   }));
-  const raised = [[4, -5.7, 5.2, 5.2, undefined], [1, -0.4, 5.1, 7, "दर्ज़ी"], [7, 5, 5.2, 5.8, undefined]] as const;
+  const raised = [[4, -5.7, 5.2, 5.2, undefined], [1, -0.4, 5.1, 7, "बाबूराव STYLE"], [7, 5, 5.2, 5.8, undefined]] as const;
   for (const [n, x, w, h, shop] of raised) home(site, n, x, -14, 0, w, 3.6, h, shop, TERRACE);
   site.group(0, 0, 0, () => {
     charpai(site, -5.6, -10.2, 0.1);
     laundry(site, -8, -9.2, -2.6, -11.4, 2.4, 3);
     for (let i = 0; i < 6; i++) pot(props, 5 + i * 0.6, 0, -7.6, 1.2 + (i % 2) * 0.2, i);
   }, TERRACE);
-  home(site, 6, -13.2, -6.9, 0, 5, 5, 6.6, "किताब घर");
-  home(site, 2, 13.2, -6.9, 0, 5, 5, 5.2, "ढाबा");
+  home(site, 6, -13.2, -6.9, 0, 5, 5, 6.6, "कहना क्या चाहते हो");
+  home(site, 2, 13.2, -6.9, 0, 5, 5, 5.2, "लेग पीस ढाबा");
   home(site, 5, -12.6, -13.2, 0, 5, 4.4, 5.4);
   home(site, 3, 12.6, -13.2, 0, 5, 4.4, 7);
 

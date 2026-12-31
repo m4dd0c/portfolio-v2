@@ -152,7 +152,7 @@ export function buildHillSide(site: Site) {
 
   bridge(site);
   footbridge(site, 2.3, 8.1, 0.12);
-  hoarding(site, -10.2, 3.9, Math.PI - 0.25, "ऊपर चलो", "TAKE THE RAMP. JUMP IN.", "#2f6b68");
+  hoarding(site, -10.2, 3.9, Math.PI - 0.25, "कुछ तूफ़ानी करते हैं", "TAKE THE RAMP. JUMP IN.", "#2f6b68");
 
   // Lily pads in the still corners of the pond
   for (const [x, z, r] of [[-3.6, -5.4, 0.3], [-3.1, -5.9, 0.2], [-4.4, -6.3, 0.22], [3.9, -5.2, 0.28], [3.5, -4.8, 0.18]] as const) props.tube(r, r, 0.02, "#6f9a52", { at: [x, 0.03, z], ink: 0.8 }, 14);

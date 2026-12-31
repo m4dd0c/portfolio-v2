@@ -4,6 +4,7 @@ import { quarters } from "./horizon";
 import { Kit, type Vec3 } from "./kit";
 import { leafShadow } from "./leaves";
 import { toon } from "./materials";
+import { poster, posterMaterial } from "./posters";
 import { solid, type Solid } from "./physics";
 import { districts, orient, subdivide, toPlanet, wrap } from "./planet";
 import { sign, type Draw } from "./signs";
@@ -15,8 +16,11 @@ export class Site {
   readonly root = new THREE.Group();
   readonly props = new Kit();
   readonly walls = new Kit();
+  readonly posters = new Kit();
   readonly grass = new Grass();
   readonly solids: Solid[] = [];
+  /** How many painted notices are up, so walls take turns with them. */
+  notices = 0;
   /** Meshes that never move. */
   readonly still: THREE.Mesh[] = [];
   /** Shapes overhead: only the camera avoids them. */
@@ -44,6 +48,7 @@ export class Site {
     const matrix = new THREE.Matrix4().makeRotationY(origin.turn).setPosition(origin.x, origin.y, origin.z);
     this.props.base.copy(matrix);
     this.walls.base.copy(matrix);
+    this.posters.base.copy(matrix);
   }
 
   block(x: number, z: number, w: number, d: number, top: number, turn = 0, bottom = 0) {
@@ -75,6 +80,11 @@ export class Site {
     this.place(sign(this.font, width, height, place, draw));
   }
 
+  /** Pastes up poster number `n`. */
+  poster(n: number, height: number, place: { at: Vec3; rot?: Vec3 }) {
+    this.posters.add(poster(n, height), "#ffffff", { ...place, ink: 0.7 });
+  }
+
   /** Stands an unbent object on the ball. */
   stand<T extends THREE.Object3D>(object: T, x: number, y: number, z: number, turn = 0) {
     object.position.copy(toPlanet(this.index, x, z, y));
@@ -98,7 +108,7 @@ export class Site {
   finish() {
     // Added last, so they never count as obstacles while things are being placed.
     this.solids.push(...this.floors);
-    for (const [kit, material] of [[this.props, toon()], [this.walls, toon({ defines: { PLASTER: "" } })], [this.props.leaves, toon({ defines: { LEAVES: "" } })]] as const) {
+    for (const [kit, material] of [[this.props, toon()], [this.walls, toon({ defines: { PLASTER: "" } })], [this.props.leaves, toon({ defines: { LEAVES: "" } })], [this.posters, posterMaterial(this.font)]] as const) {
       if (kit.empty) continue;
       const whole = this.place(kit.mesh(material));
       this.still.pop();

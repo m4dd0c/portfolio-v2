@@ -42,7 +42,7 @@ export function buildMaidan(site: Site) {
   charpai(site, -9.8, 12.2, 1.4);
   handPump(site, 11.6, 8.2, 0.6);
   cycle(site, 7.4, 6.75, 0, "#5f8f4e");
-  hoarding(site, -5.6, 17.4, Math.PI, "अपना नाम यहाँ", "YOUR NAME HERE", "#2f6b68");
+  hoarding(site, -5.6, 17.4, Math.PI, "नाम तो सुना होगा", "YOUR NAME HERE", "#2f6b68");
   thela(site, 8.6, 8.1, 0.1, "panipuri");
   // The scoreboard
   site.group(3.4, 17.7, Math.PI, () => {
@@ -105,8 +105,8 @@ export function buildMaidan(site: Site) {
 
   kit.box(length + 0.8, 0.03, 2.1, "#e8bd8b", { at: [x, 0.012, z], ink: 0.4 });
 
-  // "Fighting over OUT is prohibited."
+  // The first law of gully cricket: the first ball doesn't count.
   site.sign(4.6, 0.62, { at: [-3.2, 0.56, WALL_Z - 0.115], rot: [0, Math.PI, 0] }, (c, w, h, f) => {
-    text(c, f, "OUT पर झगड़ा मना है", w / 2, h * 0.54, h * 0.72, "#8e2f3b", w * 0.96);
+    text(c, f, "पहला बॉल, TRY बॉल", w / 2, h * 0.54, h * 0.72, "#8e2f3b", w * 0.96);
   });
 }

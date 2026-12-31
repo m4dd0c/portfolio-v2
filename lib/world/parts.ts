@@ -13,11 +13,11 @@ export type House = { w: number; d: number; h: number; color: string; accent?: s
 /** A house facing +z in its own space. With `shop` it gets a sign and a shutter. */
 /** Hand-painted on side walls: big line, small line, wall colour, letter colour. */
 const NOTICES = [
-  ["पोस्टर न चिपकाएँ", "STICK NO BILLS", CREAM, MAROON],
-  ["ट्यूशन", "MATHS · SCIENCE · BEATS", MUSTARD, DARK],
+  ["देख रहा है बिनोद?", "PEOPLE STILL STICK BILLS HERE", CREAM, MAROON],
+  ["25 दिन में पैसा डबल", "NO REFUNDS. ASK RAJU.", MUSTARD, DARK],
   ["देसी हिप हॉप", "EVERY EVENING IN THE GULLY", MAROON, CREAM],
-  ["हँसते रहो", "KEEP SMILING", TEAL_DARK, CREAM],
-  ["किराए पर कमरा", "ROOM TO LET. CAT INCLUDED.", CREAM, BLUE],
+  ["अंग्रेज़ी 7 दिन में", "SO FLUENT. SO ELEGANT.", TEAL_DARK, CREAM],
+  ["बाबूराव का कमरा", "TO LET. CAT INCLUDED. RENT DO!", CREAM, BLUE],
 ] as const;
 
 export function house(site: Site, x: number, z: number, turn: number, o: House, y = 0) {
@@ -62,7 +62,7 @@ export function house(site: Site, x: number, z: number, turn: number, o: House, 
       }
       props.box(0.05, 0.4, d, accent, { at: [side, 0.2, 0] }).tube(0.05, 0.05, h - 0.2, STEEL, { at: [side + s * 0.05, h / 2, -d * 0.42] }, 8);
       if ((hash + s) % 3 === 0) {
-        const [top, bottom, paper, inkColor] = NOTICES[(hash + (s > 0 ? 3 : 0)) % NOTICES.length];
+        const [top, bottom, paper, inkColor] = NOTICES[(site.index * 2 + site.notices++) % NOTICES.length];
         site.sign(d * 0.62, 1.15, { at: [side + s * 0.03, 2.0, d * 0.02], rot: [0, (s * Math.PI) / 2, 0] }, (c, cw, ch, f) => {
           c.fillStyle = paper;
           c.fillRect(0, 0, cw, ch);
@@ -70,10 +70,10 @@ export function house(site: Site, x: number, z: number, turn: number, o: House, 
           text(c, f, bottom, cw / 2, ch * 0.76, ch * 0.24, inkColor, cw * 0.88);
         });
       } else {
-        for (let i = 0; i < 4; i++) {
-          if ((hash + i) % 4 === 0) continue;
-          props.box(0.02, 0.62, 0.44, [CREAM, MUSTARD, "#e07a9a", "#a9c7d0"][(hash + i) % 4], { at: [side + s * 0.02, 1.65 + ((hash + i) % 3) * 0.08, (i - 1.5) * 0.52], rot: [(((hash + i) % 3) - 1) * 0.06, 0, 0], ink: 0.7 });
-          props.box(0.02, 0.2, 0.3, [MAROON, TEAL_DARK, BLUE][(hash + i) % 3], { at: [side + s * 0.03, 1.72 + ((hash + i) % 3) * 0.08, (i - 1.5) * 0.52], ink: 0 });
+        for (let i = 0; i < 3; i++) {
+          if ((hash + i) % 5 === 0) continue;
+          // Neighbours never show the same one: each wall starts somewhere else and steps by five.
+          site.poster(hash * 7 + (s > 0 ? 3 : 0) + i * 5, 0.88, { at: [side + s * (0.02 + i * 0.004), 1.66 + ((hash + i) % 3) * 0.08, (i - 1) * 0.78], rot: [0, (s * Math.PI) / 2, (((hash + i) % 3) - 1) * 0.05] });
         }
       }
     }

@@ -259,7 +259,7 @@ function signs(site: Site) {
         c.arc(x, h / 2, h * 0.09, 0, 7);
         c.fill();
       }
-      text(c, f, "भाई की टपरी", w / 2, h * 0.54, h * 0.62, MUSTARD, w * 0.68, "#431522");
+      text(c, f, "डॉली की टपरी", w / 2, h * 0.54, h * 0.62, MUSTARD, w * 0.68, "#431522");
     });
 
   // Menu. The odd dollar sign is for KR$NA.
@@ -269,7 +269,7 @@ function signs(site: Site) {
       c.fillStyle = "#3c4a46";
       c.fillRect(w * 0.06, w * 0.06, w * 0.88, h - w * 0.12);
       text(c, f, "SPE$IAL", w / 2, h * 0.16, h * 0.14, MUSTARD, w * 0.8);
-      [["कटिंग", "₹10"], ["अदरक", "₹12"], ["मसाला", "₹15"], ["बन मस्का", "₹25"]].forEach(([name, price], i) => {
+      [["कटिंग", "₹10"], ["अदरक", "₹12"], ["गेट्स", "₹365"], ["बन मस्का", "₹25"]].forEach(([name, price], i) => {
         const y = h * (0.35 + i * 0.16);
         c.textAlign = "left";
         text(c, f, name, w * 0.12, y, h * 0.105, CREAM, w * 0.48);
@@ -277,6 +277,9 @@ function signs(site: Site) {
         text(c, f, price, w * 0.88, y, h * 0.105, CREAM, w * 0.28);
       });
     });
+
+  // Fresh ones, so the first thing visitors see is a meme.
+  for (const [n, x, y, tilt] of [[11, -5.8, 1.62, 0.04], [0, -6.52, 1.55, -0.03]]) site.poster(n, 0.88, { at: [x, y, -4.08], rot: [0, 0, tilt] });
 
   // Seedhe Maut, "Lunch Break".
   site.sign(2.2, 1.2, { at: [4.05, 1.6, -4.01] }, (c, w, h, f) => {

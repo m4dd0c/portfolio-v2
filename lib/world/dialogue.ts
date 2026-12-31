@@ -6,24 +6,24 @@ export type NpcId = "bhai" | "chacha" | "mali" | "chhotu" | "auntie" | "pinky" |
 /** Every conversation opens on `start`. A reply without `next` ends it. */
 export const conversations: Record<NpcId, Conversation> = {
   bhai: {
-    name: "Bhai",
+    name: "Dolly Bhai",
     role: "runs the tapri",
     lines: {
       start: {
-        text: "Arre, new face! Sit, sit. First cutting is on the house. Second one, we'll talk.",
-        replies: [{ say: "One cutting chai, please.", next: "chai" }, { say: "What is this place?", next: "place" }, { say: "Whose cat is that?", next: "cat" }],
+        text: "Arre, new face! Sit, sit. I pour it from up here so even the satellites can see. First cutting is on the house.",
+        replies: [{ say: "One chai, please.", next: "chai" }, { say: "What is this place?", next: "place" }, { say: "Whose cat is that?", next: "cat" }],
       },
       chai: {
-        text: "Extra ginger, because you walked here. Drink it while it can still burn you. That's the rule.",
+        text: "Swoosh. Extra ginger, extra style. A billionaire once stood right where you are. Nobody told me who he was. Same glass, same price.",
         replies: [{ say: "That's really good.", next: "good" }, { say: "What is this place?", next: "place" }],
       },
-      good: { text: "I know. Tell people. Actually don't, I only have two benches.", replies: [{ say: "Ha! See you, Bhai." }] },
+      good: { text: "I know. Tell people. Actually don't, I only have two benches.", replies: [{ say: "Ha! See you, Dolly Bhai." }] },
       place: {
         text: "The mohalla. Half of it thinks it's Mumbai, half thinks it's Delhi. Keep walking straight and you'll end up right back here. Try it.",
         replies: [{ say: "Straight? In a circle?", next: "round" }, { say: "Who else should I meet?", next: "people" }],
       },
       round: { text: "Small world, no? I say that to everyone. Nobody laughs until they've walked it.", replies: [{ say: "Going for a walk, then." }] },
-      people: { text: "There's a kid at the end of the market gully who never stops rhyming. And climb the hill, you can jump off the waterfall. And the shop next door? Always on lunch break. Always.", replies: [{ say: "Thanks, Bhai." }] },
+      people: { text: "There's a kid at the end of the market gully who never stops rhyming. And climb the hill, you can jump off the waterfall. And the shop next door? Always on lunch break. Always.", replies: [{ say: "Thanks, Dolly Bhai." }] },
       cat: { text: "Nobody's. Everybody's problem. Steals fish, attacks feet, sleeps on my scooter. Go near and it'll follow you like you owe it money.", replies: [{ say: "I'll go say hello." }] },
     },
   },
@@ -32,7 +32,7 @@ export const conversations: Record<NpcId, Conversation> = {
     role: "king of juice",
     lines: {
       start: {
-        text: "Welcome to Juicy. Small stall, big crown. What'll it be, mosambi or ganna?",
+        text: "Welcome to Juicy. Everyone comes shouting 'juice pila do'. Say it nicely. Mosambi or ganna?",
         replies: [{ say: "Ganna, with ginger.", next: "ganna" }, { say: "Why the crown?", next: "crown" }],
       },
       ganna: { text: "Good choice. This machine is louder than the gully boys, and it has better rhythm.", replies: [{ say: "Why the crown?", next: "crown" }, { say: "Cheers, Badshah." }] },
@@ -47,7 +47,7 @@ export const conversations: Record<NpcId, Conversation> = {
         text: "Where to? Andheri? Karol Bagh? Same road here, only the horn changes.",
         replies: [{ say: "How much for a full round?", next: "fare" }, { say: "Any tips for a newcomer?", next: "tips" }],
       },
-      fare: { text: "By meter. The meter is broken. So, by friendship. But honestly you'll run it in half a minute.", replies: [{ say: "Any tips for a newcomer?", next: "tips" }, { say: "I'll run it, then." }] },
+      fare: { text: "By meter. The meter only shows six, seven. Six, seven. Nobody knows why. So, by friendship. But honestly you'll run it in half a minute.", replies: [{ say: "Any tips for a newcomer?", next: "tips" }, { say: "I'll run it, then." }] },
       tips: { text: "Read the milestones. Look at the clock tower. And never, ever honk at Kamla Tai.", replies: [{ say: "Noted. Especially the last one." }] },
     },
   },
@@ -68,7 +68,7 @@ export const conversations: Record<NpcId, Conversation> = {
     role: "sells flowers and vases",
     lines: {
       start: {
-        text: "Marigold for luck, jasmine for hair, rose for trouble. Which one are you?",
+        text: "Read the board: not flower, fire. Marigold for luck, rose for trouble. Which one are you?",
         replies: [{ say: "Trouble, probably.", next: "trouble" }, { say: "What about a vase?", next: "vase" }],
       },
       trouble: { text: "Ha! Then look behind the tapri. There's one growing straight out of the concrete. Not for sale.", replies: [{ say: "What about a vase?", next: "vase" }, { say: "I'll go find it." }] },
@@ -83,7 +83,7 @@ export const conversations: Record<NpcId, Conversation> = {
         text: "Shirt, five. Saree, fifteen. Gossip comes free with both.",
         replies: [{ say: "Just the gossip, please.", next: "gossip" }, { say: "Is that a coal iron?", next: "iron" }],
       },
-      gossip: { text: "That clock has said twenty past three since before I was born. People think it's broken. I think it's making a point.", replies: [{ say: "Is that a coal iron?", next: "iron" }, { say: "What happened at 3:20?" }] },
+      gossip: { text: "Somebody was in the kitchen last night. Who was it? Nobody will say. Also, that clock has said twenty past three since before I was born. People think it's broken. I think it's making a point.", replies: [{ say: "Is that a coal iron?", next: "iron" }, { say: "What happened at 3:20?" }] },
       iron: { text: "Six kilos. No plug, no power cut, no gym. You should see my right arm.", replies: [{ say: "Respect, Didi." }] },
     },
   },

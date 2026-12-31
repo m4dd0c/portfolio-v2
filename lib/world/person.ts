@@ -203,6 +203,7 @@ export function createPerson(material: THREE.Material, look: Look) {
 
   return {
     object,
+    head,
     /** What a hand holds should hang from here. */
     hands: limbs.map((l) => l.forearm),
     /** Where a hand is, in the space of `object`. */

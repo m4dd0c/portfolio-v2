@@ -23,7 +23,7 @@ import { createRipples } from "./ripples";
 import { createSeaWall } from "./sea-wall";
 import { heightAt } from "./water";
 
-const SIGN_SAMPLE = "भाई की टपरी LUNCH ₹";
+const SIGN_SAMPLE = "डॉली की टपरी LUNCH ₹";
 /** Towards the sun, which is always low on the player's horizon. */
 const SUN = new THREE.Vector3(-9.5, 8.6, 13.5).normalize();
 const SHADOW_HALF = 15;
@@ -42,6 +42,9 @@ const LINKS: Record<string, [number, number, number, number]> = {
 };
 const ARRIVAL_SECONDS = 4.2;
 
+/** Whose head the speech bubble is over, if anyone's, and where its tail should point, in pixels. */
+export type Bubble = { id: NpcId | null; x: number; y: number };
+
 export type Events = {
   /** The fall from space is over. */
   onArrive: () => void;
@@ -49,6 +52,8 @@ export type Events = {
   /** Someone to talk to has come within reach, or left it. */
   onNear: (id: NpcId | null) => void;
   onTalk: (id: NpcId | null) => void;
+  /** Every frame, always with the same object. */
+  onBubble: (bubble: Readonly<Bubble>) => void;
 };
 export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; dispose: () => void };
 
@@ -381,6 +386,24 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     }
   };
 
+  // A bubble over whoever is close enough to talk to
+  const bubble: Bubble = { id: null, x: 0, y: 0 };
+  const updateBubble = () => {
+    bubble.id = null;
+    if (near && !talkingTo && !drone.airborne) {
+      people.get(near).person.head.getWorldPosition(probe);
+      // Up is away from the middle of the planet.
+      probe.addScaledVector(direction.copy(probe).sub(planet.position).normalize(), 0.52).project(camera);
+      if (probe.z < 1 && Math.abs(probe.x) < 1.05 && probe.y > -1.1 && probe.y < 1.3) {
+        bubble.id = near;
+        bubble.x = (probe.x * 0.5 + 0.5) * host.clientWidth;
+        // Up close the head can be at the very top; the bubble stays on the screen.
+        bubble.y = Math.max((0.5 - probe.y * 0.5) * host.clientHeight, 72);
+      }
+    }
+    events.onBubble(bubble);
+  };
+
   const clock = new THREE.Clock();
   const still = { x: 0, y: 0, fast: false };
   const ahead = new THREE.Vector3();
@@ -419,6 +442,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
       events.onNear(near);
     }
     updateCamera(dt, moving);
+    updateBubble();
     hideBeyondHorizon(camera.position, planet);
 
     pipeline.render(scene, camera);

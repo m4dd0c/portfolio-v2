@@ -1,3 +1,5 @@
+import { DASHES, inkPath } from "../ink-line";
+
 /** Keyboard, mouse and touch, reduced to: which way, how fast, look, jump, tap. */
 export function createInput(
   host: HTMLElement,
@@ -15,15 +17,16 @@ export function createInput(
 
   const base = document.createElement("div");
   const knob = document.createElement("div");
-  base.style.cssText = `position:absolute;width:${STICK * 2}px;height:${STICK * 2}px;margin:-${STICK}px;border:3px solid #3a1f33;border-radius:50%;background:#fbe6c655;pointer-events:none;display:none`;
-  knob.style.cssText = "position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border:3px solid #3a1f33;border-radius:50%;background:#f2b632";
+  base.style.cssText = `position:absolute;width:${STICK * 2}px;height:${STICK * 2}px;margin:-${STICK}px;border:2.5px dashed #3a1f33;border-radius:50%;background:#fbedcb66;pointer-events:none;display:none`;
+  knob.style.cssText = "position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border:2.5px solid #3a1f33;border-radius:48% 52% 45% 55%/55% 46% 54% 45%;background:#f8cc5c";
   base.append(knob);
 
   const jump = document.createElement("button");
   jump.type = "button";
-  jump.textContent = "Jump";
+  const outline = inkPath(76, 76, 38, 3);
+  jump.innerHTML = `<svg width="76" height="76" style="position:absolute;inset:0;z-index:-1;overflow:visible" aria-hidden="true"><path d="${outline}" fill="#5b3350" opacity=".22" transform="translate(2 4)"/><path d="${outline}" fill="#f8cc5c"/><path d="M20 17q12-9 27-5" stroke="#fde39a" stroke-width="8" stroke-linecap="round" fill="none"/><path d="${outline}" fill="none" stroke="#3a1f33" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${DASHES}"/></svg>Jump`;
   jump.style.cssText =
-    "position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));width:76px;height:76px;border:3px solid #3a1f33;border-radius:50%;background:#f2b632;color:#3a1f33;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none";
+    "position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));width:76px;height:76px;isolation:isolate;color:#3a1f33;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none";
   jump.hidden = !window.matchMedia("(pointer: coarse)").matches;
   jump.addEventListener("pointerdown", (e) => {
     e.preventDefault();

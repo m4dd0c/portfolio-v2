@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InkButton, Key, Paper } from "./ink";
 import { conversations, type NpcId } from "@/lib/world/dialogue";
 
 /** One line of conversation, typed out, with replies to choose from. Remount it per line. */
@@ -39,17 +40,19 @@ function Line({ text, replies, onReply }: { text: string; replies: { say: string
         <span className="sr-only">{text}</span>
         <span aria-hidden>{text.slice(0, shown)}</span>
       </p>
-      <div className={`mt-3 flex flex-col items-start gap-2 transition-opacity duration-300 ${done ? "opacity-100" : "pointer-events-none opacity-0"}`} inert={!done}>
+      <div className={`mt-3 flex flex-col items-start gap-3 transition-opacity duration-300 ${done ? "opacity-100" : "pointer-events-none opacity-0"}`} inert={!done}>
         {replies.map((reply, i) => (
-          <button
+          <InkButton
             key={reply.say}
-            type="button"
+            tone="sun"
+            seed={i * 2 + text.length}
+            radius={20}
             onClick={() => onReply(reply.next)}
-            className="rounded-full border-2 border-[#3a1f33] bg-[#f2b632] px-4 py-1.5 text-left font-semibold hover:bg-[#ffcb52] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#8e2f3b]"
+            className="px-4 py-2 text-left"
           >
-            <span className="mr-2 opacity-60 pointer-coarse:hidden">{i + 1}</span>
+            <Key>{i + 1}</Key>
             {reply.say}
-          </button>
+          </InkButton>
         ))}
       </div>
     </>
@@ -70,9 +73,11 @@ export default function DialogueBox({ who, onClose }: { who: NpcId; onClose: () 
     <section
       role="dialog"
       aria-label={`Talking to ${name}`}
-      className="absolute inset-x-4 bottom-6 mx-auto max-w-xl rounded-3xl border-[3px] border-[#3a1f33] bg-[#fbe6c6] px-6 pt-7 pb-5"
+      className="absolute inset-x-4 bottom-6 mx-auto max-w-xl isolate px-7 pt-8 pb-6"
     >
-      <h2 className="absolute -top-5 left-6 rounded-full border-[3px] border-[#3a1f33] bg-[#8e2f3b] px-4 py-1 font-bold text-[#fbe6c6]">
+      <Paper seed={4} radius={30} />
+      <h2 className="absolute -top-5 left-6 isolate px-5 pt-2 pb-1.5 leading-tight font-bold text-[#fff3dc]">
+        <Paper tone="brick" seed={7} radius={18} />
         {name} <span className="font-normal opacity-80">{role}</span>
       </h2>
       <button type="button" onClick={onClose} aria-label="End conversation" className="absolute top-2 right-3 grid size-9 place-items-center rounded-full text-xl hover:bg-[#f0cf9d]">
