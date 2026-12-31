@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { newId, type Kit, type Vec3 } from "./kit";
+import { lawnAt } from "./grass";
 import { foliage } from "./leaves";
-import { districts, reach, toPlanet } from "./planet";
-import type { Site } from "./site";
+import { districts, reach, SEASIDE, toPlanet } from "./planet";
+import { bayAt } from "./shore";
+import { room, type Site } from "./site";
 import { bankAt, heightAt } from "./water";
 
 const WOOD = "#9a5f3c", BARK = "#a3785a", POT = "#b9603a";
@@ -107,15 +109,6 @@ export function bush(kit: Kit, x: number, z: number, size: number, flower?: stri
   }
 }
 
-/** A few blades, sometimes with a flower. */
-function tuft(kit: Kit, x: number, z: number, n: number) {
-  for (let i = 0; i < 5; i++) {
-    const a = i * 2.4 + n;
-    kit.add(new THREE.ConeGeometry(0.035, 0.24 + (i % 3) * 0.08, 3), LEAVES[(i + n) % 4], { at: [x + Math.cos(a) * 0.08, 0.13, z + Math.sin(a) * 0.08], rot: [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35], ink: 0.5 });
-  }
-  if (n % 3 === 0) for (let i = 0; i < 3; i++) kit.add(new THREE.IcosahedronGeometry(0.05, 0), FLOWERS[n % 5], { at: [x + Math.cos(i * 2.1) * 0.15, 0.24 + i * 0.04, z + Math.sin(i * 2.1) * 0.15], ink: 0.5 });
-}
-
 /** A clipped hedge along x, relative to the current group. */
 export function hedge(site: Site, x: number, z: number, length: number, height = 0.75, turn = 0) {
   const n = Math.round(length / 0.5);
@@ -156,25 +149,13 @@ export function creeper(kit: Kit, x: number, z: number, height: number, n: numbe
   }
 }
 
-/** Distance from a point to the nearest thing standing there. */
-function room(site: Site, x: number, z: number) {
-  let best = Infinity;
-  for (const b of site.solids) {
-    if (b.top < 0.3) continue;
-    const dx = x - b.x, dz = z - b.z;
-    const u = Math.abs(dx * b.cos - dz * b.sin) - b.hx, v = Math.abs(dx * b.sin + dz * b.cos) - b.hz;
-    best = Math.min(best, Math.hypot(Math.max(u, 0), Math.max(v, 0)));
-  }
-  return best;
-}
-
 /** Trees at chosen spots, skipping any that turn out to be taken. */
 export function avenue(site: Site, spots: [Tree, number, number, number][]) {
   for (const [kind, x, z, size] of spots) if (room(site, x, z) > 0.3 * size && bankAt(toPlanet(site.index, x, z)) > 0.5) grow(site, kind, x, z, size);
 }
 
 /** Fills whatever is still empty with trees, bushes and grass, always in the same places. */
-export function meadow(site: Site, seed: number, trees: number, bushes: number, tufts: number, kinds: Tree[] = ["neem", "gulmohar", "neem", "ashoka"]) {
+export function meadow(site: Site, seed: number, trees: number, bushes: number, patches: number, kinds: Tree[] = ["neem", "gulmohar", "neem", "ashoka"]) {
   let s = seed;
   const { ox, oz } = districts[site.index];
   const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -198,5 +179,16 @@ export function meadow(site: Site, seed: number, trees: number, bushes: number, 
   };
   spread(trees, 0.75, 2.7, (x, z, n) => grow(site, kinds[n % kinds.length], x, z, 0.85 + random() * 0.4));
   spread(bushes, 0.45, 1.1, (x, z, n, height) => site.group(0, 0, 0, () => bush(site.props, x, z, 0.8 + random() * 0.5, n % 2 ? FLOWERS[n % 5] : undefined), height));
-  spread(tufts, 0.15, 0.55, (x, z, n, height) => site.group(0, 0, 0, () => tuft(site.props, x, z, n), height));
+  const paved = (x: number, z: number) => site.clear.some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 && Math.abs(z - cz) < d / 2);
+  /** Height of the ground where grass can grow, and nothing where it can't. */
+  const open = (x: number, z: number) => {
+    const p = toPlanet(site.index, x, z);
+    if (paved(x, z) || bankAt(p) < 0.7 || room(site, x, z) < 0.03) return null;
+    const height = heightAt(p);
+    if (height < 0.02 && !lawnAt(p)) return null;
+    // Bare sand and concrete by the bay
+    if (site.index === SEASIDE && (bayAt(p) < 14.6 || bankAt(p) < 1.9)) return null;
+    return height;
+  };
+  spread(patches, 0.15, 0.9, (x, z, n) => site.grass.patch(site.index, x, z, n, random, open));
 }

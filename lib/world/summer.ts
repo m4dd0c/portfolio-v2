@@ -95,8 +95,10 @@ export function createSkirt(material: THREE.Material, color: string, legs: Leg[]
         legs.forEach((leg, n) => {
           const t = leg.thigh.rotation.x, s = t + leg.shin.rotation.x;
           const upper = Math.min(along, KNEE), lower = along - upper;
-          at[n].x = leg.side * HIP.x;
-          at[n].y = HIP.y + above - Math.cos(t) * upper - Math.cos(s) * lower;
+          // Legs tip sideways as well, when the weight is on one of them.
+          const tip = leg.thigh.rotation.z, down = Math.cos(t) * upper + Math.cos(s) * lower;
+          at[n].x = leg.side * HIP.x + Math.sin(tip) * down;
+          at[n].y = HIP.y + above - Math.cos(tip) * down;
           at[n].z = -Math.sin(t) * upper - Math.sin(s) * lower;
         });
         const rx = THREE.MathUtils.lerp(0.148, 0.25, v), rz = THREE.MathUtils.lerp(0.104, 0.215, v);

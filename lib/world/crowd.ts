@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { Kit } from "./kit";
 import { TERRACE } from "./oldtown";
 import { heightAt } from "./water";
-import { type Act, createPerson, type Look } from "./person";
+import type { Act } from "./motion";
+import { createPerson, type Look } from "./person";
 import { MARKET, HILL, PARK, TAPRI, orient, R, SEASIDE, standing, OLD_TOWN, toPlanet } from "./planet";
 import { alongWall } from "./promenade";
 import { bendAt } from "./road";
@@ -150,6 +151,17 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     return out.setLength(R + 0.03 + heightAt(out));
   };
   const ahead = new THREE.Vector3();
+  const inverse = new THREE.Quaternion(), towards = new THREE.Vector3();
+  let glances = 0;
+  /** People look up when you come right past them, if they can do it without turning round. */
+  const noticed = (stand: THREE.Object3D, player: THREE.Vector3) => {
+    if (glances > 4 || stand.position.distanceTo(player) > 2.6) return null;
+    towards.copy(player).sub(stand.position).applyQuaternion(inverse.copy(stand.quaternion).invert());
+    const yaw = Math.atan2(towards.x, towards.z);
+    if (Math.abs(yaw) > 1.2) return null;
+    glances++;
+    return { yaw, pitch: 0 };
+  };
   const facing = new THREE.Vector3();
 
   return {
@@ -157,9 +169,10 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     /** `above`: seen from the drone, so nobody is out of sight just for being far from the player. */
     update(player: THREE.Vector3, eye: THREE.Vector3, time: number, dt: number, above = false) {
       fromAbove = above;
+      glances = 0;
       for (const { person, stand, phase, act } of idle) {
         stand.visible = seen(stand.position, player, eye);
-        if (stand.visible) person.animate({ speed: 0, air: 0, squash: 0, talking: Math.max(0, Math.sin(time * 0.5 + phase)) * 0.7, act }, time + phase, dt);
+        if (stand.visible) person.animate({ speed: 0, air: 0, squash: 0, talking: Math.max(0, Math.sin(time * 0.5 + phase)) * 0.7, act, gaze: act ? null : noticed(stand, player) }, time + phase, dt);
       }
       const giveWay = tag.some((k) => k.stand.position.distanceTo(player) < 1.1);
       for (const [i, k] of tag.entries()) {
@@ -183,7 +196,7 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
         along(w.angle + w.way * 0.02, w.lane, facing).sub(w.stand.position);
         standing(w.stand.position, facing, w.stand.quaternion);
         w.stand.visible = seen(w.stand.position, player, eye);
-        if (w.stand.visible) w.person.animate({ speed: w.speed, air: 0, squash: 0, talking: 0 }, time, dt);
+        if (w.stand.visible) w.person.animate({ speed: w.speed, air: 0, squash: 0, talking: 0, gaze: noticed(w.stand, player) }, time + w.lane + w.pace * 9, dt);
       }
     },
   };

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { home } from "./districts";
 import { avenue, flowerBed, pot } from "./green";
-import { Kit } from "./kit";
+import { Kit, type Vec3 } from "./kit";
 import { toon } from "./materials";
 import { BLUE, CREAM, DARK, lampPost, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
 import { slabMaterial } from "./road";
@@ -27,7 +27,7 @@ function vessel(kit: Kit, x: number, y: number, z: number, n: number, size = 1) 
   if (n % 3 === 0) kit.ring(0.19, 0.012, CREAM, { at: [x, y + 0.18 * size, z], rot: [Math.PI / 2, 0, 0], scale: size, ink: 0 });
 }
 
-/** A tall concrete pole with cross-arms, as in every old square. Returns where the wires leave it. */
+/** A tall concrete pole with cross-arms, as in every old square. Returns where wire `i` of 4 leaves the upper or lower arm. */
 function pole(site: Site, x: number, z: number, h: number, lean: number) {
   site.group(x, z, lean, () => {
     const k = site.props;
@@ -39,6 +39,10 @@ function pole(site: Site, x: number, z: number, h: number, lean: number) {
     k.tube(0.26, 0.26, 0.7, "#8f8a92", { at: [0.42, h - 2.1, 0] }).box(0.36, 0.5, 0.22, "#5fa39a", { at: [0, 1.7, 0.2] });
     site.block(0, 0, 0.36, 0.36, h);
   });
+  return (i: number, lower = false): Vec3 => {
+    const e = [-0.75, -0.35, 0.35, 0.75][i];
+    return [x + Math.cos(lean) * e, h - (lower ? 1.2 : 0.5) + 0.2, z - Math.sin(lean) * e];
+  };
 }
 
 /** The main square: paving ringed by tall old houses, a raised terrace, and women running most of it. */
@@ -109,13 +113,11 @@ export function buildOldTown(site: Site) {
   home(site, 5, -12.6, -13.2, 0, 5, 4.4, 5.4);
   home(site, 3, 12.6, -13.2, 0, 5, 4.4, 7);
 
-  pole(site, -9.3, 3.1, 9.4, 0.5);
-  pole(site, 9.3, 11.6, 9, -0.4);
-  pole(site, 8.9, -5.4, 9.6, 0.2);
-  for (const o of [-0.7, 0.7]) {
-    props.wire([-9.3 + o, 8.9, 3.1], [8.9 + o, 9.1, -5.4], 1.1);
-    props.wire([9.3, 8.5, 11.6 + o], [8.9, 9.1, -5.4 + o], 0.9);
-    props.wire([-9.3, 8.9, 3.1 + o], [9.3, 8.5, 11.6 + o], 1.2);
+  const west = pole(site, -9.3, 3.1, 9.4, 0.9), south = pole(site, 9.3, 11.6, 9, -0.5), east = pole(site, 8.9, -5.4, 9.6, 1.2);
+  for (const n of [0, 3]) {
+    props.wire(west(n), east(n), 1.1);
+    props.wire(south(n), east(n, true), 0.9);
+    props.wire(west(n, true), south(n, true), 1.2);
   }
   clockTower(site, 0, 8.4, 0);
   garland(site, [-10.2, 3.6, 9.2], [-1.6, 4.6, 8.8], 6);

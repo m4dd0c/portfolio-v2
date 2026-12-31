@@ -127,12 +127,13 @@ export function createInput(
       let x = down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft") + stick.x;
       let y = down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown") - stick.y;
       const length = Math.hypot(x, y);
-      if (length < 0.15) return { x: 0, y: 0, run: false };
-      if (length > 1) {
+      if (length < 0.15) return { x: 0, y: 0, fast: false };
+      // On foot there is one pace; only the drone can be nudged.
+      if (length > 1 || !flying) {
         x /= length;
         y /= length;
       }
-      return { x, y, run: keys.has("ShiftLeft") || keys.has("ShiftRight") || Math.hypot(stick.x, stick.y) > 0.92 };
+      return { x, y, fast: keys.has("ShiftLeft") || keys.has("ShiftRight") };
     },
     /** 1 to climb, -1 to descend. */
     get climb() {

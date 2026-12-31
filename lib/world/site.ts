@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Grass } from "./grass";
 import { quarters } from "./horizon";
 import { Kit, type Vec3 } from "./kit";
 import { leafShadow } from "./leaves";
@@ -14,6 +15,7 @@ export class Site {
   readonly root = new THREE.Group();
   readonly props = new Kit();
   readonly walls = new Kit();
+  readonly grass = new Grass();
   readonly solids: Solid[] = [];
   /** Meshes that never move. */
   readonly still: THREE.Mesh[] = [];
@@ -106,6 +108,24 @@ export class Site {
       this.root.add(...parts);
       this.still.push(...parts);
     }
+    const grass = this.grass.mesh(toon({ defines: { GRASS: "" } }));
+    if (grass) {
+      const parts = quarters(grass, districts[this.index].q);
+      this.root.add(...parts);
+      this.still.push(...parts);
+    }
     return this.root;
   }
+}
+
+/** Distance from a point to the nearest thing standing there. */
+export function room(site: Site, x: number, z: number) {
+  let best = Infinity;
+  for (const b of site.solids) {
+    if (b.top < 0.3) continue;
+    const dx = x - b.x, dz = z - b.z;
+    const u = Math.abs(dx * b.cos - dz * b.sin) - b.hx, v = Math.abs(dx * b.sin + dz * b.cos) - b.hz;
+    best = Math.min(best, Math.hypot(Math.max(u, 0), Math.max(v, 0)));
+  }
+  return best;
 }

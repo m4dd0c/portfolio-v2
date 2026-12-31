@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import type { NpcId } from "./dialogue";
 import { Kit } from "./kit";
-import { type Act, createPerson, type Look } from "./person";
+import { createChai } from "./chai";
+import type { Act } from "./motion";
+import { createPerson, type Look } from "./person";
 import { MARKET, PARK, TAPRI, orient, SEASIDE, OLD_TOWN, toPlanet } from "./planet";
 import { alongWall } from "./promenade";
 import type { Site } from "./site";
@@ -26,7 +28,8 @@ const PLACES: Record<NpcId, [number, number, number, number, number]> = {
   presser: [OLD_TOWN, 3.6, 0.03, 11.5, Math.PI],
 };
 
-const LOOKS: Record<Exclude<NpcId, "bhai">, Look> = {
+const LOOKS: Record<NpcId, Look> = {
+  bhai: { skin: "#a9693f", hair: "#33222e", top: "#efe6d6", bottom: "#4a3f56", shoes: "#6b3f31", accent: "#c8453c", height: 1.08, moustache: true, gamcha: true, beaming: true },
   chacha: { skin: "#a9693f", hair: "#d9d3da", top: "#7f9fb0", bottom: "#f6e3c0", shoes: "#6b3f31", accent: "#3f2c3c", kurta: true, glasses: true, moustache: true },
   mali: { skin: "#8f5a38", hair: "#33222e", top: "#fbf6ea", bottom: "#3f3a55", shoes: "#33222e", accent: "#33222e", cap: "#c8453c", moustache: true },
   chhotu: { skin: "#a9693f", hair: "#2e2030", top: "#f2b632", bottom: "#4a3f56", shoes: "#fbf1de", accent: "#c8453c", height: 0.86, headphones: true },
@@ -40,25 +43,25 @@ const LOOKS: Record<Exclude<NpcId, "bhai">, Look> = {
 };
 
 /** Busy hands. They stop work to talk. */
-const ACTS: Partial<Record<NpcId, Act>> = { potter: "pot", presser: "iron" };
+const ACTS: Partial<Record<NpcId, Act>> = { bhai: "pour", potter: "pot", presser: "iron" };
 
-export function createPeople(sites: Site[], material: THREE.Material, chaiwala: THREE.Object3D) {
+export function createPeople(sites: Site[], material: THREE.Material) {
   const towards = new THREE.Vector3();
   const inverse = new THREE.Quaternion();
 
-  const people = (Object.keys(PLACES) as NpcId[]).map((id) => {
+  const people = (Object.keys(PLACES) as NpcId[]).map((id, i) => {
     const [k, x, y, z, turn] = PLACES[id];
-    const person = id === "bhai" ? null : createPerson(material, LOOKS[id]);
-    const body = person?.object ?? chaiwala;
+    const person = createPerson(material, LOOKS[id]);
+    const chai = id === "bhai" ? createChai(material, person) : null;
     // The outer group stands on the ball; the inner body turns on the spot.
     const stand = new THREE.Group();
     stand.position.copy(toPlanet(k, x, z, y));
     stand.quaternion.copy(orient(k, x, z, turn));
-    stand.add(body);
+    stand.add(person.object);
     sites[k].root.add(stand);
-    if (person && id === "presser") person.hands[1].add(new Kit().box(0.13, 0.09, 0.24, "#4b3a55", { at: [0, -0.33, 0.02] }).tube(0.015, 0.015, 0.16, "#9a5f3c", { at: [0, -0.26, 0.02], rot: [Math.PI / 2, 0, 0] }).mesh(material));
-    if (person) sites[k].block(x, z, 0.4, 0.4, 1.7 + y);
-    return { id, position: stand.position, stand, body, person, talking: 0 };
+    if (id === "presser") person.hands[1].add(new Kit().box(0.13, 0.09, 0.24, "#4b3a55", { at: [0, -0.33, 0.02] }).tube(0.015, 0.015, 0.16, "#9a5f3c", { at: [0, -0.26, 0.02], rot: [Math.PI / 2, 0, 0] }).mesh(material));
+    if (id !== "bhai") sites[k].block(x, z, 0.4, 0.4, 1.7 + y);
+    return { id, position: stand.position, stand, person, chai, talking: 0, turning: 0, phase: i * 2.3 };
   });
 
   return {
@@ -81,19 +84,28 @@ export function createPeople(sites: Site[], material: THREE.Material, chaiwala: 
       for (const p of people) {
         const d = p.position.distanceTo(player);
         if (d > 45) continue;
-        const ease = 1 - Math.exp(-dt * 6);
-        p.talking += ((p.id === talkingTo ? 1 : 0) - p.talking) * ease;
-        // Notice the player when they come close.
-        let turn = 0;
-        if (d < 4 && (!ACTS[p.id] || (p.id === talkingTo && ACTS[p.id] !== "pot"))) {
+        const talking = p.id === talkingTo;
+        p.talking += ((talking ? 1 : 0) - p.talking) * (1 - Math.exp(-dt * 6));
+        const { rotation } = p.person.object, act = ACTS[p.id];
+        // Eyes and head find the player first. The feet only follow in a conversation, or when it gets uncomfortable.
+        let gaze: { yaw: number; pitch: number } | null = null;
+        let wanted = 0;
+        if (d < (talking ? 9 : 4.2) && (!act || act === "pour" || talking)) {
           towards.copy(player).sub(p.position).applyQuaternion(inverse.copy(p.stand.quaternion).invert());
-          turn = Math.atan2(towards.x, towards.z);
-          // Bhai has a counter in front of him and chai in the air.
-          if (!p.person) turn = THREE.MathUtils.clamp(turn, -0.5, 0.5);
+          const to = Math.atan2(towards.x, towards.z);
+          const off = Math.atan2(Math.sin(to - rotation.y), Math.cos(to - rotation.y));
+          if (talking || Math.abs(off) < 1.7) gaze = { yaw: off, pitch: 0 };
+          if (act === "pour") wanted = THREE.MathUtils.clamp(to, -0.4, 0.4); // There is a counter in front of him.
+          else if (act === "pot") wanted = 0;
+          else wanted = talking || Math.abs(off) > 0.75 || Math.abs(p.turning) > 0.2 ? to : rotation.y;
         }
-        p.body.rotation.y += Math.atan2(Math.sin(turn - p.body.rotation.y), Math.cos(turn - p.body.rotation.y)) * ease * 0.7;
-        if (p.person) p.person.animate({ speed: 0, air: 0, squash: 0, talking: p.talking, act: ACTS[p.id] === "pot" || p.id !== talkingTo ? ACTS[p.id] : undefined }, time, dt);
-        else p.body.position.y = Math.abs(Math.sin(time * 5)) * 0.014 * p.talking;
+        const left = Math.atan2(Math.sin(wanted - rotation.y), Math.cos(wanted - rotation.y));
+        p.turning += (THREE.MathUtils.clamp(left * 3.2, -2.4, 2.4) - p.turning) * (1 - Math.exp(-dt * 8));
+        if (Math.abs(left) < 0.004 && Math.abs(p.turning) < 0.02) p.turning = 0;
+        rotation.y += p.turning * dt;
+        const busy = act && (act === "pot" || act === "pour" || !talking) ? act : undefined;
+        p.person.animate({ speed: 0, air: 0, squash: 0, talking: p.talking, turn: p.turning, gaze, act: busy }, time + p.phase, dt);
+        p.chai?.update(time + p.phase);
       }
     },
   };

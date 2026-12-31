@@ -78,13 +78,13 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       <div
         ref={host}
         role="application"
-        aria-label="A tiny round neighbourhood at golden hour, with a chai stall in the middle, a market and an old town to the east, a hill with waterfalls to the west, a park to the north and a seaside promenade to the south. Walk with W A S D or the arrow keys, hold Shift to run, press Space to jump, and press E to talk to people or pet the cat, press M for a map, and press V to look down on it all from a drone."
+        aria-label="A tiny round neighbourhood at golden hour, with a chai stall in the middle, a market and an old town to the east, a hill with waterfalls to the west, a park to the north and a seaside promenade to the south. Run with W A S D or the arrow keys, press Space to jump, and press E to talk to people or pet the cat, press M for a map, and press V to look down on it all from a drone."
         className={`relative h-full w-full transition-opacity duration-1000 ${state === "ready" ? "opacity-100" : "opacity-0"}`}
       />
       {state === "ready" && (
         <p className={`${pill} pointer-events-none top-6 bg-[#fbe6c6] transition-opacity duration-700 ${arrived && !begun ? "opacity-100" : "opacity-0"}`}>
-          <span className="pointer-coarse:hidden">WASD to walk · Shift to run · Space to jump · drag to look</span>
-          <span className="hidden pointer-coarse:inline">Left thumb to walk · right thumb to look</span>
+          <span className="pointer-coarse:hidden">WASD to run · Space to jump · drag to look</span>
+          <span className="hidden pointer-coarse:inline">Left thumb to run · right thumb to look</span>
         </p>
       )}
       {map && arrived && !talking && !flying && <PaperMap faces={map} locate={whereabouts} font={signFont} open={mapOpen} onToggle={setMapOpen} />}

@@ -20,6 +20,11 @@ export function createBall(material: THREE.Material, solids: Solid[][], start: T
 
   return {
     object,
+    position: p,
+    hit(direction: THREE.Vector3, speed: number) {
+      v.copy(direction).setLength(speed);
+      vy = 1.1;
+    },
     update(player: THREE.Vector3, speed: number, dt: number) {
       up.copy(p).normalize();
       away.copy(p).sub(player);

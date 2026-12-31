@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { corrugated, Kit, type Vec3 } from "./kit";
 import { BENCHES, LAMP, SCOOTER, solids, overhead } from "./layout";
 import { steamMaterial, toon } from "./materials";
+import { PINS, TAPRI_POLE } from "./power";
 import type { Site } from "./site";
 import { text } from "./signs";
 
@@ -85,38 +86,6 @@ function stall(kit: Kit) {
     glass(x + 0.3 * c, 0.48, z - 0.3 * s);
   }
   glass(-1.75, 0.48, 0.28);
-}
-
-function chaiwala(kit: Kit) {
-  const SKIN = "#a9693f";
-  const SHIRT = "#efe6d6";
-  const z = -2.05;
-  kit.soft(0.46, 0.75, 0.28, 0.12, SHIRT, { at: [0, 1.25, z] });
-  kit.tube(0.065, 0.075, 0.12, SKIN, { at: [0, 1.65, z] });
-  kit.ball(0.155, SKIN, { at: [0, 1.83, z], scale: [0.95, 1.12, 0.98] });
-  kit.add(new THREE.SphereGeometry(0.168, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), "#33222e", { at: [0, 1.86, z - 0.015], rot: [-0.25, 0, 0], scale: [0.96, 1.05, 1] });
-  // Moustache, eyes, brows, nose, ears.
-  kit.line([[-0.075, 1.775, z + 0.135], [0, 1.8, z + 0.162], [0.075, 1.775, z + 0.135]], 0.017, "#33222e", { ink: 0 });
-  kit.ball(0.024, SKIN, { at: [0, 1.825, z + 0.155], ink: 0.6 });
-  for (const s of [-1, 1]) {
-    kit.ring(0.02, 0.005, "#33222e", { at: [s * 0.058, 1.852, z + 0.146], ink: 0 }, Math.PI);
-    kit.box(0.052, 0.012, 0.01, "#33222e", { at: [s * 0.058, 1.9, z + 0.145], rot: [0, 0, -s * 0.12], ink: 0 });
-    kit.ball(0.035, SKIN, { at: [s * 0.15, 1.83, z], scale: [0.5, 1, 0.8] });
-  }
-  // Checked gamcha round the neck.
-  kit.ring(0.13, 0.04, "#c8453c", { at: [0, 1.6, z + 0.01], rot: [Math.PI / 2 + 0.2, 0, 0], scale: [1.1, 0.9, 1] });
-  kit.soft(0.09, 0.42, 0.04, 0.015, "#c8453c", { at: [-0.12, 1.4, z + 0.155], rot: [-0.05, 0, 0.05] });
-  for (const y of [1.27, 1.35, 1.43]) kit.box(0.092, 0.014, 0.045, CREAM, { at: [-0.12, y, z + 0.157], rot: [0, 0, 0.05], ink: 0 });
-
-  // The high pour: one hand up with the pan, one down with the glass.
-  kit.line([[0.2, 1.52, z], [0.42, 1.55, z + 0.1], [0.5, 1.85, z + 0.24]], 0.052, SHIRT);
-  kit.line([[0.47, 1.77, z + 0.21], [0.49, 1.95, z + 0.28]], 0.04, SKIN).ball(0.05, SKIN, { at: [0.49, 1.98, z + 0.29] });
-  kit.line([[0.49, 1.98, z + 0.29], [0.4, 1.99, z + 0.33]], 0.015, DARK);
-  kit.tube(0.1, 0.085, 0.13, STEEL, { at: [0.32, 1.99, z + 0.36], rot: [0, 0, 0.75] });
-  kit.line([[-0.2, 1.52, z], [-0.3, 1.32, z + 0.12], [-0.06, 1.25, z + 0.34]], 0.052, SHIRT);
-  kit.line([[-0.1, 1.255, z + 0.32], [0.12, 1.25, z + 0.38]], 0.038, SKIN).ball(0.048, SKIN, { at: [0.14, 1.25, z + 0.38] });
-  kit.tube(0.05, 0.04, 0.11, CHAI, { at: [0.2, 1.28, z + 0.38] });
-  kit.line([[0.235, 1.93, z + 0.37], [0.205, 1.8, z + 0.38], [0.2, 1.33, z + 0.38]], 0.011, CHAI, { ink: 0.35 });
 }
 
 function plant(kit: Kit, at: Vec3, size = 1, pot = "#b9603a") {
@@ -214,11 +183,11 @@ function neighbours(kit: Kit) {
 }
 
 function pole(kit: Kit) {
-  const x = -3.0, z = -0.75;
+  const { x, z } = TAPRI_POLE;
   kit.tube(0.075, 0.11, 7.2, "#8b7a80", { at: [x, 3.6, z] });
   for (const y of [6.2, 6.65]) {
-    kit.box(1.5, 0.09, 0.09, "#6d5b66", { at: [x, y, z] });
-    for (const dx of [-0.65, -0.3, 0.3, 0.65]) kit.tube(0.035, 0.05, 0.13, CREAM, { at: [x + dx, y + 0.11, z] }, 10);
+    kit.box(0.09, 0.09, 1.6, "#6d5b66", { at: [x, y, z] });
+    for (const pin of PINS) kit.tube(0.035, 0.05, 0.13, CREAM, { at: [x, y + 0.11, z + pin] }, 10);
   }
   kit.soft(0.42, 0.6, 0.28, 0.03, "#6d7f86", { at: [x + 0.02, 2.3, z + 0.18] }).box(0.2, 0.13, 0.02, MUSTARD, { at: [x + 0.02, 2.4, z + 0.33], ink: 0.5 });
   // The famous tangle.
@@ -230,10 +199,7 @@ function pole(kit: Kit) {
     });
   }
   const targets: Vec3[] = [[-7.2, 6.2, -3.2], [-3.2, 6.4, -3.2], [-1.2, 6.2, -3.3], [-0.7, 4.6, -4.1], [2.9, 4.9, -4.6], [5.5, 4.6, -4.1], [8.7, 5.6, -5]];
-  targets.forEach((t, i) => kit.wire([x + (i % 2 ? 0.3 : 0.65), 6.3 + (i % 3) * 0.2, z], t, 0.25 + (i % 3) * 0.2));
-  for (const [dx, y] of [[-0.65, 6.77], [-0.3, 6.77], [0.3, 6.77], [0.65, 6.77], [-0.65, 6.32], [0.65, 6.32]]) {
-    kit.wire([x + dx, y, z], [13, y + 0.2, 1.5 + dx], 1.0).wire([x + dx, y, z], [-15, y + 0.2, 1 + dx], 0.9);
-  }
+  targets.forEach((t, i) => kit.wire([x, i % 2 ? 6.82 : 6.37, z + PINS[i % 4]], t, 0.25 + (i % 3) * 0.2));
   // Feed for the tapri's bulb. Probably not legal.
   kit.wire([x + 0.1, 5.3, z], [0.35, 2.85, -1.75], 0.35, 0.009);
 }
@@ -383,9 +349,5 @@ export function buildTapri(site: Site) {
   const lamp = new THREE.Object3D();
   site.stand(lamp, ...LAMP);
 
-  // The chaiwala is one solid piece, so he can turn towards you mid-pour.
-  const him = new Kit();
-  him.base.makeTranslation(0, -0.15, 2.05);
-  chaiwala(him);
-  return { lamp, chaiwala: him.mesh(toon()) };
+  return { lamp };
 }

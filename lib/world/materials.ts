@@ -71,6 +71,21 @@ void main() {
   #ifdef LEAVES
     if (uv.x > -1.0) transformed += normal * sin(uTime * 1.3 + position.x * 1.9 + position.y * 1.3 + position.z * 1.7) * 0.022;
   #endif
+  #ifdef GRASS
+    // "position" is where the clump stands and "uv" is where we are on it, in metres. It turns to face the camera.
+    vec3 up = normalize(position);
+    mat3 toPlanet = transpose(mat3(modelMatrix));
+    vec3 root = (modelMatrix * vec4(position, 1.0)).xyz;
+    float gone = 1.0 - smoothstep(20.0, 30.0, distance(root, cameraPosition));
+    transformed += (normalize(cross(up, toPlanet * (cameraPosition - root))) * uv.x + up * uv.y) * gone;
+    // Wind goes over it in waves, and the player, who is always at the middle of the world, brushes it aside.
+    float bend = uv.y * uv.y * gone;
+    float gust = sin(uTime * 0.7 + position.x * 0.35 + position.z * 0.4) * 0.5 + 0.5;
+    vec3 wind = normalize(cross(up, vec3(0.3, 1.0, 0.2)));
+    transformed += wind * bend * (0.5 * gust + (0.25 + 0.5 * gust) * sin(uTime * 2.6 + position.x * 2.1 + position.y * 1.7 + position.z * 2.4));
+    float near = 1.0 - smoothstep(0.15, 0.62, length(root.xz) + abs(root.y) * step(root.y, -1.0));
+    transformed += (toPlanet * vec3(normalize(root.xz + 0.001), 0.0).xzy * 2.6 - up * 1.6) * near * bend;
+  #endif
   #include <project_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
@@ -288,6 +303,9 @@ void main() {
   #ifdef EARTH
     // Lawns stay green in the shade.
     shade *= land < 0.0 ? vec3(1.2, 1.4, 1.0) : vec3(1.0, 1.75, 0.95);
+  #endif
+  #ifdef GRASS
+    shade *= vec3(1.0, 1.75, 0.95);
   #endif
   #ifdef LEAVES
     shade *= vec3(0.95, 1.4, 0.9);

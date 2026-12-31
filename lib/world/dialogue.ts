@@ -24,7 +24,7 @@ export const conversations: Record<NpcId, Conversation> = {
       },
       round: { text: "Small world, no? I say that to everyone. Nobody laughs until they've walked it.", replies: [{ say: "Going for a walk, then." }] },
       people: { text: "There's a kid at the end of the market gully who never stops rhyming. And climb the hill, you can jump off the waterfall. And the shop next door? Always on lunch break. Always.", replies: [{ say: "Thanks, Bhai." }] },
-      cat: { text: "Nobody's. Everybody's. Go near and it'll follow you like you owe it money.", replies: [{ say: "I'll go say hello." }] },
+      cat: { text: "Nobody's. Everybody's problem. Steals fish, attacks feet, sleeps on my scooter. Go near and it'll follow you like you owe it money.", replies: [{ say: "I'll go say hello." }] },
     },
   },
   juice: {

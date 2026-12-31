@@ -165,12 +165,12 @@ export function buildHillSide(site: Site) {
   ]);
   for (const [x, z] of [[-5.4, -5.2], [5.6, -6.4], [-3.4, -10.6], [6.6, -10]]) site.group(0, 0, 0, () => bush(props, x, z, 1, "#f2b632"), hillAt(x, z));
 
-  // Spray wherever falling water lands: x, z, how wide, how big
+  // Flecks of water thrown up wherever it lands: x, z, how wide, how high
   const spray = new THREE.Group();
-  const landings = [[0, -7.75, 1.4, 1.2], [0, -7.75, 1.4, 1.2], [0.4, -13.1, 1.1, 0.9], [4.4, -7, 0.45, 0.6]] as const;
-  const drops = Array.from({ length: 28 }, (_, i) => {
-    const drop = new Kit().add(new THREE.IcosahedronGeometry(0.2, 1), "#fff4e2", { ink: 0.35, glow: 0.35 }).mesh(mist);
-    drop.castShadow = false;
+  const landings = [[0, -7.6, 1.4, 1], [0, -7.6, 1.4, 1], [0.4, -13.1, 1.1, 0.7], [4.4, -7, 0.45, 0.6]] as const;
+  const fleck = new Kit().add(new THREE.OctahedronGeometry(0.024, 1), "#fff4e2", { ink: 0, glow: 0.4, scale: [1, 1.5, 1] }).mesh(mist);
+  const drops = Array.from({ length: 56 }, (_, i) => {
+    const drop = new THREE.Mesh(fleck.geometry, mist);
     spray.add(drop);
     const [x, z, spread, size] = landings[i % 4], a = i * 2.4;
     return { drop, size, x: x + Math.sin(a) * spread * 0.9, z: z + Math.abs(Math.cos(a)) * 0.35, ground: 0 };
@@ -179,9 +179,10 @@ export function buildHillSide(site: Site) {
   site.root.add(spray);
   return (time: number) => {
     drops.forEach(({ drop, size, x, z, ground }, i) => {
-      const t = (time * (0.7 + (i % 5) * 0.12) + i * 0.37) % 1;
-      toPlanet(HILL, x, z + t * 0.4, ground + 0.05 + Math.sin(t * Math.PI) * 0.35, drop.position);
-      drop.scale.setScalar(Math.sin(t * Math.PI) * size + 0.01);
+      // Up and over, each on its own throw
+      const t = (time * (1.25 + (i % 5) * 0.14) + i * 0.37) % 1, throwUp = (0.75 + (i % 7) * 0.22) * size;
+      toPlanet(HILL, x + Math.sin(i * 1.9) * t * 0.35, z + 0.05 + t * (0.25 + (i % 4) * 0.13), ground + 0.02 + 4 * throwUp * 0.3 * t * (1 - t), drop.position);
+      drop.scale.setScalar((0.7 + (i % 3) * 0.35) * Math.min(1, (1 - t) * 4));
     });
   };
 }

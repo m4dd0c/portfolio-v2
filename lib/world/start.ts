@@ -12,11 +12,12 @@ import { Kit, paint } from "./kit";
 import { SCOOTER } from "./layout";
 import { drawMap, locate, type MapFace, type Whereabouts } from "./map";
 import { skyMaterial, toon, world } from "./materials";
+import { createLull } from "./lull";
 import { createPeople } from "./people";
 import { occupied } from "./physics";
 import { createPigeons } from "./pigeons";
 import { MARKET, districtAt, districts, HILL, PARK, TAPRI, orient, R, SEASIDE, OLD_TOWN, toFlat, toPlanet } from "./planet";
-import { createPlayer, RUN, turnTowards, WALK } from "./player";
+import { createPlayer, RUN, turnTowards } from "./player";
 import { Site } from "./site";
 import { createRipples } from "./ripples";
 import { createSeaWall } from "./sea-wall";
@@ -91,10 +92,10 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   planet.add(earth);
 
   const sites = districts.map((_, i) => new Site(i, signFont));
-  const { lamp, chaiwala, updates } = buildWorld(sites);
+  const { lamp, updates } = buildWorld(sites);
   const map = drawMap(sites);
   const characters = toon();
-  const people = createPeople(sites, characters, chaiwala);
+  const people = createPeople(sites, characters);
   const crowd = createCrowd(sites, planet, characters);
   const pigeons = createPigeons(characters);
   scene.add(pigeons.object);
@@ -126,9 +127,10 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   // The scooter's seat is a little behind its centre.
   const seatX = SCOOTER.x + Math.cos(SCOOTER.turn) * 0.4;
   const seatZ = SCOOTER.z - Math.sin(SCOOTER.turn) * 0.4;
-  const cat = createCat(characters, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) });
+  const cat = createCat(characters, solids, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) });
   const ball = createBall(characters, solids, toPlanet(TAPRI, 3.4, 9.2));
-  planet.add(cat.object, ball.object);
+  planet.add(cat.object, cat.loot, ball.object);
+  const lull = createLull(player, cat, planet);
 
   const pipeline = new InkPipeline(renderer);
 
@@ -196,13 +198,13 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
       if (drone.airborne) return;
       const box = canvas.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), camera);
-      if (pointsAt(cat.object.position, 0.18, 0.32)) cat.pet(time, player.position);
+      if (pointsAt(cat.object.position, 0.18, 0.32)) lull.pet(time);
       else if (near && pointsAt(people.get(near).position, 1, 0.7)) talk();
     },
     action() {
       if (drone.airborne) return;
       if (near) talk();
-      else if (cat.object.position.distanceTo(player.position) < 2.2) cat.pet(time, player.position);
+      else if (cat.object.position.distanceTo(player.position) < 2.2) lull.pet(time);
     },
   });
 
@@ -297,7 +299,11 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
       // Drift behind the player, unless they're walking straight at the camera.
       const behind = player.heading + Math.PI;
       const off = Math.abs(Math.atan2(Math.sin(behind - view.yawTo), Math.cos(behind - view.yawTo)));
-      if (off < 2.5) view.yawTo = turnTowards(view.yawTo, behind, ease(0.9 * Math.min(player.speed / WALK, 1.6)));
+      if (off < 2.5) view.yawTo = turnTowards(view.yawTo, behind, ease(0.9 * Math.min(player.speed / 2.5, 1.6)));
+    }
+    else if (begun && lull.busy && view.sinceLook > 5 && !calm.matches) {
+      // Nobody at the controls: wander round to see what the player is up to.
+      view.yawTo = turnTowards(view.yawTo, player.heading + 0.75, ease(0.45));
     }
     view.yaw += (view.yawTo - view.yaw) * ease(14);
     view.pitch += (view.pitchTo - view.pitch) * ease(14);
@@ -376,7 +382,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   };
 
   const clock = new THREE.Clock();
-  const still = { x: 0, y: 0, run: false };
+  const still = { x: 0, y: 0, fast: false };
+  const ahead = new THREE.Vector3();
   const frame = () => {
     const dt = Math.min(clock.getDelta(), 0.05);
     time += dt;
@@ -386,18 +393,19 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     const moving = wish.x !== 0 || wish.y !== 0;
     if (drone.flying) {
       const to = input.read();
-      const speed = (to.run ? 1.5 : 0.75) * dt;
+      const speed = (to.fast ? 1.5 : 0.75) * dt;
       drone.fly(to.x * speed, to.y * speed);
       drone.zoom(Math.exp(input.climb * 1.4 * dt));
     }
     if (moving) begin();
-    const pace = wish.run ? RUN : WALK;
     const sin = Math.sin(view.yaw);
     const cos = Math.cos(view.yaw);
-    player.update({ x: (wish.x * cos - wish.y * sin) * pace, z: (-wish.x * sin - wish.y * cos) * pace }, talkingTo ? 1 : 0, time, dt);
+    lull.update(!moving && player.grounded && player.speed < 0.4 && !talkingTo && arrival === 1 && !drone.airborne && !input.looking, dt);
+    player.update({ x: (wish.x * cos - wish.y * sin) * RUN, z: (-wish.x * sin - wish.y * cos) * RUN }, talkingTo ? 1 : 0, time, dt);
     seaWall.update(player.position);
     ripples.update(player.position, player.speed);
-    cat.update(player.position, time, dt);
+    ahead.set(Math.sin(player.heading), 0, Math.cos(player.heading)).applyQuaternion(inverse.copy(planet.quaternion).invert());
+    cat.update({ player: player.position, playerSpeed: player.speed, ahead, ball }, time, dt);
     ball.update(player.position, player.speed, dt);
     people.update(player.position, talkingTo, time, dt);
     crowd.update(player.position, planet.worldToLocal(probe.copy(camera.position)), time, dt, drone.airborne);

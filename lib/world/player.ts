@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import type { Solid } from "./physics";
+import type { Motion } from "./motion";
 import { createPerson } from "./person";
 import { R, walk, type Walker } from "./planet";
 import { DEPTH } from "./water";
 
-export const WALK = 2.5;
-export const RUN = 5.2;
+/** The only pace there is: an easy run. */
+export const RUN = 4.2;
 const JUMP = 4.7;
 
 const damp = (from: number, to: number, rate: number, dt: number) => from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -27,7 +28,8 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
   const inverse = new THREE.Quaternion();
   const roll = new THREE.Quaternion();
   const top = new THREE.Vector3();
-  const motion = { speed: 0, air: 0, squash: 0, talking: 0 };
+  const motion = { speed: 0, air: 0, rise: 0, squash: 0, talking: 0, turn: 0, gaze: null, idle: null } satisfies Motion as Required<Omit<Motion, "act">>;
+  let lastHeading = heading;
   let shownY = 0;
   let jumpQueued = 0;
 
@@ -43,6 +45,13 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
     get speed() {
       return motion.speed;
     },
+    /** What to do while standing about; see lull.ts. */
+    set idle(idle: Motion["idle"]) {
+      motion.idle = idle ?? null;
+    },
+    get grounded() {
+      return walker.grounded;
+    },
     /** Remembered briefly, so pressing just before landing still works. */
     jump() {
       jumpQueued = 0.12;
@@ -52,10 +61,11 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
     },
     update(want: { x: number; z: number }, talking: number, time: number, dt: number) {
       const wasGrounded = walker.grounded;
-      // Wading is slower than walking.
+      // Wading is slower.
       const wet = THREE.MathUtils.clamp((R - walker.p.length()) / DEPTH, 0, 1);
       want = { x: want.x * (1 - wet * 0.35), z: want.z * (1 - wet * 0.35) };
-      const grip = walker.grounded ? 11 : 3;
+      // Off the mark briskly, and a step or so to stop
+      const grip = walker.grounded ? (want.x || want.z ? 8 : 10) : 3;
       velocity.x = damp(velocity.x, want.x, grip, dt);
       velocity.z = damp(velocity.z, want.z, grip, dt);
       jumpQueued -= dt;
@@ -77,7 +87,7 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
       if (!wasGrounded && walker.grounded) motion.squash = 1;
 
       motion.speed = velocity.length();
-      if (Math.hypot(want.x, want.z) > 0.2) heading = turnTowards(heading, Math.atan2(want.x, want.z), 1 - Math.exp(-dt * 12));
+      if (Math.hypot(want.x, want.z) > 0.2) heading = turnTowards(heading, Math.atan2(want.x, want.z), 1 - Math.exp(-dt * 10));
       // Kerbs are instant for physics but smoothed for the eye.
       const height = walker.p.length() - R;
       shownY = walker.grounded ? damp(shownY, height, 18, dt) : height;
@@ -85,7 +95,11 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
       person.object.rotation.y = heading;
       motion.air = damp(motion.air, walker.grounded ? 0 : 1, 14, dt);
       motion.squash = damp(motion.squash, 0, 9, dt);
+      motion.rise = walker.vy;
       motion.talking = talking * 0.35;
+      motion.gaze = talking > 0 ? { yaw: 0, pitch: 0 } : null;
+      if (dt > 0) motion.turn = damp(motion.turn, turnTowards(0, heading - lastHeading, 1) / dt, 14, dt);
+      lastHeading = heading;
       person.animate(motion, time, dt);
     },
   };
