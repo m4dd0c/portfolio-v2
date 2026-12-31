@@ -12,7 +12,7 @@ import { shoreShader } from "./shore";
 
 export const world = {
   uTime: { value: 0 },
-  uShade: { value: new THREE.Color("#917db6") },
+  uShade: { value: new THREE.Color("#b19fc9") },
   uSun: { value: new THREE.Color("#fff0d2") },
   uFog: { value: new THREE.Color("#f3b98c") },
   uLamp: { value: new THREE.Vector3() },
