@@ -11,6 +11,7 @@ import { slabMaterial, strip } from "./road";
 import { shoreAt } from "./shore";
 import { text } from "./signs";
 import type { Site } from "./site";
+import { sourSoda } from "./wordplay";
 import { boat, cycle, dog, kiosk, thela } from "./street";
 
 /** Pale, so a row of them never stripes the view. */
@@ -128,7 +129,7 @@ function balloons(site: Site, x: number, z: number) {
 /** The chowpatty: a lane of snacks between the market and the beach. */
 function chowpatty(site: Site) {
   const { props } = site;
-  kiosk(site, 16.3, -4.6, -Math.PI / 2, "भेलपुरी गैंग", "#e6d3b0", MAROON);
+  sourSoda(site, 16.3, -4.6, -Math.PI / 2);
   kiosk(site, 16.1, -7.7, -Math.PI / 2, "ठंडा गोला", "#9fc4c4", TEAL_DARK);
   site.clear.push([14.6, -11.4, 4.6, 4.6]);
   kiosk(site, 16, -10.8, -Math.PI / 2, "JUICY", "#e6d3b0", "#7a3b6b", true);

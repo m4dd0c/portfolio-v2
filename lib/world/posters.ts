@@ -56,7 +56,7 @@ const POSTERS: Poster[] = [
     painted(c, "#e2a95c");
     for (let i = 0; i < 15; i++) blob(c, "#b9793a", 86 + (i % 5) * 32, 67 + Math.floor(i / 5) * 38, 4);
   } },
-  { paper: MUSTARD, ink: MAROON, top: "25 दिन में", bottom: "पैसा DOUBLE!", art: (c) => {
+  { paper: MUSTARD, ink: MAROON, top: "पैसा DOUBLE", bottom: "PROBLEM भी DOUBLE", art: (c) => {
     for (const [x, y] of [[95, 150], [95, 128], [95, 106], [200, 150], [200, 128], [200, 106], [200, 84], [200, 62], [200, 40]]) blob(c, y % 44 ? "#ffd86b" : "#f3c24a", x, y, 46, 17);
     word(c, "₹", 200, 40, 26, INK);
     word(c, "₹", 95, 106, 26, INK);

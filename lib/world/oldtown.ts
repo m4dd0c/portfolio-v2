@@ -8,6 +8,7 @@ import { hang } from "./power";
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
+import { dogSign, noChange } from "./wordplay";
 import { taxi } from "./taxi";
 import { bus, chalkStumps, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, rose, spilled, thela } from "./street";
 
@@ -184,9 +185,11 @@ export function buildOldTown(site: Site) {
 
   taxi(site, -12.8, 2.8, 0);
   bus(site, -4.4, -3.25, 0);
+  noChange(site, -4.35, -3.25 + 1.0, 0);
   phoneBooth(site, 9.6, 3.2, -0.5);
   cycle(site, -9.6, 12.6, 1.2);
-  dog(site, -2.4, 5.4, 0.6);
+  dogSign(site, 4.95, TERRACE + 1.72, -12.15, 0);
+  site.group(0, 0, 0, () => dog(site, 5.4, -11.2, 0.3), TERRACE);
   rangoli(site, 0, 5.1, 1);
   lampPost(site, -3, 12, -Math.PI / 2);
   avenue(site, [["neem", 8.4, 6.2, 1], ["gulmohar", -3, 3.4, 0.95], ["neem", 16.4, 3.2, 1.1], ["gulmohar", -16.6, 3.2, 1.1], ["neem", -9.8, -5, 1.1], ["ashoka", 16.6, -3.4, 1], ["ashoka", -16.8, -3.4, 1]]);

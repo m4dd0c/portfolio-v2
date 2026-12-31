@@ -8,6 +8,7 @@ import { orient, PARK, toPlanet } from "./planet";
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
+import { treeLabel } from "./wordplay";
 import { carrom, dog, garland, hoarding } from "./street";
 
 const IRON = "#6f8078", GULMOHAR = "#d9573f";
@@ -83,6 +84,7 @@ export function buildPark(site: Site) {
     for (const x of [4.2, 5.6]) bush(props, s * x, 10.1, 0.9, CREAM);
   }
   avenue(site, [["gulmohar", -7.8, 6.6, 1.45], ["neem", 8.2, 6.4, 1.4], ["ashoka", -2.9, 10.3, 0.95], ["ashoka", 2.9, 10.3, 0.95], ["neem", -9.6, 0.6, 1.35], ["gulmohar", 9.4, 0.2, 1.3], ["palm", 12.8, 9, 1.15], ["neem", 11.6, -4.4, 1.2], ["gulmohar", -11.4, -5.2, 1.2], ["neem", 5.6, -13, 1.2], ["gulmohar", 9.8, 14.4, 1.1], ["neem", -7.4, 14.4, 1.1]]);
+  treeLabel(site, -3.75, 11.5, 0.15);
   // Swings
   site.group(11.8, 5.6, 0.5, () => {
     for (const s of [-1, 1]) for (const e of [-1, 1]) props.line([[s * 1.3, 0, e * 0.7], [s * 1.3, 2.2, 0]], 0.05, IRON);

@@ -5,6 +5,7 @@ import { bench, BLUE, CREAM, DARK, lampPost, type House, MUSTARD, RED, STEEL, WO
 import { HALF } from "./planet";
 import { text } from "./signs";
 import type { Site } from "./site";
+import { benchSign, jeweller } from "./wordplay";
 import { charpai, cycle, dog, garland, laundry, rangoli, sacks, schoolChart, slippers, tap, thela } from "./street";
 
 const LOUD = "#eeb033", IRON = "#4f6a68", STONE = "#c9beb0", STEP = "#b8ada0";
@@ -149,7 +150,8 @@ export function buildBazaar(site: Site) {
   // The gully: houses lean in on both sides
   [-1, 1].forEach((s, i) => {
     [-1, 1].forEach((e, j) => {
-      home(site, 11 + i * 2 + j, s * 4.4, e * 13, -s * (Math.PI / 2), 5.4, 4.5, 5.6 + ((i + j) % 2) * 1.2, ["सो ब्यूटीफुल", undefined, undefined, "सो एलिगेंट"][i * 2 + j], 0, { bare: true });
+      if (s < 0 && e > 0) jeweller(site, 12, -4.4, 13, Math.PI / 2, 5.4, 4.5, 6.8);
+      else home(site, 11 + i * 2 + j, s * 4.4, e * 13, -s * (Math.PI / 2), 5.4, 4.5, 5.6 + ((i + j) % 2) * 1.2, ["सो ब्यूटीफुल", undefined, undefined, "सो एलिगेंट"][i * 2 + j], 0, { bare: true });
       home(site, 15 + i * 2 + j, s * 10.6, e * 12.7, e > 0 ? Math.PI : 0, 5.6, 5, 5 + ((i * 2 + j) % 3), undefined, 0, { rear: e > 0 });
     });
     laundry(site, -2.1, s * 14.2, 2.1, s * 14.4, 4.6, i * 3);
@@ -183,6 +185,7 @@ export function buildBazaar(site: Site) {
   }
   // At one end somewhere to sit; the other carries on to the sea
   bench(site, 0, -15.4, Math.PI);
+  benchSign(site, 1.3, -15.4, 0);
   bench(site, 1.9, 16.7, -Math.PI / 2);
   garland(site, [-0.8, 3.2, 9.05], [2.1, 3.2, 9.05], 3);
   site.clear.push([0, 0, HALF * 2, 11.4]);

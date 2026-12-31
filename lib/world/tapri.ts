@@ -4,6 +4,7 @@ import { BENCHES, LAMP, SCOOTER, solids, overhead } from "./layout";
 import { steamMaterial, toon } from "./materials";
 import { hang, PINS, TAPRI_POLE } from "./power";
 import type { Site } from "./site";
+import { powerNotice } from "./wordplay";
 import { text } from "./signs";
 import { meters } from "./walls";
 
@@ -298,6 +299,7 @@ export function buildTapri(site: Site) {
   buildings(walls, props);
   neighbours(props);
   pole(props);
+  powerNotice(site, TAPRI_POLE.x, 1.55, TAPRI_POLE.z + 0.15);
   // Where the school chart used to hang
   site.group(-3.15, -4.18, 0, () => meters(props, 0, 1.55));
   plant(props, [2.55, 0.15, -3.6], 1.5);
