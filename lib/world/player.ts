@@ -18,7 +18,7 @@ const UP = new THREE.Vector3(0, 1, 0);
  * The player never leaves the top of the ball: walking rolls the planet underneath them.
  * That way camera, sun and sky can all pretend the world is flat.
  */
-export function createPlayer(material: THREE.Material, solids: Solid[][], planet: THREE.Object3D, spawn: THREE.Vector3, heading: number) {
+export function createPlayer(material: THREE.Material, solids: Solid[][], planet: THREE.Object3D, spawn: THREE.Vector3, heading: number, onStep: (weight: number) => void) {
   const person = createPerson(material, {
     skin: "#e2a57c", hair: "#2b2130", top: "#f8edd2", bottom: "#e79a9c", shoes: "#cf8a4e", accent: "#f0703f", height: 0.93,
     summer: { hat: "#efdcb2", ribbon: "#f0703f", waistcoat: "#a8c0ae", socks: "#c4747a" },
@@ -28,7 +28,7 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
   const inverse = new THREE.Quaternion();
   const roll = new THREE.Quaternion();
   const top = new THREE.Vector3();
-  const motion = { speed: 0, air: 0, rise: 0, squash: 0, talking: 0, turn: 0, gaze: null, idle: null } satisfies Motion as Required<Omit<Motion, "act">>;
+  const motion = { speed: 0, air: 0, rise: 0, squash: 0, talking: 0, turn: 0, gaze: null, idle: null, onStep: () => onStep(1) } satisfies Motion as Required<Omit<Motion, "act">>;
   let lastHeading = heading;
   let shownY = 0;
   let jumpQueued = 0;
@@ -84,7 +84,10 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
       planet.updateMatrixWorld();
       // Keep only the speed we really achieved, so walking into a wall stops the legs.
       if (dt > 0) velocity.copy(this.moved).divideScalar(dt);
-      if (!wasGrounded && walker.grounded) motion.squash = 1;
+      if (!wasGrounded && walker.grounded) {
+        motion.squash = 1;
+        onStep(1.8);
+      }
 
       motion.speed = velocity.length();
       if (Math.hypot(want.x, want.z) > 0.2) heading = turnTowards(heading, Math.atan2(want.x, want.z), 1 - Math.exp(-dt * 10));

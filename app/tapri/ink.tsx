@@ -99,6 +99,15 @@ export const DroneIcon = () => (
   </svg>
 );
 
+/** A little loudspeaker, with waves coming out of it unless it is hushed. */
+export const SoundIcon = ({ on }: { on: boolean }) => (
+  <svg width="28" height="26" viewBox="0 0 28 26" className="-my-1" aria-hidden>
+    <path d="M3 10.200q-.8 3 .2 5.800l4 .3 6 5.200q1.300-8.500.2-17L7.200 9.900z" fill="#f4a65a" {...pen} />
+    <path d="M7.200 9.900q-.8 3 0 6.400" fill="none" {...pen} strokeWidth="1.300" />
+    {on ? <path d="M17.200 9.500q2 3.500.2 7.200M20.700 7q3.300 6 .2 12.200" fill="none" {...pen} /> : <path d="M17.500 10l6.500 6.500M24 10l-6.500 6.500" fill="none" {...pen} />}
+  </svg>
+);
+
 /** Two leaves that have settled on a corner. */
 export const Sprig = ({ className }: { className: string }) => (
   <svg width="26" height="22" viewBox="0 0 26 22" className={`pointer-events-none absolute ${className}`} aria-hidden>

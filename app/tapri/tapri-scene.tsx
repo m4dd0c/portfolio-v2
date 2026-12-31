@@ -5,13 +5,17 @@ import { conversations, type NpcId } from "@/lib/world/dialogue";
 import type { World } from "@/lib/world/start";
 import type { MapFace } from "@/lib/world/map";
 import DialogueBox from "./dialogue-box";
-import { DroneIcon, InkButton, Key, Paper, Sprig } from "./ink";
+import { DroneIcon, InkButton, Key, Paper, SoundIcon, Sprig } from "./ink";
 import css from "./ink.module.css";
 import PaperMap, { PLACES } from "./paper-map";
 import PlaceName from "./place-name";
 import SpeechBubble, { type Placer } from "./speech-bubble";
 
 const centred = "absolute! inset-x-4 mx-auto w-fit max-w-[calc(100%-2rem)]";
+
+/** Storage can be switched off, and then the choice simply isn't kept. */
+const remembered = () => { try { return localStorage.getItem("tapri-sound"); } catch { return null; } };
+const remember = (choice: string) => { try { localStorage.setItem("tapri-sound", choice); } catch {} };
 
 /** A line of help on a slip of paper. It fades when it's no longer needed. */
 function Hint({ shown, place, mouse, touch }: { shown: boolean; place: string; mouse: string; touch: string }) {
@@ -35,6 +39,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   const [map, setMap] = useState<MapFace[] | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [flying, setFlying] = useState(false);
+  const [sound, setSound] = useState(true);
   // The hint sits over the planet, so it goes once it has been read.
   const [hint, setHint] = useState(false);
   const [place, setPlace] = useState<{ index: number; visit: number } | null>(null);
@@ -49,6 +54,9 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       .then((created) => {
         if (cancelled) return created.dispose();
         world.current = created;
+        const quiet = remembered() === "off";
+        created.sound(!quiet);
+        setSound(!quiet);
         setMap(created.map);
         setState("ready");
       })
@@ -80,6 +88,19 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   }, [flying]);
   const canFly = arrived && !talking && !mapOpen;
 
+  const toggleSound = useCallback((on: boolean) => {
+    world.current?.sound(on);
+    setSound(on);
+    remember(on ? "on" : "off");
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "KeyN" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSound(!sound);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sound, toggleSound]);
+
   useEffect(() => {
     if (!canFly) return;
     const onKey = (e: KeyboardEvent) => {
@@ -96,7 +117,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       <div
         ref={host}
         role="application"
-        aria-label="A tiny round neighbourhood at golden hour, with a chai stall in the middle, a market and an old town to the east, a hill with waterfalls to the west, a park to the north and a seaside promenade to the south. Run with W A S D or the arrow keys, press Space to jump, and press E to talk to people or pet the cat, press M for a map, and press V to look down on it all from a drone."
+        aria-label="A tiny round neighbourhood at golden hour, with a chai stall in the middle, a market and an old town to the east, a hill with waterfalls to the west, a park to the north and a seaside promenade to the south. Run with W A S D or the arrow keys, press Space to jump, and press E to talk to people or pet the cat, press M for a map, press N for sound on or off, and press V to look down on it all from a drone."
         className={`relative h-full w-full transition-opacity duration-1000 ${state === "ready" ? "opacity-100" : "opacity-0"}`}
       />
       {state === "ready" && (
@@ -114,6 +135,19 @@ export default function TapriScene({ signFont }: { signFont: string }) {
           <DroneIcon />
           {flying ? "Land" : "Drone"}
           <Key>V</Key>
+        </InkButton>
+      )}
+      {canFly && (
+        <InkButton
+          tone="sun"
+          seed={12}
+          aria-pressed={sound}
+          onClick={() => toggleSound(!sound)}
+          className={`absolute! right-5 px-4 py-2 text-lg ${flying ? "top-[138px] sm:top-[86px]" : "top-[200px] sm:top-[148px]"}`}
+        >
+          <SoundIcon on={sound} />
+          {sound ? "Sound" : "Muted"}
+          <Key>N</Key>
         </InkButton>
       )}
       {flying && <Hint shown={hint} place="bottom-8" mouse="Drag or WASD to fly · scroll to zoom" touch="Drag to fly · pinch to zoom" />}

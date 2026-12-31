@@ -73,6 +73,15 @@ export const seaAt = (p: THREE.Vector3) => {
   U.copy(p).normalize();
   return bay(U.x, U.y, U.z);
 };
+/** The same for the river and the pond alone, and simply "far" anywhere they never come near. */
+export const freshAt = (p: THREE.Vector3) => {
+  const { x, y, z } = U.copy(p).normalize();
+  if (x > -0.35 || z < -0.6) return 1000;
+  const r = Math.hypot(y, z), m = r > 1e-6 ? (R * Math.atan2(r, -x)) / r : R;
+  return freshBank(y * m, z * m);
+};
+/** On the beach. The same sum as `sandy` in the shader. */
+export const isSand = (p: THREE.Vector3) => seaAt(p) < THREE.MathUtils.lerp(SAND.most, SAND.least, THREE.MathUtils.smoothstep(-R * Math.asin(U.y), SAND.from, SAND.to));
 /** Sand or concrete, where nothing grows. The same sums as `sandy` and `concrete` in the shader. */
 export const isBare = (p: THREE.Vector3) => {
   const sea = seaAt(p), { x, y, z } = U;

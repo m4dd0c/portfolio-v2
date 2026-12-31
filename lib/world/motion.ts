@@ -20,6 +20,8 @@ export type Motion = {
   turn?: number;
   /** Someone to look at, relative to the way the body faces. */
   gaze?: { yaw: number; pitch: number } | null;
+  /** Called as each foot comes down. */
+  onStep?: () => void;
   act?: Act;
   idle?: { name: Idle; t: number; /** For petting: where the fur is, in the space of the body's own object. */ reach?: THREE.Vector3 } | null;
 };
@@ -215,7 +217,9 @@ export function createMotion(rig: Rig) {
     const walkTime = lerp(1.22, 0.92, clamp((striding - 0.7) / 1.1, 0, 1)) * (narrow ? 0.8 : 1);
     const runTravel = 0.84 * clamp(0.52 + striding * 0.107, 0.6, 1.04);
     const cycle = lerp(walkTime, runTravel / (duty * striding), run) * Math.sqrt(scale) ** (1 - run);
+    const lastPhase = phase;
     phase = (phase + (dt / lerp(0.62, cycle, go)) * Math.max(go, shuffle) * (1 - m.air * 0.7)) % 1;
+    if (m.onStep && go > 0.4 && m.air < 0.3 && Math.floor(phase * 2) !== Math.floor(lastPhase * 2)) m.onStep();
     const travel = v * cycle * duty;
 
     // --- In the air: whichever knee was coming through leads.

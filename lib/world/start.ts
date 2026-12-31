@@ -16,6 +16,7 @@ import { createLull } from "./lull";
 import { createPeople } from "./people";
 import { occupied } from "./physics";
 import { createPigeons } from "./pigeons";
+import { createSound } from "./sound";
 import { MARKET, districtAt, districts, HILL, PARK, TAPRI, orient, R, SEASIDE, OLD_TOWN, toFlat, toPlanet } from "./planet";
 import { createPlayer, RUN, turnTowards } from "./player";
 import { Site } from "./site";
@@ -57,13 +58,13 @@ export type Events = {
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
 };
-export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; dispose: () => void };
+export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; dispose: () => void };
 
 /** Builds the planet inside `host`. */
 export async function start(host: HTMLElement, signFont: string, isCancelled: () => boolean, events: Events): Promise<World> {
   // Signs are drawn to canvas, so the font must be ready first. A missing font is not fatal.
   await document.fonts.load(`64px ${signFont}`, SIGN_SAMPLE).catch(() => undefined);
-  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, map: [], whereabouts: () => undefined, dispose() {} };
+  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, sound() {}, map: [], whereabouts: () => undefined, dispose() {} };
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
@@ -118,7 +119,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const spawn = toPlanet(district, x, z);
   planet.quaternion.copy(orient(district, x, z)).invert();
   planet.updateMatrixWorld(true);
-  const player = createPlayer(characters, solids, planet, spawn, heading);
+  const sound = createSound();
+  const player = createPlayer(characters, solids, planet, spawn, heading, (weight) => sound.step(player.position, weight));
   const ripples = createRipples();
   const seaWall = createSeaWall();
   scene.add(player.object, ripples.object);
@@ -265,6 +267,10 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     pointer.y = THREE.MathUtils.clamp(((e.clientY - box.top) / box.height) * 2 - 1, -1, 1);
   };
   window.addEventListener("pointermove", onPointer);
+  // Browsers only allow sound once someone has clicked, tapped or pressed a key.
+  const wakers = ["pointerdown", "pointerup", "keydown"] as const;
+  wakers.forEach((type) => window.addEventListener(type, sound.wake));
+  const right = new THREE.Vector3();
   const updateSway = (dt: number, moving: boolean) => {
     if (calm.matches) return;
     const ease = 1 - Math.exp(-2.5 * dt);
@@ -461,6 +467,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     sinceBorder = here === place ? 0 : sinceBorder + dt;
     if (arrival === 1 && (place < 0 || sinceBorder > 0.5) && here !== place) events.onPlace((place = here));
     updateCamera(dt, moving);
+    right.setFromMatrixColumn(camera.matrixWorld, 0).applyQuaternion(inverse.copy(planet.quaternion).invert());
+    sound.update({ position: player.position, right, aloft: drone.airborne ? 1 : 0, arrival, talking: talkingTo !== null }, dt);
     updateBubble();
     updateCursor();
     hideBeyondHorizon(camera.position, planet);
@@ -480,12 +488,15 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     talk,
     endTalk,
     fly,
+    sound: (on) => void (sound.on = on),
     map,
     whereabouts: () => locate(player.position, player.heading, planet),
     dispose() {
       renderer.setAnimationLoop(null);
       observer.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      wakers.forEach((type) => window.removeEventListener(type, sound.wake));
+      sound.dispose();
       input.dispose();
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
