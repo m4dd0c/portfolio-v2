@@ -401,7 +401,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     ball.update(player.position, player.speed, dt);
     people.update(player.position, talkingTo, time, dt);
     crowd.update(player.position, planet.worldToLocal(probe.copy(camera.position)), time, dt, drone.airborne);
-    pigeons.update(time);
+    pigeons.update(view.yaw + Math.PI, time, dt);
     updates.forEach((update) => update(time));
     lamp.getWorldPosition(world.uLamp.value);
 
