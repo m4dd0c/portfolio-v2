@@ -1,0 +1,48 @@
+@font-face {
+  font-family: "Trimen";
+  src: url("/fonts/trimen.ttf") format("truetype");
+  font-display: swap;
+}
+.corner {
+  position: absolute;
+  bottom: 3.75rem;
+  left: 1.75rem;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.name {
+  position: relative;
+  padding: 0.1em 0.2em 0.24em;
+  font-family: "Trimen", var(--font-chewy), cursive;
+  font-size: clamp(2.5rem, 4.8vw, 4.25rem);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #fff6df;
+  -webkit-text-stroke: 0.15em #3a1f33;
+  paint-order: stroke fill;
+  opacity: 0;
+  animation: write 5s both;
+}
+.name svg {
+  position: absolute;
+  bottom: 0;
+  left: 0.2em;
+  width: calc(100% - 0.4em);
+  height: 0.17em;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.name path { vector-effect: non-scaling-stroke; }
+@keyframes write {
+  0% { opacity: 1; clip-path: inset(-20% 100% -20% -5%); transform: translateY(10px) rotate(-3deg); animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
+  16%, 84% { opacity: 1; clip-path: inset(-20% -5% -20% -5%); transform: rotate(-2deg); }
+  100% { opacity: 0; clip-path: inset(-20% -5% -20% -5%); transform: translateY(6px) rotate(-2deg); }
+}
+/* Clear of the talk button, which sits in the middle at the bottom */
+@media (max-width: 900px) { .corner { bottom: 6.5rem; left: 1rem; } }
+@media (pointer: coarse) { .corner { bottom: 12rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .name { animation-name: show; }
+  @keyframes show { 0%, 100% { opacity: 0; } 8%, 84% { opacity: 1; } }
+}

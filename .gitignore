@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Free for personal use only, and not ours to pass on. Without Trimen the place names fall back to Chewy.
+/public/fonts/trimen.ttf
+/public/orcish-regular.zip
+/public/trimen-drawing-demo.zip

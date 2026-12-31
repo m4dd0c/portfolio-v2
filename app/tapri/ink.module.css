@@ -1,3 +1,9 @@
+.lettered {
+  font-family: var(--font-chewy), cursive;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
 /* Hand-painted paper: flat gouache with a light and a dark wash, inside a dashed pen line. */
 .paper {
   position: absolute;
@@ -18,13 +24,13 @@
 .redrawn { opacity: 0; }
 
 .button {
+  composes: lettered;
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   color: #3a1f33;
-  font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
@@ -68,6 +74,7 @@
   will-change: transform;
 }
 .bubble {
+  composes: lettered;
   position: absolute;
   bottom: 13px;
   left: 0;
@@ -77,7 +84,6 @@
   gap: 0.45rem;
   padding: 0.6rem 0.85rem;
   color: #3a1f33;
-  font-weight: 700;
   transform-origin: 50% calc(100% + 13px);
   transform: translateX(-50%) scale(0);
   opacity: 0;

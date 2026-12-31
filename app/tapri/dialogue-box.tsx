@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { InkButton, Key, Paper } from "./ink";
+import css from "./ink.module.css";
 import { conversations, type NpcId } from "@/lib/world/dialogue";
 
 /** One line of conversation, typed out, with replies to choose from. Remount it per line. */
@@ -76,9 +77,9 @@ export default function DialogueBox({ who, onClose }: { who: NpcId; onClose: () 
       className="absolute inset-x-4 bottom-6 mx-auto max-w-xl isolate px-7 pt-8 pb-6"
     >
       <Paper seed={4} radius={30} />
-      <h2 className="absolute -top-5 left-6 isolate px-5 pt-2 pb-1.5 leading-tight font-bold text-[#fff3dc]">
+      <h2 className={`${css.lettered} absolute -top-5 left-6 isolate px-5 pt-2 pb-1.5 text-lg leading-tight text-[#fff3dc]`}>
         <Paper tone="brick" seed={7} radius={18} />
-        {name} <span className="font-normal opacity-80">{role}</span>
+        {name} <span className="opacity-80">{role}</span>
       </h2>
       <button type="button" onClick={onClose} aria-label="End conversation" className="absolute top-2 right-3 grid size-9 place-items-center rounded-full text-xl hover:bg-[#f0cf9d]">
         ×

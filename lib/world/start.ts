@@ -51,6 +51,8 @@ export type Events = {
   onBegin: () => void;
   /** Someone to talk to has come within reach, or left it. */
   onNear: (id: NpcId | null) => void;
+  /** The player has settled in another district, by index. Also once on landing. */
+  onPlace: (district: number) => void;
   onTalk: (id: NpcId | null) => void;
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
@@ -150,6 +152,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   let chatting = 0; // eases to 1 during a conversation
   let time = 0;
   let near: NpcId | null = null;
+  let place = -1, sinceBorder = 0;
   let talkingTo: NpcId | null = null;
 
   const begin = () => {
@@ -441,6 +444,10 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
       near = reachable;
       events.onNear(near);
     }
+    // Half a second in, so running along a border doesn't call out both names over and over.
+    const here = districtAt(player.position);
+    sinceBorder = here === place ? 0 : sinceBorder + dt;
+    if (arrival === 1 && (place < 0 || sinceBorder > 0.5) && here !== place) events.onPlace((place = here));
     updateCamera(dt, moving);
     updateBubble();
     hideBeyondHorizon(camera.position, planet);

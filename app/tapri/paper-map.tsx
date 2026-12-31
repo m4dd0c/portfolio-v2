@@ -6,7 +6,7 @@ import { InkButton, Key, MapIcon, Sprig } from "./ink";
 import css from "./paper-map.module.css";
 
 /** In the engine's district order: name, and where it sits on the 400 × 400 sheet. */
-const PLACES: { name: string; x: number; y: number; label: number; aside?: number }[] = [
+export const PLACES: { name: string; x: number; y: number; label: number; aside?: number }[] = [
   { name: "Tapri", x: 100, y: 150, label: 92 },
   { name: "Market", x: 200, y: 150, label: 84 },
   { name: "Old Town", x: 300, y: 150, label: 84 },
