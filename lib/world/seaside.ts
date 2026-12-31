@@ -4,7 +4,7 @@ import { trail } from "./land";
 import { avenue } from "./green";
 import { Kit, newId } from "./kit";
 import { toon } from "./materials";
-import { bench, BLUE, CREAM, DARK, GREEN, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
+import { bench, BLUE, CREAM, DARK, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
 import { orient, SEASIDE, toPlanet } from "./planet";
 import { alongSea, alongWall, BEACH, promenade } from "./promenade";
 import { slabMaterial, strip } from "./road";
@@ -13,6 +13,8 @@ import { text } from "./signs";
 import type { Site } from "./site";
 import { boat, cycle, dog, kiosk, thela } from "./street";
 
+/** Pale, so a row of them never stripes the view. */
+const LAMP = "#9db3ab";
 const END = 13.8;
 /** Gaps in the sea wall, with a way down to the water. */
 const GAPS = [-7.4, 0, 7.4];
@@ -39,7 +41,7 @@ function deco(site: Site, x: number, z: number, turn: number, w: number, d: numb
     // The fin with the name on it
     props.box(0.5, h + 1.3, 0.5, CREAM, { at: [-corner * (w / 2 - 0.5), (h + 1.3) / 2, d / 2 + 0.15] });
     site.sign(0.44, 3.6, { at: [-corner * (w / 2 - 0.5), h - 1.2, d / 2 + 0.41] }, (c, cw, ch, f) => {
-      [...name].forEach((letter, i) => text(c, f, letter, cw / 2, (ch * (i + 0.5)) / name.length, Math.min(cw * 0.9, ch / name.length), MAROON, cw * 0.9));
+      [...name].forEach((letter, i) => text(c, f, letter, cw / 2, (ch * (i + 0.5)) / name.length, Math.min(cw * 0.9, ch / name.length), TEAL_DARK, cw * 0.9));
     });
     props.box(1.1, 2.1, 0.1, TEAL_DARK, { at: [0, 1.05, d / 2 + 0.03] }).box(1.7, 0.12, 0.9, CREAM, { at: [0, 2.35, d / 2 + 0.4] });
     props.box(w * 0.3, 0.7, d * 0.4, color, { at: [corner * w * 0.1, h + 0.35, -d * 0.1] }).box(w * 0.36, 0.1, d * 0.48, CREAM, { at: [corner * w * 0.1, h + 0.72, -d * 0.1] });
@@ -107,11 +109,29 @@ function stage(site: Site) {
   });
 }
 
+/** Whatever the balloon seller has left. The heart has been here since the wedding season. */
+function balloons(site: Site, x: number, z: number) {
+  site.group(x, z, 0.7, () => {
+    const { props } = site;
+    props.box(0.34, 0.5, 0.34, WOOD, { at: [0, 0.25, 0] });
+    for (const [bx, y, bz, color] of [[-0.3, 2.35, 0, MUSTARD], [0.16, 2.6, -0.1, "#bfd8c6"], [0.42, 2.2, 0.1, CREAM]] as const) props.ball(0.24, color, { at: [bx, y, bz], scale: [1, 1.16, 1] }).line([[0, 0.5, 0], [bx * 0.6, 1.3, bz], [bx, y - 0.28, bz]], 0.006, DARK, { ink: 0 });
+    // Half the air gone, leaning over its own string
+    const heart = Array.from({ length: 28 }, (_, i): [number, number] => {
+      const a = (i / 28) * Math.PI * 2;
+      return [0.021 * 16 * Math.sin(a) ** 3, 0.021 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
+    });
+    props.line([[0, 0.5, 0], [0.4, 0.85, 0.2], [0.62, 0.62, 0.3]], 0.006, DARK, { ink: 0 }).cut(heart, 0.05, "#c4475a", { at: [0.78, 0.88, 0.34], rot: [0.15, 0.1, -0.62], scale: [1, 0.86, 1] }, 0.07);
+    site.block(0, 0, 0.36, 0.36, 0.5);
+  });
+}
+
 /** The chowpatty: a lane of snacks between the market and the beach. */
 function chowpatty(site: Site) {
   const { props } = site;
-  kiosk(site, 16.3, -4.6, -Math.PI / 2, "भेलपुरी गैंग", "#e0a04a", MAROON);
+  kiosk(site, 16.3, -4.6, -Math.PI / 2, "भेलपुरी गैंग", "#e6d3b0", MAROON);
   kiosk(site, 16.1, -7.7, -Math.PI / 2, "ठंडा गोला", "#9fc4c4", TEAL_DARK);
+  site.clear.push([14.6, -11.4, 4.6, 4.6]);
+  kiosk(site, 16, -10.8, -Math.PI / 2, "JUICY", "#e6d3b0", "#7a3b6b", true);
   for (const [x, z, color] of [[13.6, -3.5, RED], [14, -6.4, TEAL]] as const) {
     site.group(x, z, 0.3, () => {
       props.tube(0.5, 0.5, 0.05, CREAM, { at: [0, 0.72, 0] }, 24).tube(0.04, 0.06, 0.72, STEEL, { at: [0, 0.36, 0] }).tube(0.24, 0.26, 0.04, DARK, { at: [0, 0.03, 0] });
@@ -186,8 +206,8 @@ export function buildSeaside(site: Site) {
     const p = alongWall(-12.6 + i * 3.6, 3.55);
     if (shoreAt(toPlanet(SEASIDE, p.x, p.z)) < 0.8) continue;
     site.group(p.x, p.z, p.turn, () => {
-      props.tube(0.05, 0.09, 4.2, "#5a4654", { at: [0, 2.1, 0] }).tube(0.14, 0.17, 0.3, "#5a4654", { at: [0, 0.15, 0] });
-      for (const s of [-1, 1]) props.line([[0, 4.1, 0], [0, 4.35, s * 0.35], [0, 4.25, s * 0.75]], 0.035, "#5a4654").ball(0.17, "#ffe3a0", { at: [0, 4.12, s * 0.78], glow: 1, ink: 0.4 });
+      props.tube(0.05, 0.09, 4.2, LAMP, { at: [0, 2.1, 0] }).tube(0.14, 0.17, 0.3, LAMP, { at: [0, 0.15, 0] });
+      for (const s of [-1, 1]) props.line([[0, 4.1, 0], [0, 4.35, s * 0.35], [0, 4.25, s * 0.75]], 0.035, LAMP).ball(0.17, "#ffe3a0", { at: [0, 4.12, s * 0.78], glow: 1, ink: 0.4 });
       site.block(0, 0, 0.18, 0.18, 4);
     });
     // No palm in the way of the path, or of the bhutta stall
@@ -201,7 +221,7 @@ export function buildSeaside(site: Site) {
   }
 
   // Seafront flats
-  const flats = [[-4.25, -9.35, 0.115, 5.2, 4, "#e9c08a", "SAGAR", -1], [4.25, -9.35, -0.115, 5.4, 5, "#d79a8c", "LEHAR", 1], [9.95, -8.2, -0.28, 5, 4, "#9fb8a8", "KINARA", -1]] as const;
+  const flats = [[-4.25, -9.35, 0.115, 5.2, 4, "#f3e6cb", "SAGAR", -1], [4.25, -9.35, -0.115, 5.4, 5, "#bfd8c6", "LEHAR", 1], [9.95, -8.2, -0.28, 5, 4, "#f0dcbd", "KINARA", -1]] as const;
   for (const [x, z, turn, w, floors, color, name, corner] of flats) deco(site, x, z, turn, w, 4.2, floors, color, name, corner);
   home(site, 4, 5.2, -15.4, -Math.PI / 2, 4.2, 3.8, 5.2, "LOW CORTISOL कुल्फ़ी");
   home(site, 8, -5.2, -15.4, Math.PI / 2, 4.2, 3.8, 6.4, "इज़्ज़त का फ़ालूदा");
@@ -223,7 +243,8 @@ export function buildSeaside(site: Site) {
   }));
   stall(9.8, 5.2, (x, z, turn) => thela(site, x, z, turn, "coconut"));
   stall(5.2, 5.2, (x, z, turn) => thela(site, x, z, turn, "panipuri"));
-  kiosk(site, -13.4, -10.6, 0.7, "6 7 गुब्बारे", "#e07a9a", TEAL_DARK);
+  kiosk(site, -13.4, -10.6, 0.7, "6 7 गुब्बारे", "#bfd8c6", TEAL_DARK);
+  balloons(site, -12.6, -9.5);
   stall(2.2, 3.4, (x, z, turn) => cycle(site, x, z, turn, RED));
   stall(9.1, 2.3, (x, z) => dog(site, x, z, 0.8));
   for (const [x, z, turn, color] of [[-4.6, 9.6, 0.4, RED], [5.8, 11.4, -0.5, BLUE], [0.6, 14.6, 0.15, MUSTARD], [-10.4, 13.2, 0.8, TEAL]] as const) boat(site, x, z, turn, color);
@@ -255,19 +276,19 @@ export function buildSeaside(site: Site) {
   const hub = 3.3;
   const spot = { x: -9.9, z: -8.7, turn: 0.3 };
   site.group(spot.x, spot.z, spot.turn, () => {
-    for (const s of [-1, 1]) for (const e of [-1, 1]) props.line([[e * 1.5, 0, s * 0.75], [e * 0.7, hub * 0.55, s * 0.65], [0, hub, s * 0.55]], 0.07, BLUE);
+    for (const s of [-1, 1]) for (const e of [-1, 1]) props.line([[e * 1.5, 0, s * 0.75], [e * 0.7, hub * 0.55, s * 0.65], [0, hub, s * 0.55]], 0.07, "#8fb0aa");
     site.block(0, 0, 3.4, 1.8, 4);
   });
   const wheel = new THREE.Group();
   const rim = new Kit();
   for (const s of [-1, 1]) {
-    rim.ring(2.3, 0.05, RED, { at: [0, 0, s * 0.42] });
-    for (let i = 0; i < 6; i++) rim.box(0.07, 4.6, 0.05, i % 2 ? MUSTARD : CREAM, { at: [0, 0, s * 0.42], rot: [0, 0, (i * Math.PI) / 6] });
+    rim.ring(2.3, 0.05, TEAL_DARK, { at: [0, 0, s * 0.42] });
+    for (let i = 0; i < 6; i++) rim.box(0.07, 4.6, 0.05, CREAM, { at: [0, 0, s * 0.42], rot: [0, 0, (i * Math.PI) / 6] });
   }
   rim.tube(0.12, 0.12, 1.2, DARK, { rot: [Math.PI / 2, 0, 0] });
   wheel.add(rim.mesh(toon()));
   const seats = Array.from({ length: 6 }, (_, i) => {
-    const seat = new Kit().soft(0.62, 0.32, 0.7, 0.08, [RED, MUSTARD, TEAL, BLUE, "#e07a9a", GREEN][i], { at: [0, -0.5, 0] }).add(new THREE.ConeGeometry(0.5, 0.22, 8), CREAM, { at: [0, 0.12, 0] }).tube(0.02, 0.02, 0.5, DARK, { at: [0, -0.15, 0] }).mesh(toon());
+    const seat = new Kit().soft(0.62, 0.32, 0.7, 0.08, [MUSTARD, "#bfd8c6", CREAM][i % 3], { at: [0, -0.5, 0] }).add(new THREE.ConeGeometry(0.5, 0.22, 8), CREAM, { at: [0, 0.12, 0] }).tube(0.02, 0.02, 0.5, DARK, { at: [0, -0.15, 0] }).mesh(toon());
     wheel.add(seat);
     return seat;
   });

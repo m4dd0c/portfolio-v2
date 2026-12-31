@@ -65,6 +65,28 @@
   50% { opacity: 0; }
 }
 
+/* Corner buttons. The word stays readable to screen readers while it is folded away. */
+.corner {
+  position: absolute !important;
+  gap: 0;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0.4rem 0.5rem;
+  font-size: 1.05rem;
+}
+.words {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 9rem;
+  padding: 0 0.3rem 0 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.35s ease, padding 0.35s ease, opacity 0.2s;
+}
+[data-quiet] .corner:not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) .words { max-width: 0; padding: 0; opacity: 0; }
+
 .key {
   display: inline-grid;
   place-items: center;
@@ -134,6 +156,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .button, .button:hover, .button:active { transform: none; transition: none; }
+  .words { transition: none; }
   .button:hover .drawn, .button:hover .redrawn, [data-state="near"] .drawn, [data-state="near"] .redrawn, [data-state="near"] .dots i { animation: none; }
   .bubble, [data-state="near"] .bubble { transition: opacity 0.2s; }
 }

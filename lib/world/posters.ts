@@ -173,7 +173,7 @@ function print(family: string) {
 /** Every district's posters share one texture. */
 export function posterMaterial(family: string) {
   if (sheet?.font !== family) sheet = { font: family, map: print(family) };
-  return toon({ defines: { SIGN: "" }, uniforms: { uMap: { value: sheet.map } } });
+  return toon({ defines: { SIGN: "" }, uniforms: { uMap: { value: sheet.map } }, dissolve: true });
 }
 
 /** A flat sheet of paper showing poster `n`, facing +z. */

@@ -25,12 +25,13 @@ class Cards {
   private readonly normal: number[] = [];
   private readonly uv: number[] = [];
 
-  add(at: THREE.Vector3, facing: THREE.Vector3, spin: number, size: number, seed: number, kind: number) {
+  /** `lit` is the way the light sees it: close to the crown's own shape, so sun and shade fall in large areas. */
+  add(at: THREE.Vector3, facing: THREE.Vector3, lit: THREE.Vector3, spin: number, size: number, seed: number, kind: number) {
     const q = new THREE.Quaternion().setFromUnitVectors(Z, facing).multiply(new THREE.Quaternion().setFromAxisAngle(Z, spin));
     for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) {
       const v = new THREE.Vector3((a - 0.5) * size, (b - 0.5) * size, 0).applyQuaternion(q).add(at);
       this.position.push(v.x, v.y, v.z);
-      this.normal.push(facing.x, facing.y, facing.z);
+      this.normal.push(lit.x, lit.y, lit.z);
       // Just inside the square, so neighbouring whole numbers never mix.
       this.uv.push(seed + 0.002 + a * 0.996, kind + 0.002 + b * 0.996);
     }
@@ -81,14 +82,15 @@ export function foliage(kit: Kit, lumps: Lump[], color: string, { bloom, sprigs 
       if (buried(lump)) continue;
       out.set(out.x / sx, out.y / sy, out.z / sz).normalize();
       facing.copy(out).add(new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(0.75)).normalize();
+      const lit = facing.clone().lerp(out, 0.78).normalize();
       const sunny = bloom && out.y > 0.05 && random() < 0.6;
-      (sunny ? flowers : main).add(at, facing, random() * 6.3, size * (0.85 + random() * 0.35), Math.floor(random() * 9), 0);
+      (sunny ? flowers : main).add(at, facing, lit, random() * 6.3, size * (0.85 + random() * 0.35), Math.floor(random() * 9), 0);
       skin.push({ at: at.clone(), out: out.clone() });
     }
   }
   for (let i = 0; i < sprigs && skin.length; i++) {
     const spot = skin[Math.floor(random() * skin.length)];
-    loose.add(spot.at.addScaledVector(spot.out, 0.1), spot.out, random() * 6.3, 0.34, Math.floor(random() * 9), 1);
+    loose.add(spot.at.addScaledVector(spot.out, 0.1), spot.out, spot.out, random() * 6.3, 0.34, Math.floor(random() * 9), 1);
   }
   const cards = main.build(), petals = flowers.build(), loners = loose.build();
   if (cards) leaves.add(cards, color, { id, ink });

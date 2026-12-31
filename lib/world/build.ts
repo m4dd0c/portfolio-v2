@@ -1,12 +1,12 @@
-import { buildBazaar } from "./districts";
 import { avenue, meadow } from "./green";
 import { buildHillSide } from "./hillside";
 import { buildLane } from "./lane";
 import { buildMaidan } from "./maidan";
+import { buildBazaar, TALKIES } from "./market";
 import { toon } from "./materials";
 import { buildOldTown } from "./oldtown";
 import { buildPark } from "./park";
-import { OLD_TOWN, MARKET, HILL, HALF, PARK, TAPRI, SEASIDE } from "./planet";
+import { OLD_TOWN, MARKET, HILL, HALF, PARK, TAPRI, SEASIDE, toFlat, toPlanet } from "./planet";
 import { buildPowerLine } from "./power";
 import { buildRoad, slabMaterial, tarmacMaterial } from "./road";
 import { buildSeaside } from "./seaside";
@@ -32,15 +32,18 @@ export function buildWorld(sites: Site[]) {
   const { lamp } = buildTapri(sites[TAPRI]);
   buildMaidan(sites[TAPRI]);
   buildBazaar(sites[MARKET]);
+  // The tower stands across a border, so the tapri has to know about it too.
+  const tower = toFlat(TAPRI, toPlanet(MARKET, TALKIES.x, TALKIES.z));
+  sites[TAPRI].block(tower.x, tower.z, TALKIES.size, TALKIES.size, 10);
   const updates = [buildOldTown(sites[OLD_TOWN]), buildHillSide(sites[HILL]), buildSeaside(sites[SEASIDE]), buildPark(sites[PARK])];
-  avenue(sites[TAPRI], [["gulmohar", -12.2, 0.0, 1.1], ["neem", 12.4, 0.1, 1.15], ["neem", -1.7, -10.4, 1.9], ["ashoka", -16.4, -3.4, 1.1], ["palm", -9.6, -11.8, 1.6], ["gulmohar", 13.2, 5.2, 1.0]]);
-  avenue(sites[MARKET], [["neem", -7.35, -3.0, 1.15], ["gulmohar", 12.6, 3.2, 1.15], ["neem", 7.35, -3.0, 1.2], ["gulmohar", -7.6, 3.1, 1.1], ["ashoka", 2.5, 3.1, 0.95], ["ashoka", -2.4, -3.0, 0.95], ["neem", -16.6, -3.0, 1.1], ["neem", 16.4, 3.0, 1.15]]);
+  avenue(sites[TAPRI], [["gulmohar", -12.2, 0.0, 1.1], ["neem", 12.4, 0.1, 1.15], ["neem", -1.7, -10.4, 1.9], ["ashoka", -16.4, -3.4, 1.1], ["palm", -9.6, -11.8, 1.6]]);
+avenue(sites[MARKET], [["ashoka", 2.05, 3.5, 0.9], ["neem", -18.1, -3.4, 1.1], ["gulmohar", 7.6, 10.6, 1.1], ["neem", -7.4, -10.6, 1.1]]);
   buildPowerLine(sites);
-  meadow(sites[TAPRI], 71, 8, 16, 85);
-  meadow(sites[MARKET], 17, 7, 14, 75);
-  meadow(sites[OLD_TOWN], 43, 6, 13, 70);
-  meadow(sites[HILL], 91, 15, 28, 150, ["pine", "deodar", "gulmohar", "pine", "neem"]);
-  meadow(sites[SEASIDE], 29, 13, 24, 150, ["palm", "gulmohar", "neem", "palm"]);
-  meadow(sites[PARK], 53, 11, 27, 150);
+  meadow(sites[TAPRI], 71, 8, 14, 55);
+  meadow(sites[MARKET], 17, 7, 12, 45);
+  meadow(sites[OLD_TOWN], 43, 6, 11, 45);
+  meadow(sites[HILL], 91, 15, 24, 100, ["pine", "deodar", "gulmohar", "pine", "neem"]);
+  meadow(sites[SEASIDE], 29, 13, 20, 90, ["palm", "gulmohar", "neem", "palm"]);
+  meadow(sites[PARK], 53, 11, 24, 100);
   return { lamp, updates };
 }

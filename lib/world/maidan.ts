@@ -2,7 +2,7 @@ import type { Kit } from "./kit";
 import { GATE, PITCH, TREES, WALL_Z } from "./layout";
 import { broadleaf } from "./green";
 import { house } from "./parts";
-import { carrom, charpai, cycle, dog, handPump, hoarding, kiosk, laundry, milestone, moneyPlant, phoneBooth, postBox, thela } from "./street";
+import { carrom, charpai, crates, cycle, dog, handPump, hoarding, laundry, moneyPlant, phoneBooth, postBox, thela } from "./street";
 import { text } from "./signs";
 import type { Site } from "./site";
 import { taxi } from "./taxi";
@@ -22,18 +22,17 @@ function wall(kit: Kit, x1: number, z1: number, x2: number, z2: number) {
   kit.box(...size(0.2, 0.22), "#a8606a", { at: at(0.1) });
 }
 
-/** The rest of the first district: back walls, the rose, and the cricket ground. */
+/** The rest of the first district: back walls and the cricket ground. */
 export function buildMaidan(site: Site) {
   const { props: kit, walls } = site;
   site.clear.push([PITCH.x, PITCH.z, 12, 5]);
 
   // Street life around the tapri
   taxi(site, 8.6, 5.25, Math.PI);
-  kiosk(site, 10.3, -3.6, 0, "JUICY", "#e0a04a", "#7a3b6b", true);
+  crates(site, 10.6, -3.9, 0.05);
   house(site, -12.5, -8, 0, { w: 7, d: 5, h: 7.4, color: "#b98a94", accent: "#2f6b68", shop: "हेलो, कौन बोल रहा है?", shutter: "#8fb08a", tank: true });
   phoneBooth(site, -15.2, -4.3, 0.15);
   postBox(site, -5.6, -1.5, 0);
-  milestone(site, -8.9, -1.35, 0.1);
   charpai(site, -12.4, -4.2, 0.05);
   cycle(site, -7.1, -3.55, 0.05);
   cycle(site, 13.6, -3.7, 0.1, "#c8453c");
@@ -73,16 +72,6 @@ export function buildMaidan(site: Site) {
     kit.box(0.9, 1.1, 0.08, "#4b3a55", { at: [x, 4.7, -4.47] }).box(1.1, 0.07, 0.3, CREAM, { at: [x, 5.35, -4.4] });
   }
   kit.box(1.1, 2.1, 0.08, "#2f6b68", { at: [15, 1.2, -4.47] });
-
-  // One rose, growing where it shouldn't. For 2Pac.
-  const rose: [number, number] = [8.24, -12.7];
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.05;
-    kit.cut([[0, 0], [0.07, 0.26], [-0.05, 0.32]], 0.03, "#8f7d86", { at: [rose[0] + Math.sin(a) * 0.05, 0.02, rose[1] + Math.cos(a) * 0.05], rot: [-Math.PI / 2, 0, a], ink: 1 });
-  }
-  kit.line([[rose[0], 0, rose[1]], [rose[0] + 0.03, 0.2, rose[1]], [rose[0], 0.4, rose[1]]], 0.012, "#4f7f46");
-  kit.ball(0.06, "#e0304a", { at: [rose[0], 0.44, rose[1]], scale: [1, 0.9, 1] }).ring(0.05, 0.02, "#b81f3a", { at: [rose[0], 0.46, rose[1]], rot: [1.3, 0, 0] });
-  kit.ball(0.04, "#5f8f4e", { at: [rose[0] + 0.06, 0.22, rose[1]], scale: [1.3, 0.4, 0.8] });
 
   // Boundary walls
   wall(kit, -13, WALL_Z, GATE.from, WALL_Z);

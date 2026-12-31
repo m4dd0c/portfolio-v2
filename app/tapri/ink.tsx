@@ -75,6 +75,18 @@ export function InkButton({ tone, seed, radius, className = "", onClick, childre
   );
 }
 
+/** A button in the corner of the screen: an icon, a word and its key. Inside `data-quiet` it is only the icon, until it is wanted. */
+export const CornerButton = ({ icon, label, shortcut, className = "", children, ...rest }: Omit<ComponentProps<typeof InkButton>, "children"> & { icon: ReactNode; label: string; shortcut: string; children?: ReactNode }) => (
+  <InkButton {...rest} radius={18} className={`${css.corner} ${className}`}>
+    {children}
+    {icon}
+    <span className={css.words}>
+      {label}
+      <Key>{shortcut}</Key>
+    </span>
+  </InkButton>
+);
+
 const pen = { stroke: "#3a1f33", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 export const MapIcon = () => (

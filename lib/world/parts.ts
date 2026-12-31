@@ -1,109 +1,141 @@
 import * as THREE from "three";
-import { corrugated, type Kit } from "./kit";
+import { shut, type Front } from "./fronts";
 import { creeper, pot } from "./green";
+import { type Kit, newId } from "./kit";
 import type { Site } from "./site";
 import { text } from "./signs";
+import { back, wallGroup } from "./walls";
 
 /** Reusable pieces of neighbourhood. */
 export const CREAM = "#f6e3c0", WOOD = "#9a5f3c", DARK = "#3f2c3c", MAROON = "#8e2f3b", TEAL = "#5fa39a", TEAL_DARK = "#2f6b68";
 export const MUSTARD = "#f2b632", RED = "#c8453c", BLUE = "#3d78a8", STEEL = "#c9c6cf", BRICK = "#c4704f", GREEN = "#5f8f4e";
 
-export type House = { w: number; d: number; h: number; color: string; accent?: string; shop?: string; shutter?: string; awning?: string; tank?: boolean };
+export type House = {
+  w: number; d: number; h: number; color: string;
+  /** Window frames, skirting and railings. */
+  accent?: string;
+  /** What the sign says. A house without one gets a front door. */
+  shop?: string;
+  /** The sign: board and letters. */
+  board?: [string, string];
+  /** What is behind the shutter. Without it the shop is shut for the day. */
+  front?: Front;
+  shutter?: string; awning?: string; door?: string; tank?: boolean; cloth?: string[];
+  /** Leave the pavement in front clear, for whoever places something there by hand. */
+  bare?: boolean;
+  /** A stair up the back, instead of washing. */
+  rear?: boolean;
+};
 
-/** A house facing +z in its own space. With `shop` it gets a sign and a shutter. */
 /** Hand-painted on side walls: big line, small line, wall colour, letter colour. */
 const NOTICES = [
   ["देख रहा है बिनोद?", "PEOPLE STILL STICK BILLS HERE", CREAM, MAROON],
-  ["25 दिन में पैसा डबल", "NO REFUNDS. ASK RAJU.", MUSTARD, DARK],
+  ["25 दिन में पैसा डबल", "NO REFUNDS. ASK RAJU.", "#d9cdb8", DARK],
   ["देसी हिप हॉप", "EVERY EVENING IN THE GULLY", MAROON, CREAM],
-  ["अंग्रेज़ी 7 दिन में", "SO FLUENT. SO ELEGANT.", TEAL_DARK, CREAM],
-  ["बाबूराव का कमरा", "TO LET. CAT INCLUDED. RENT DO!", CREAM, BLUE],
+  ["अंग्रेज़ी 7 दिन में", "SO FLUENT. SO ELEGANT.", "#5d6b6b", CREAM],
+  ["बाबूराव का कमरा", "TO LET. CAT INCLUDED. RENT DO!", CREAM, "#4c5f78"],
 ] as const;
 
+/** Shop signs, awnings and shutters hang at the same heights in every street. */
+export const OPENING = { share: 0.72, top: 2.36, depth: 1.05 };
+
+/** A house facing +z in its own space. With `shop` it gets a sign and a shopfront. */
 export function house(site: Site, x: number, z: number, turn: number, o: House, y = 0) {
-  const { w, d, h, color, accent = TEAL_DARK } = o;
+  const { w, d, h, color, accent = TEAL_DARK, cloth = [RED, CREAM, BLUE, MUSTARD] } = o;
+  const [boardColor, letters] = o.board ?? [accent, CREAM];
   site.group(x, z, turn, () => {
     const { props, walls } = site;
-    walls.box(w, h, d, color, { at: [0, h / 2, 0] });
+    const front = d / 2, sw = w * OPENING.share, id = newId();
+    if (o.shop && o.front) {
+      // The wall is built round the opening, all in one ID so no line shows where the pieces meet.
+      const { top, depth } = OPENING, pier = (w - sw) / 2;
+      walls.box(w, h, d - depth, color, { at: [0, h / 2, -depth / 2], id }).box(w, h - top, depth, color, { at: [0, (h + top) / 2, front - depth / 2], id });
+      for (const s of [-1, 1]) walls.box(pier, top, depth, color, { at: [s * (w - pier) / 2, top / 2, front - depth / 2], id });
+    } else walls.box(w, h, d, color, { at: [0, h / 2, 0], id });
     props.box(w + 0.25, 0.16, d + 0.25, CREAM, { at: [0, h + 0.05, 0] });
-    props.box(w, 0.4, 0.06, accent, { at: [0, 0.2, d / 2 + 0.02] });
     site.block(0, 0, w, d, h + 0.1);
-    const front = d / 2;
+    // Numbers that look random and never change, so rows are mixed but stay put.
+    const hash = Math.round(Math.abs(x * 5 + z * 11));
     if (o.shop) {
-      const sw = w * 0.72;
-      props.box(sw + 0.3, 2.45, 0.1, DARK, { at: [0, 1.25, front + 0.02] });
-      props.add(corrugated(2.2, sw, 12, 0.02), o.shutter ?? "#7ea3b5", { at: [0, 1.15, front + 0.1], rot: [0, 0, Math.PI / 2], ink: 0.55 });
-      const board = o.shop;
+      if (o.front) {
+        for (const s of [-1, 1]) props.box((w - sw) / 2, 0.4, 0.06, accent, { at: [s * (w + sw) / 4, 0.2, front + 0.02] });
+        o.front(site, sw, front);
+      } else {
+        props.box(w, 0.4, 0.06, accent, { at: [0, 0.2, front + 0.02] });
+        shut(site, sw, front, o.shutter ?? "#a3a6a8", hash);
+      }
+      const name = o.shop;
       site.sign(w * 0.86, 0.66, { at: [0, 2.86, front + 0.16], ink: 1 }, (c, cw, ch, f) => {
-        c.fillStyle = accent;
+        c.fillStyle = boardColor;
         c.fillRect(0, 0, cw, ch);
-        c.strokeStyle = MUSTARD;
-        c.lineWidth = ch * 0.06;
-        c.strokeRect(ch * 0.08, ch * 0.08, cw - ch * 0.16, ch * 0.84);
-        text(c, f, board, cw / 2, ch * 0.54, ch * 0.58, CREAM, cw * 0.86, "#2e1a2a");
+        c.strokeStyle = letters;
+        c.lineWidth = ch * 0.035;
+        c.strokeRect(ch * 0.09, ch * 0.09, cw - ch * 0.18, ch * 0.82);
+        text(c, f, name, cw / 2, ch * 0.54, ch * 0.58, letters, cw * 0.86);
       });
-      props.box(w * 0.86, 0.66, 0.12, accent, { at: [0, 2.86, front + 0.08] });
-      if (o.awning) props.box(w * 0.86, 0.05, 1.0, o.awning, { at: [0, 2.42, front + 0.5], rot: [0.28, 0, 0] });
+      props.box(w * 0.86, 0.66, 0.12, boardColor, { at: [0, 2.86, front + 0.08] });
+      if (o.awning) props.box(w * 0.86, 0.05, 0.9, o.awning, { at: [0, 2.44, front + 0.45], rot: [0.28, 0, 0] });
+      // The camera ducks under awnings, or stays above them.
+      if (o.awning) site.overhead.push(...site.upstairs(0, front + 0.45, w * 0.86, 0.95, 2.75, 2.15));
     } else {
-      props.box(0.95, 2.0, 0.08, accent, { at: [-w * 0.22, 1.0, front + 0.02] });
-      windowSet(props, w * 0.2, 1.6, front, accent, true);
+      props.box(w, 0.4, 0.06, accent, { at: [0, 0.2, front + 0.02] });
+      props.box(1.15, 2.12, 0.07, CREAM, { at: [-w * 0.22, 1.06, front + 0.02] }).box(0.95, 2.0, 0.08, o.door ?? accent, { at: [-w * 0.22, 1.0, front + 0.05] }).ball(0.04, DARK, { at: [-w * 0.22 + 0.36, 1.02, front + 0.11] });
+      windowSet(props, w * 0.2, 1.6, front, accent, hash % 2 === 0);
     }
     for (let y = 4.4; y < h - 0.6; y += 2.7) {
-      const n = Math.max(1, Math.floor(w / 2.2));
-      for (let i = 0; i < n; i++) windowSet(props, (i - (n - 1) / 2) * 2, y, front, accent, (i + Math.round(y + x)) % 3 === 0);
+      const n = Math.max(1, Math.floor(w / 2.4));
+      for (let i = 0; i < n; i++) windowSet(props, (i - (n - 1) / 2) * 2.1, y, front, accent, (i + Math.round(y + x)) % 3 === 0);
     }
-    // Side walls: a window upstairs, and below it either a painted notice or old posters.
-    const hash = Math.round(Math.abs(x * 5 + z * 11));
+    // Side walls: a window upstairs, and below it one neat group of things, or nothing at all.
     for (const s of [-1, 1]) {
       const side = s * (w / 2 + 0.02);
       for (let y = 4.4; y < h - 0.6; y += 2.7) {
         const lit = (hash + s) % 4 === 0;
         props.box(0.08, 1.1, 0.95, accent, { at: [side, y, -d * 0.12] }).box(0.04, 0.9, 0.75, lit ? "#ffd27a" : "#4b3a55", { at: [side + s * 0.04, y, -d * 0.12], glow: lit ? 0.85 : 0 }).box(0.3, 0.07, 1.15, CREAM, { at: [side + s * 0.12, y + 0.66, -d * 0.12] });
       }
-      props.box(0.05, 0.4, d, accent, { at: [side, 0.2, 0] }).tube(0.05, 0.05, h - 0.2, STEEL, { at: [side + s * 0.05, h / 2, -d * 0.42] }, 8);
-      if ((hash + s) % 3 === 0) {
+      const kind = (hash + (s > 0 ? 3 : 0)) % 6, turned: [number, number, number] = [0, (s * Math.PI) / 2, 0];
+      if (kind === 0) {
         const [top, bottom, paper, inkColor] = NOTICES[(site.index * 2 + site.notices++) % NOTICES.length];
-        site.sign(d * 0.62, 1.15, { at: [side + s * 0.03, 2.0, d * 0.02], rot: [0, (s * Math.PI) / 2, 0] }, (c, cw, ch, f) => {
+        site.sign(d * 0.6, 1.1, { at: [side + s * 0.03, 1.75, d * 0.06], rot: turned }, (c, cw, ch, f) => {
           c.fillStyle = paper;
           c.fillRect(0, 0, cw, ch);
           text(c, f, top, cw / 2, ch * 0.36, ch * 0.42, inkColor, cw * 0.9);
           text(c, f, bottom, cw / 2, ch * 0.76, ch * 0.24, inkColor, cw * 0.88);
         });
-      } else {
-        for (let i = 0; i < 3; i++) {
-          if ((hash + i) % 5 === 0) continue;
-          // Neighbours never show the same one: each wall starts somewhere else and steps by five.
-          site.poster(hash * 7 + (s > 0 ? 3 : 0) + i * 5, 0.88, { at: [side + s * (0.02 + i * 0.004), 1.66 + ((hash + i) % 3) * 0.08, (i - 1) * 0.78], rot: [0, (s * Math.PI) / 2, (((hash + i) % 3) - 1) * 0.05] });
-        }
-      }
+      } else if (kind === 3) {
+        // Neighbours never show the same pair: each wall starts somewhere else and steps by five.
+        for (const i of [0, 1]) site.poster(hash * 7 + (s > 0 ? 3 : 0) + i * 5, 0.86, { at: [side + s * 0.02, 1.62, d * 0.06 + (i - 0.5) * 0.74], rot: turned });
+      } else if (kind !== 5) site.group(side - s * 0.02, d * 0.06, turned[1], () => wallGroup(site, kind, hash));
     }
-    // Backs are seen too on a round world.
-    for (let y = 1.7; y < h - 0.6; y += 2.7) props.box(0.9, 1.0, 0.08, "#4b3a55", { at: [w * 0.15, y, -front - 0.02] });
+    back(site, o, hash);
     // First-floor balcony with someone's washing on it.
     if (h > 5.2) {
       const bw = w * 0.86;
       props.box(bw, 0.12, 0.9, CREAM, { at: [0, 3.55, front + 0.45] }).box(bw, 0.06, 0.07, accent, { at: [0, 4.3, front + 0.86] });
-      const bars = Math.floor(bw / 0.32);
+      const bars = Math.floor(bw / 0.42);
       for (let i = 0; i <= bars; i++) props.box(0.035, 0.7, 0.035, accent, { at: [-bw / 2 + (i * bw) / bars, 3.95, front + 0.86], ink: 0.6 });
-      [RED, CREAM, BLUE, MUSTARD].forEach((c, i) => {
-        if ((i + Math.round(Math.abs(x * 3 + z))) % 3) props.box(0.5, 0.55, 0.05, c, { at: [-bw * 0.3 + i * 0.62, 4.05, front + 0.92], ink: 0.8 });
-      });
+      const at = ((hash % 3) - 1) * bw * 0.24;
+      for (const i of [0, 1]) props.box(0.6, 0.6 + i * 0.1, 0.05, cloth[(hash + i) % cloth.length], { at: [at + (i - 0.5) * 0.7, 4.02 - i * 0.05, front + 0.92], ink: 0.8 });
       site.overhead.push(...site.upstairs(0, front + 0.45, bw, 0.9, 4.4, 3.45));
     }
-    // Pots by the door, a planter on the roof edge, and creepers where nobody stopped them.
-    for (let i = 0; i < 2 + (hash % 2); i++) pot(props, (hash % 2 ? 1 : -1) * (w / 2 - 0.25 - i * 0.36), 0, front + 0.28, 1 + (i % 2) * 0.25, hash + i);
-    if (hash % 2) for (let i = 0; i < 5; i++) pot(props, (i - 2) * w * 0.2, h + 0.12, front - 0.3, 1.2 + (i % 2) * 0.3, hash + i);
-    if (hash % 3 !== 1) creeper(props, (hash % 2 ? -1 : 1) * (w / 2 - 0.12), front + 0.14, h * (0.55 + (hash % 4) * 0.1), hash);
-    // Something always lives on the roof.
-    const roof = Math.round(Math.abs(x * 7 + z * 3)) % 3;
+    // Something green, on one side only and never over a sign.
+    if (!o.bare) {
+      const s = hash % 2 ? 1 : -1;
+      if (o.shop) {
+        if (hash % 3) for (const i of [0, 1]) pot(props, s * (w / 2 - 0.2 - i * 0.36), 0, front + 0.26, 1 + i * 0.2, hash + i);
+      } else if (hash % 3 === 0) creeper(props, s * (w / 2 - 0.12), front + 0.14, h * (0.5 + (hash % 4) * 0.1), hash);
+      else for (const i of [0, 1]) pot(props, -w * 0.22 + s * 0.85, 0, front + 0.28 + i * 0.4, 1 + i * 0.2, hash + i);
+    }
+    // One thing lives on the roof.
+    const roof = Math.round(Math.abs(x * 7 + z * 3)) % 4;
     if (roof === 0) {
       props.tube(0.03, 0.03, 0.5, DARK, { at: [-w * 0.3, h + 0.35, 0] }).add(new THREE.SphereGeometry(0.36, 16, 8, 0, Math.PI * 2, 0, 0.9), CREAM, { at: [-w * 0.3, h + 0.6, -0.1], rot: [1.1, 0, 0.3] });
     } else if (roof === 1) {
       for (const s of [-1, 1]) props.tube(0.025, 0.025, 1.3, WOOD, { at: [s * w * 0.36, h + 0.7, 0] }, 8);
-      [MUSTARD, "#e07a9a", TEAL, CREAM].forEach((c, i) => props.box(w * 0.13, 0.5 + (i % 2) * 0.2, 0.03, c, { at: [(i - 1.5) * w * 0.17, h + 0.95 - (i % 2) * 0.1, 0], ink: 0.8 }));
-    } else {
+      [0, 1, 2].forEach((i) => props.box(w * 0.17, 0.6 + (i % 2) * 0.2, 0.03, cloth[(hash + i + 1) % cloth.length], { at: [(i - 1) * w * 0.22, h + 0.92 - (i % 2) * 0.1, 0], ink: 0.8 }));
+    } else if (roof === 2) {
       props.box(w * 0.35, 1.5, d * 0.4, color, { at: [-w * 0.25, h + 0.8, -d * 0.2] }).box(0.5, 1.1, 0.05, accent, { at: [-w * 0.25, h + 0.65, 0.02] });
-    }
+    } else for (const i of [-1, 0, 1]) pot(props, i * w * 0.2, h + 0.12, front - 0.3, 1.3, hash + i + 1);
     if (o.tank) props.tube(0.5, 0.5, 0.95, "#4a3f56", { at: [w * 0.2, h + 0.6, 0] }).tube(0.2, 0.5, 0.18, "#4a3f56", { at: [w * 0.2, h + 1.16, 0] });
   }, y);
 }

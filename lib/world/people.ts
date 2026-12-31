@@ -16,12 +16,12 @@ const at = (x: number, inland: number, y: number): [number, number, number, numb
 /** district, x, height, z, which way they face when nobody's around */
 const PLACES: Record<NpcId, [number, number, number, number, number]> = {
   bhai: [TAPRI, 0, 0.15, -2.05, 0],
-  chacha: [MARKET, -8.9, 0.05, -3.1, 0.4],
+  chacha: [MARKET, -7.7, 0.05, -3.55, -0.4],
   mali: [PARK, -0.9, 0.02, 12.3, 0.3],
   chhotu: [MARKET, 0, 0.07, -13.1, 0.2],
   auntie: at(-7.2, 4, 0.03),
   pinky: [PARK, 1, 0.72, -6.1, 0.4],
-  juice: [TAPRI, 8.8, 0.15, -2.5, 0.2],
+  juice: [SEASIDE, 14.8, 0.03, -12.2, -1.3],
   cabbie: [OLD_TOWN, -10.7, 0.05, 2.5, 2.6],
   potter: [OLD_TOWN, -6.4 - 0.12 * Math.sin(0.5), -0.05, 5.6 - 0.12 * Math.cos(0.5), 0.5],
   florist: [OLD_TOWN, 5.2, 0.03, 6.05, Math.PI],

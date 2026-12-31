@@ -19,6 +19,8 @@ export const world = {
   uLamp: { value: new THREE.Vector3() },
   /** 0 while the camera is far out in space, so the whole planet stays visible. */
   uFogAmount: { value: 1 },
+  /** Where the camera is looking (the player, in the world), and 1 if whatever comes between them should dissolve. */
+  uFocus: { value: new THREE.Vector4() },
   uResolution: { value: new THREE.Vector2(1, 1) },
 };
 
@@ -130,6 +132,7 @@ uniform vec3 uLamp;
   uniform sampler2D uMap;
 #endif
 uniform vec2 uResolution;
+uniform vec4 uFocus;
 uniform float uFogAmount;
 uniform float uTime;
 ${size}
@@ -158,7 +161,27 @@ float strokes(vec3 p, float depth) {
   return smoothstep(0.032, 0.04, abs(n - 0.5));
 }
 
+#ifdef DISSOLVE
+/** 0 for most things; towards 1 for what is right in front of the camera, or in a narrow column between it and the player. */
+float inTheWay() {
+  vec3 off = vWorld - cameraPosition, to = uFocus.xyz - cameraPosition;
+  float span = length(to), along = dot(off, to) / span, aside = length(off - to / span * along);
+  float close = 1.0 - smoothstep(0.55, 1.1, length(off));
+  float between = (1.0 - smoothstep(0.28, 0.6, aside)) * (1.0 - smoothstep(span - 1.3, span - 0.8, along));
+  return max(close, between) * uFocus.w;
+}
+#endif
+
 void main() {
+  #ifdef DISSOLVE
+    // Printed dots that shrink until hardly any are left
+    float gone = inTheWay();
+    if (gone > 0.0) {
+      vec2 at = gl_FragCoord.xy / (uResolution.y / 130.0);
+      at.x += 0.5 * mod(floor(at.y), 2.0);
+      if (length(fract(at) - 0.5) > 0.72 * (1.0 - 0.75 * gone)) discard;
+    }
+  #endif
   vec3 base = vColor;
   #ifdef SIGN
     vec4 tex = texture(uMap, vUv);
@@ -245,7 +268,7 @@ void main() {
     // Grass wherever it is flat enough to hold on, bare stone with a few cracks where it isn't.
     float level = dot(normalize(vWorldN), normalize(vWorld + vec3(0.0, PLANET, 0.0)));
     bool grassy = level + (noise(vP * 1.4) - 0.5) * 0.3 > 0.8;
-    vec3 stone = mix(vec3(0.62, 0.43, 0.29), vec3(0.50, 0.33, 0.24), smoothstep(0.52, 0.53, fbm(vP * vec3(0.7) + 9.0)));
+    vec3 stone = mix(vec3(0.62, 0.43, 0.29), vec3(0.50, 0.33, 0.24), smoothstep(0.52, 0.53, fbm(vP * 0.32 + 9.0)));
     float crack = abs(noise(vP * 0.75 + 3.0) - 0.5);
     stone *= 1.0 - 0.5 * (1.0 - smoothstep(0.004, 0.012, crack)) * step(0.45, noise(vP * 1.9));
     base = grassy ? vec3(0.255, 0.385, 0.165) : stone;
@@ -289,6 +312,10 @@ void main() {
     if (!gl_FrontFacing) n = -n;
   #endif
   float ink = vInk * strokes(vP, vDepth);
+  #ifdef DISSOLVE
+    // No line round every dot
+    if (gone > 0.05) ink = 0.0;
+  #endif
 
   float light = dot(n, directionalLights[0].direction);
   light = smoothstep(0.02, 0.1, light) * smoothstep(0.44, 0.56, getShadowMask());
@@ -358,15 +385,17 @@ type Options = {
   defines?: Record<string, string>;
   uniforms?: Record<string, THREE.IUniform>;
   side?: THREE.Side;
+  /** Break up into dots when it gets between the camera and the player. */
+  dissolve?: boolean;
 };
 
-export function toon({ defines = {}, uniforms = {}, side = THREE.DoubleSide }: Options = {}) {
+export function toon({ defines = {}, uniforms = {}, side = THREE.DoubleSide, dissolve = false }: Options = {}) {
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: vertex,
     fragmentShader: fragment,
     lights: true,
-    defines,
+    defines: dissolve ? { ...defines, DISSOLVE: "" } : defines,
     uniforms: { ...uniformsBase(), ...uniforms },
     side,
   });

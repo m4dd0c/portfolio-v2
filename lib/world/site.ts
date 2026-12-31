@@ -108,7 +108,7 @@ export class Site {
   finish() {
     // Added last, so they never count as obstacles while things are being placed.
     this.solids.push(...this.floors);
-    for (const [kit, material] of [[this.props, toon()], [this.walls, toon()], [this.props.leaves, toon({ defines: { LEAVES: "" } })], [this.posters, posterMaterial(this.font)]] as const) {
+    for (const [kit, material] of [[this.props, toon({ dissolve: true })], [this.walls, toon()], [this.props.leaves, toon({ defines: { LEAVES: "" }, dissolve: true })], [this.posters, posterMaterial(this.font)]] as const) {
       if (kit.empty) continue;
       const whole = this.place(kit.mesh(material));
       this.still.pop();

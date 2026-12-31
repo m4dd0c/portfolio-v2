@@ -44,7 +44,6 @@ export const solids: Solid[] = [
   ...BENCHES.map(([x, z, turn]) => solid(x, z, 1.4, 0.32, 0.48, turn)),
   // Street
   solid(-3, -0.75, 0.2, 0.2, 7),
-  solid(11.9, -1.2, 0.08, 0.08, 2.4),
   solid(SCOOTER.x, SCOOTER.z, 1.85, 0.5, 0.9, SCOOTER.turn),
   solid(2.55, -3.6, 0.42, 0.42, 0.8),
   solid(-2.75, -3.75, 0.36, 0.36, 0.7),

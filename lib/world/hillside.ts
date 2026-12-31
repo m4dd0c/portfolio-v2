@@ -7,7 +7,7 @@ import { CREAM, WOOD } from "./parts";
 import { slabMaterial, strip } from "./road";
 import { HILL, reach, toPlanet } from "./planet";
 import type { Site } from "./site";
-import { hoarding } from "./street";
+import { hoarding, milestone, speedSign } from "./street";
 import { bankAt, heightAt } from "./water";
 
 const STONES = ["#b59a86", "#a68c80", "#c4a78c"];
@@ -157,6 +157,9 @@ export function buildHillSide(site: Site) {
   bridge(site);
   place(strip(PATH, -0.85, 0.85, 0.02, "#d8c0a6"), slabMaterial(), false);
   footbridge(site, 2.3, 8.1, 0.12);
+  // Slow down for the hump. And a stone where the road comes in from the old town
+  speedSign(site, -7.1, lane(-7.1) - 2.75, -Math.PI / 2 + 0.25);
+  milestone(site, -16.4, lane(-16.4) - 2.65, -Math.PI / 2 + 0.6);
   hoarding(site, -10.2, 3.9, Math.PI - 0.25, "कुछ तूफ़ानी करते हैं", "TAKE THE RAMP. JUMP IN.", "#2f6b68");
 
   // Lily pads in the still corners of the pond

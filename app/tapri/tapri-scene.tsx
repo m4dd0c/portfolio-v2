@@ -6,7 +6,7 @@ import type { World } from "@/lib/world/start";
 import type { MapFace } from "@/lib/world/map";
 import type { Volumes } from "@/lib/world/sound";
 import DialogueBox from "./dialogue-box";
-import { DroneIcon, GearIcon, InkButton, Key, Paper, Sprig } from "./ink";
+import { CornerButton, DroneIcon, GearIcon, InkButton, Key, Paper, Sprig } from "./ink";
 import css from "./ink.module.css";
 import PaperMap, { PLACES } from "./paper-map";
 import PlaceName from "./place-name";
@@ -101,6 +101,13 @@ export default function TapriScene({ signFont }: { signFont: string }) {
     const timer = setTimeout(() => setHint(false), 6000);
     return () => clearTimeout(timer);
   }, [flying]);
+  // The buttons say what they do for a few seconds, then shrink to icons.
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    if (!begun || quiet) return;
+    const timer = setTimeout(() => setQuiet(true), 5000);
+    return () => clearTimeout(timer);
+  }, [begun, quiet]);
   const canFly = arrived && !talking && !mapOpen;
 
   const toggleSound = useCallback((on: boolean) => {
@@ -137,7 +144,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   }, [canFly, flying, toggleDrone]);
 
   return (
-    <main className={`${css.cursors} fixed inset-0 overflow-hidden bg-[#f0b98d] text-[#3b2430]`}>
+    <main data-quiet={quiet || undefined} className={`${css.cursors} fixed inset-0 overflow-hidden bg-[#f0b98d] text-[#3b2430]`}>
       <div
         ref={host}
         onPointerDown={() => setSettings(false)}
@@ -150,34 +157,32 @@ export default function TapriScene({ signFont }: { signFont: string }) {
       )}
       {map && arrived && !talking && !flying && <PaperMap faces={map} locate={whereabouts} font={signFont} open={mapOpen} onToggle={setMapOpen} />}
       {canFly && (
-        <InkButton
+        <CornerButton
+          icon={<DroneIcon />}
+          label={flying ? "Land" : "Drone"}
+          shortcut="V"
           tone="sky"
           seed={9}
           aria-pressed={flying}
           onClick={() => toggleDrone(!flying)}
-          className={`absolute! right-5 px-4 py-2 text-lg ${flying ? "top-[76px] sm:top-6" : "top-[138px] sm:top-[86px]"}`}
-        >
-          <DroneIcon />
-          {flying ? "Land" : "Drone"}
-          <Key>V</Key>
-        </InkButton>
+          className={`right-5 ${flying ? "top-[76px] sm:top-6" : "top-[132px] sm:top-20"}`}
+        />
       )}
       {canFly && (
-        <InkButton
+        <CornerButton
+          icon={<GearIcon />}
+          label="Settings"
+          shortcut="O"
           tone="cream"
           seed={12}
           aria-expanded={settings}
           aria-controls="settings"
           onClick={() => setSettings(!settings)}
-          className={`absolute! right-5 px-4 py-2 text-lg ${flying ? "top-[138px] sm:top-[86px]" : "top-[200px] sm:top-[148px]"}`}
-        >
-          <GearIcon />
-          Settings
-          <Key>O</Key>
-        </InkButton>
+          className={`right-5 ${flying ? "top-[132px] sm:top-20" : "top-[188px] sm:top-[136px]"}`}
+        />
       )}
       {canFly && settings && (
-        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} className={`right-5 ${flying ? "top-[200px] sm:top-[148px]" : "top-[262px] sm:top-[210px]"}`} />
+        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} className={`right-5 ${flying ? "top-[194px] sm:top-[142px]" : "top-[250px] sm:top-[198px]"}`} />
       )}
       {flying && <Hint shown={hint} place="bottom-8" mouse="Drag or WASD to fly · scroll to zoom" touch="Drag to fly · pinch to zoom" />}
       <PlaceName name={place && PLACES[place.index].name} visit={place?.visit} hidden={mapOpen || flying || talking !== null} />

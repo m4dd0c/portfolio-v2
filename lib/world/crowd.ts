@@ -63,7 +63,7 @@ const STANDING: Spot[] = [
     [TAPRI, -4.3, 12.9, 1.57], [TAPRI, -1.9, 11.6, 1.3], [TAPRI, 7.4, 12.0, -1.57], [TAPRI, 4.6, 9.2, -0.9],
     [TAPRI, 2.2, 15.9, 3], [TAPRI, 10.2, 11.0, -1.4], [TAPRI, 9.4, 11.9, -1.9], [TAPRI, -6.3, 8.2, 0.6],
     // The market, and the circle at the end of its gully
-    [MARKET, 9.6, 2.9, 0.6], [MARKET, -11.4, 3.0, 0.2], [MARKET, -1.35, -11.6, 2.2], [MARKET, 1.3, -11.5, -2.3], [MARKET, 0.9, -10.8, -2.7],
+    [MARKET, 12.6, 3.2, 2.6], [MARKET, -13.2, 3.4, 0.9], [MARKET, -1.35, -11.6, 2.2], [MARKET, 1.3, -11.5, -2.3], [MARKET, 0.9, -10.8, -2.7],
     [PARK, 6.4, -3.6, 3], [PARK, 7.2, 8.4, -2.3], [PARK, 6.3, 7.7, 0.9], [PARK, -4.6, 5.6, 1.2], [PARK, -3.7, 5.8, -1.8],
   ]),
   // The old town at work: vases, watering, washing, and catching up on the terrace

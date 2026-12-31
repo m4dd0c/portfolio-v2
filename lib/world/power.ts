@@ -22,7 +22,7 @@ function pole(kit: Kit, h: number) {
 /** Poles all the way round the ring road, on the same side, every wire running from one to the next until the loop closes. */
 export function buildPowerLine(sites: Site[]) {
   const poles: Pole[] = [];
-  for (const [k, wanted] of [[TAPRI, [-13, null, 6, 14.5]], [MARKET, [-14.1, -4.7, 4.7, 14.1]], [OLD_TOWN, [-14.1, -4.7, 4.7, 14.1]], [HILL, [-13.5, -5.4, 7.6, 15]]] as const) {
+  for (const [k, wanted] of [[TAPRI, [-13, null, 9.4, 16]], [MARKET, [-12.9, 1.9, 12.7]], [OLD_TOWN, [-14.1, -8.6, 5.6, 14.1]], [HILL, [-13.5, -5.4, 7.6, 15]]] as const) {
     const site = sites[k];
     for (const x0 of wanted) {
       if (x0 === null) {

@@ -8,7 +8,7 @@ import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
 import { taxi } from "./taxi";
-import { bus, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, thela } from "./street";
+import { bus, chalkStumps, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, rose, spilled, thela } from "./street";
 
 const CLAY = "#b9603a", DARK_CLAY = "#9a4a30";
 /** The raised side of the square. */
@@ -22,7 +22,7 @@ const VESSELS: [number, number][][] = [
   [[0.07, 0], [0.1, 0.18], [0.05, 0.42], [0.08, 0.5]],
 ];
 function vessel(kit: Kit, x: number, y: number, z: number, n: number, size = 1) {
-  const color = [CLAY, "#c97a4c", DARK_CLAY, TEAL, CREAM][n % 5];
+  const color = [CLAY, "#c97a4c", DARK_CLAY, "#d9a07a", CREAM][n % 5];
   kit.turned(VESSELS[n % 4], color, { at: [x, y, z], scale: size });
   if (n % 3 === 0) kit.ring(0.19, 0.012, CREAM, { at: [x, y + 0.18 * size, z], rot: [Math.PI / 2, 0, 0], scale: size, ink: 0 });
 }
@@ -68,7 +68,7 @@ export function buildOldTown(site: Site) {
   });
 
   // The terrace across the road, with a stair up to it
-  walls.box(16, TERRACE, 8.2, "#cfa27e", { at: [0, TERRACE / 2, -11.3] });
+  walls.box(16, TERRACE, 8.2, "#dcb8a0", { at: [0, TERRACE / 2, -11.3] });
   props.box(16.2, 0.12, 8.4, CREAM, { at: [0, TERRACE - 0.05, -11.3] });
   site.block(0, -11.3, 16.2, 8.4, TERRACE + 0.01);
   for (let i = 0; i < 6; i++) {
@@ -89,7 +89,7 @@ export function buildOldTown(site: Site) {
     site.block((a + b) / 2, -7.2, b - a, 0.12, TERRACE + 0.9);
   }
   // Painted along the wall by whoever had paint left
-  const words = [["गली", "#7a3b6b", MUSTARD], ["ताल", TEAL_DARK, RED], ["घर", MAROON, TEAL]] as const;
+  const words = [["गली", "#8a4a44", "#f09a35"], ["ताल", "#b56a50", "#e9c9a8"], ["घर", "#8a4a44", "#f09a35"]] as const;
   words.forEach(([word, a, b], i) => site.sign(2, 1.25, { at: [-7 + i * 2.7, 0.85, -7.17] }, (c, w, h, f) => {
     c.fillStyle = a;
     c.fillRect(0, 0, w, h);
@@ -145,6 +145,23 @@ export function buildOldTown(site: Site) {
   for (let i = 0; i < 9; i++) vessel(props, -6.3 + (i % 5) * 0.5, 0.06, 8.5 + (i > 4 ? 0.55 : 0), i + 1, 1.15);
   site.block(-5.3, 8.8, 2.4, 1.1, 0.5);
 
+  // One pot that is not for sale, on a stand of its own
+  site.group(-9.3, 7.9, Math.PI / 2 - 0.2, () => {
+    props.box(0.52, 0.86, 0.42, WOOD, { at: [0, 0.43, 0] }).box(0.62, 0.05, 0.52, "#a86a44", { at: [0, 0.88, 0] });
+    props.turned([[0.08, 0], [0.19, 0.13], [0.2, 0.26], [0.07, 0.42], [0.11, 0.5]], "#3f4f6a", { at: [0, 0.905, 0] });
+    // Broken once, and mended with gold
+    props.line([[-0.12, 0.98, 0.13], [-0.03, 1.1, 0.2], [0.05, 1.16, 0.19], [0.1, 1.28, 0.1]], 0.009, "#ffcf5e", { ink: 0 }).line([[-0.03, 1.1, 0.2], [-0.1, 1.2, 0.16]], 0.008, "#ffcf5e", { ink: 0 }, 6);
+    site.sign(0.42, 0.18, { at: [0, 0.66, 0.225], ink: 0.8 }, (c, w, h, f) => {
+      c.fillStyle = CREAM;
+      c.fillRect(0, 0, w, h);
+      text(c, f, "नायाब", w / 2, h * 0.55, h * 0.66, DARK, w * 0.86);
+    });
+    site.block(0, 0, 0.6, 0.5, 1.3);
+  });
+  rose(site, 3.75, 5.3);
+  spilled(site, 7.1, 4.9, 0.5);
+  site.group(6.4, -7.19, 0, () => chalkStumps(site));
+
   // Flowers: a stall, tubs in rows, and beds that need watering
   thela(site, 5.4, 5.1, -0.25, "flowers");
   for (let i = 0; i < 12; i++) pot(props, 4.4 + (i % 6) * 0.55, 0.02, 7.3 + (i > 5 ? 0.65 : 0), 1.5, i * 2 + 1);
@@ -165,13 +182,11 @@ export function buildOldTown(site: Site) {
   });
 
   taxi(site, -12.8, 2.8, 0);
-  taxi(site, 6.6, -3.1, Math.PI);
   bus(site, -4.4, -3.25, 0);
   phoneBooth(site, 9.6, 3.2, -0.5);
   cycle(site, -9.6, 12.6, 1.2);
   dog(site, -2.4, 5.4, 0.6);
   rangoli(site, 0, 5.1, 1);
-  lampPost(site, 3, 3, Math.PI / 2);
   lampPost(site, -3, 12, -Math.PI / 2);
   avenue(site, [["neem", 8.4, 6.2, 1], ["gulmohar", -3, 3.4, 0.95], ["neem", 16.4, 3.2, 1.1], ["gulmohar", -16.6, 3.2, 1.1], ["neem", -9.8, -5, 1.1], ["ashoka", 16.6, -3.4, 1], ["ashoka", -16.8, -3.4, 1]]);
 

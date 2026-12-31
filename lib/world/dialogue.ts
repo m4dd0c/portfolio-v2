@@ -71,7 +71,7 @@ export const conversations: Record<NpcId, Conversation> = {
         text: "Read the board: not flower, fire. Marigold for luck, rose for trouble. Which one are you?",
         replies: [{ say: "Trouble, probably.", next: "trouble" }, { say: "What about a vase?", next: "vase" }],
       },
-      trouble: { text: "Ha! Then look behind the tapri. There's one growing straight out of the concrete. Not for sale.", replies: [{ say: "What about a vase?", next: "vase" }, { say: "I'll go find it." }] },
+      trouble: { text: "Ha! Then look down, just there by my cart. One came up straight through the paving. Nobody planted it. Not for sale.", replies: [{ say: "What about a vase?", next: "vase" }, { say: "I see it." }] },
       vase: { text: "Kamla makes them, I fill them. She says it's the pot people come for. We don't discuss it.", replies: [{ say: "Your secret's safe." }] },
     },
   },

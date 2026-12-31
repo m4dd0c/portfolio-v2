@@ -26,7 +26,7 @@ export function sign(
   map.anisotropy = 8;
   const mesh = new THREE.Mesh(
     paint(new THREE.PlaneGeometry(width, height), "#ffffff", place.ink ?? 0),
-    toon({ defines: { SIGN: "" }, uniforms: { uMap: { value: map } } }),
+    toon({ defines: { SIGN: "" }, uniforms: { uMap: { value: map } }, dissolve: true }),
   );
   mesh.position.set(...place.at);
   if (place.rot) mesh.rotation.set(...place.rot);

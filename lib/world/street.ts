@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BLUE, BRICK, CREAM, DARK, GREEN, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
+import { PALETTES } from "./palette";
 import type { Site } from "./site";
 import { text } from "./signs";
 
@@ -51,7 +52,7 @@ export function thela(site: Site, x: number, z: number, turn: number, goods: "fr
     const k = site.props;
     k.box(1.7, 0.09, 0.95, goods === "panipuri" ? BLUE : WOOD, { at: [0, 0.8, 0] }).box(1.72, 0.2, 0.04, goods === "flowers" ? TEAL : MUSTARD, { at: [0, 0.72, 0.49] });
     for (const [wx, wz] of [[-0.6, 0.42], [0.6, 0.42], [-0.6, -0.42], [0.6, -0.42]]) k.ring(0.27, 0.03, DARK, { at: [wx, 0.3, wz] });
-    k.tube(0.025, 0.025, 1.5, STEEL, { at: [-0.75, 1.55, -0.4] }).add(new THREE.ConeGeometry(1.15, 0.4, 8), { fruit: RED, coconut: GREEN, panipuri: MUSTARD, flowers: "#e07a9a" }[goods], { at: [-0.45, 2.4, -0.2], rot: [0.05, 0, -0.08] });
+    k.tube(0.025, 0.025, 1.5, STEEL, { at: [-0.75, 1.55, -0.4] }).add(new THREE.ConeGeometry(1.15, 0.4, 8), { fruit: RED, coconut: GREEN, panipuri: MUSTARD, flowers: "#efdcc0" }[goods], { at: [-0.45, 2.4, -0.2], rot: [0.05, 0, -0.08] });
     if (goods === "panipuri") {
       k.box(0.8, 0.5, 0.5, "#b8d0d4", { at: [0.3, 1.1, -0.1] }).tube(0.17, 0.14, 0.32, STEEL, { at: [-0.45, 1.0, 0.1] });
       for (let i = 0; i < 9; i++) k.leaf(0.075, "#e0b060", { at: [0.02 + (i % 3) * 0.26, 1.4, -0.28 + Math.floor(i / 3) * 0.17] });
@@ -87,6 +88,7 @@ export function phoneBooth(site: Site, x: number, z: number, turn: number) {
     const k = site.props;
     k.box(1.0, 2.2, 0.9, MUSTARD, { at: [0, 1.1, 0] }).box(0.75, 1.25, 0.06, "#a9c7d0", { at: [0, 1.35, 0.44] }).box(1.1, 0.12, 1.0, RED, { at: [0, 2.24, 0] });
     k.soft(0.22, 0.28, 0.12, 0.03, RED, { at: [0.12, 1.25, 0.5] });
+    k.box(0.95, 0.34, 0.05, RED, { at: [0, 2.48, 0.29] });
     site.sign(0.95, 0.34, { at: [0, 2.48, 0.32], ink: 1 }, (c, w, h, f) => {
       c.fillStyle = RED;
       c.fillRect(0, 0, w, h);
@@ -255,7 +257,7 @@ export function rangoli(site: Site, x: number, z: number, size = 1) {
 
 /** Clothes on a rope between two points, at height y. */
 export function laundry(site: Site, x1: number, z1: number, x2: number, z2: number, y: number, seed = 0) {
-  const k = site.props;
+  const k = site.props, cloth = PALETTES[site.index]?.cloth ?? [RED, CREAM, BLUE, MUSTARD, "#e07a9a", TEAL];
   const length = Math.hypot(x2 - x1, z2 - z1);
   const turn = -Math.atan2(z2 - z1, x2 - x1);
   k.wire([x1, y, z1], [x2, y, z2], 0.12);
@@ -264,7 +266,7 @@ export function laundry(site: Site, x1: number, z1: number, x2: number, z2: numb
     const t = i / n;
     const h = 0.45 + ((i * 7 + seed) % 4) * 0.14;
     const sag = 0.12 * (1 - (2 * t - 1) ** 2);
-    k.box(0.42, h, 0.025, [RED, CREAM, BLUE, MUSTARD, "#e07a9a", TEAL][(i * 5 + seed) % 6], { at: [x1 + (x2 - x1) * t, y - sag - h / 2, z1 + (z2 - z1) * t], rot: [0, turn, 0], ink: 0.8 });
+    k.box(0.42, h, 0.025, cloth[(i * 5 + seed) % cloth.length], { at: [x1 + (x2 - x1) * t, y - sag - h / 2, z1 + (z2 - z1) * t], rot: [0, turn, 0], ink: 0.8 });
   }
 }
 
@@ -283,7 +285,7 @@ export function clockTower(site: Site, x: number, z: number, turn: number) {
   site.group(x, z, turn, () => {
     const k = site.props;
     k.box(3.0, 0.4, 3.0, "#c9a08f", { at: [0, 0.2, 0] });
-    site.walls.box(1.9, 5.6, 1.9, "#d9836a", { at: [0, 3.2, 0] });
+    site.walls.box(1.9, 5.6, 1.9, "#d9a08c", { at: [0, 3.2, 0] });
     for (const y of [2.4, 4.4, 6.0]) k.box(2.15, 0.16, 2.15, CREAM, { at: [0, y, 0] });
     k.box(2.0, 1.7, 2.0, CREAM, { at: [0, 6.9, 0] }).tube(0.25, 1.25, 1.1, MAROON, { at: [0, 8.3, 0], rot: [0, Math.PI / 4, 0] }, 4).tube(0.03, 0.03, 0.7, MUSTARD, { at: [0, 9.1, 0] });
     for (let i = 0; i < 4; i++) {
@@ -308,5 +310,95 @@ export function boat(site: Site, x: number, z: number, turn: number, color: stri
     site.props.ball(1, color, { at: [0, 0.18, 0], scale: [1.4, 0.35, 0.5] }).box(1.8, 0.06, 0.65, CREAM, { at: [0, 0.5, 0] }).tube(0.04, 0.04, 2.0, WOOD, { at: [0.2, 1.4, 0] });
     site.props.cut([[0, 0], [0.9, 0.1], [0, 1.5]], 0.02, CREAM, { at: [0.25, 0.75, 0] });
     site.block(0, 0, 2.5, 0.8, 0.55);
+  });
+}
+
+/** Empty cold-drink crates, stacked by someone in a hurry. */
+export function crates(site: Site, x: number, z: number, turn: number) {
+  site.group(x, z, turn, () => {
+    ([[-0.3, 0, 0, "#b5673f"], [0.32, 0, 0.12, "#6f8a93"], [-0.24, 1, -0.1, "#6f8a93"], [-0.3, 2, 0.16, "#b5673f"]] as const).forEach(([cx, row, r, color]) => {
+      const y = 0.17 + row * 0.34;
+      site.props.box(0.56, 0.32, 0.42, color, { at: [cx, y, 0], rot: [0, r, 0] });
+      for (const dy of [-0.06, 0.07]) site.props.box(0.44, 0.045, 0.44, DARK, { at: [cx, y + dy, 0], rot: [0, r, 0], ink: 0 });
+    });
+    site.block(0, 0, 1.25, 0.5, 0.36);
+    site.block(-0.28, 0, 0.6, 0.5, 1.05);
+  });
+}
+
+/** Raftaar means speed: an ordinary "keep your speed low" sign, facing +z. */
+export function speedSign(site: Site, x: number, z: number, turn: number) {
+  site.group(x, z, turn, () => {
+    site.props.tube(0.035, 0.035, 2.4, STEEL, { at: [0, 1.2, -0.05] }).box(1.15, 0.8, 0.05, "#e9a92c", { at: [0, 2.05, 0] });
+    site.sign(1.08, 0.73, { at: [0, 2.05, 0.032] }, (c, w, h, f) => {
+      c.fillStyle = MUSTARD;
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = DARK;
+      c.lineWidth = h * 0.045;
+      c.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h * 0.88);
+      text(c, f, "रफ़्तार", w / 2, h * 0.37, h * 0.42, DARK, w * 0.84);
+      text(c, f, "धीमी रखें", w / 2, h * 0.73, h * 0.26, DARK, w * 0.84);
+    });
+    site.block(0, -0.05, 0.1, 0.1, 2.4);
+  });
+}
+
+/** KR$NA, "Vyanjan": a school chart of Hindi consonants, 0.72 wide and facing +z. */
+export function schoolChart(site: Site) {
+  site.sign(0.72, 0.97, { at: [0, 0, 0.03], ink: 1 }, (c, w, h, f) => {
+    c.fillStyle = CREAM;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = MAROON;
+    c.fillRect(0, 0, w, h * 0.18);
+    text(c, f, "व्यंजन", w / 2, h * 0.1, h * 0.13, CREAM, w * 0.8);
+    "कखगघङचछजझञटठडढणतथदधन".split("").forEach((l, i) => {
+      const col = i % 5, row = Math.floor(i / 5);
+      text(c, f, l, w * (0.13 + col * 0.185), h * (0.31 + row * 0.185), h * 0.125, [MAROON, TEAL_DARK, "#a55a24", "#3f5f94"][(col + row) % 4], w * 0.17);
+    });
+  });
+}
+
+/** One rose, growing where it shouldn't. For 2Pac. */
+export function rose(site: Site, x: number, z: number) {
+  site.group(x, z, 0, () => {
+    const k = site.props;
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05;
+      k.cut([[0, 0], [0.09, 0.32], [-0.06, 0.38]], 0.03, "#a8958c", { at: [Math.sin(a) * 0.05, 0.045, Math.cos(a) * 0.05], rot: [-Math.PI / 2, 0, a] });
+    }
+    k.line([[0, 0, 0], [0.035, 0.26, 0], [0, 0.52, 0]], 0.014, "#4f7f46");
+    k.ball(0.075, "#e0304a", { at: [0, 0.57, 0], scale: [1, 0.9, 1] }).ring(0.062, 0.025, "#b81f3a", { at: [0, 0.6, 0], rot: [1.3, 0, 0] });
+    k.ball(0.05, GREEN, { at: [0.075, 0.28, 0], scale: [1.3, 0.4, 0.8] }).ball(0.04, GREEN, { at: [-0.05, 0.38, 0.02], scale: [1.3, 0.4, 0.8] });
+  });
+}
+
+/** Somebody is in, then. */
+export function slippers(site: Site, x: number, z: number, turn: number) {
+  site.group(x, z, turn, () => {
+    for (const [dx, dz, r] of [[-0.09, 0, 0.1], [0.12, 0.07, -0.35]]) site.props.soft(0.1, 0.03, 0.26, 0.014, "#5f7f93", { at: [dx, 0.035, dz], rot: [0, r, 0], ink: 0.8 }).ring(0.045, 0.01, CREAM, { at: [dx, 0.05, dz + 0.02], rot: [0, r, 0], ink: 0.4 }, Math.PI);
+  });
+}
+
+/** A tap that has never quite closed, and a bucket that knows it. Facing +z. */
+export function tap(site: Site, x: number, z: number, turn: number) {
+  site.group(x, z, turn, () => {
+    const k = site.props;
+    k.line([[0, 0.52, 0], [0, 0.55, 0.13], [0, 0.46, 0.17]], 0.024, "#b58a45").box(0.12, 0.025, 0.03, "#b58a45", { at: [0, 0.6, 0.1] }).ball(0.014, "#cfe6e8", { at: [0, 0.38, 0.17], ink: 0 });
+    k.tube(0.15, 0.115, 0.25, "#6f8a93", { at: [0, 0.14, 0.2] }).tube(0.13, 0.13, 0.01, "#9cc4c8", { at: [0, 0.262, 0.2], ink: 0.5 }).ring(0.15, 0.009, STEEL, { at: [0, 0.27, 0.2], rot: [0.5, 0, 0], ink: 0.5 }, Math.PI);
+    k.tube(0.42, 0.42, 0.008, "#8f8a8c", { at: [0.1, 0.03, 0.28], scale: [1, 1, 0.7], ink: 0 }, 20);
+  });
+}
+
+/** Three chalk stumps on a wall. Whoever drew them could not reach very high. Facing +z. */
+export function chalkStumps(site: Site) {
+  for (const dx of [-0.1, 0, 0.1]) site.props.box(0.026, 0.66, 0.006, CREAM, { at: [dx, 0.36, 0.006], rot: [0, 0, dx * 0.3], ink: 0 });
+  site.props.box(0.27, 0.024, 0.006, CREAM, { at: [0, 0.71, 0.006], rot: [0, 0, 0.05], ink: 0 });
+}
+
+/** A basket tipped over, and marigolds all the way to where it stopped. */
+export function spilled(site: Site, x: number, z: number, turn: number) {
+  site.group(x, z, turn, () => {
+    site.props.tube(0.2, 0.14, 0.18, "#b98a5e", { at: [0, 0.17, 0], rot: [0, 0, -1.35] }).tube(0.17, 0.17, 0.01, "#6b4a3a", { at: [0.092, 0.19, 0], rot: [0, 0, -1.35], ink: 0 });
+    for (let i = 0; i < 11; i++) site.props.leaf(0.05, i % 3 ? "#f09a35" : MUSTARD, { at: [0.2 + Math.sqrt(i) * 0.17, 0.05, Math.sin(i * 2.4) * (0.06 + i * 0.022)], scale: [1, 0.75, 1], ink: 0.6 });
   });
 }

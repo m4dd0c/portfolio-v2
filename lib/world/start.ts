@@ -35,11 +35,11 @@ const FOLLOW = { height: 1.35, distance: 4.4, fov: 46 };
 const SPAWN = { x: -0.55, z: 1.25 };
 /** /tapri#park and so on start you there instead: district, x, z, heading. */
 const LINKS: Record<string, [number, number, number, number]> = {
-  market: [MARKET, -7.6, -1.5, 3.7],
-  oldtown: [OLD_TOWN, -1.2, 3.2, 0.25],
+  market: [MARKET, -10.2, 0.4, 1.57],
+  oldtown: [OLD_TOWN, 5.5, 1.6, -0.75],
   park: [PARK, 0.9, 14.3, 3.4],
-  seaside: [SEASIDE, 0.2, -3, -0.45],
-  hill: [HILL, 4.9, -3.3, 3.95],
+  seaside: [SEASIDE, 12.5, 1.8, -1.9],
+  hill: [HILL, 4.4, -2.9, 3.5],
 };
 const ARRIVAL_SECONDS = 4.2;
 
@@ -104,7 +104,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const map = drawMap(sites);
   const characters = toon();
   const people = createPeople(sites, characters);
-  const crowd = createCrowd(sites, planet, characters);
+  const crowd = createCrowd(sites, planet, toon({ dissolve: true }));
   const pigeons = createPigeons(characters);
   scene.add(pigeons.object);
   sites.forEach((site) => planet.add(site.finish()));
@@ -479,6 +479,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     updateCursor();
     hideBeyondHorizon(camera.position, planet);
 
+    // Nothing is in the way of the title shot, or of the drone.
+    world.uFocus.value.set(focus.x, focus.y, focus.z, arrival < 1 || drone.airborne ? 0 : blend);
     pipeline.render(scene, camera);
   };
 

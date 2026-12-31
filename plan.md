@@ -115,16 +115,16 @@ Make walls look lived in
     Order of work
     Start with the tidy-up, because most of it improves every district at once. Then finish the market and judge it before moving on. It is the weakest area and needs all three kinds of fix.
     [x] Tidy up lines, ground, stains, shadows and grain across the whole world
-    [ ] Clear overlapping objects and shrink the buttons
-    [ ] Market palette: neutral walls, one loud colour per building
-    [ ] Open, half-open and painted shopfronts
-    [ ] Wall parts, inked cracks and finished backs
-    [ ] Uneven shop rows, raised side and steps
-    [ ] Market landmark and walkway
-    [ ] Dissolve for objects touching the camera
-    [ ] Move the five tapri references and add the four new ones
-    [ ] Compare the market with Messenger again, then adjust
-    [ ] Palettes and first views for Old Town, Sea Side, Park and Hill Side
+    [x] Clear overlapping objects and shrink the buttons
+    [x] Market palette: neutral walls, one loud colour per building
+    [x] Open, half-open and painted shopfronts
+    [x] Wall parts, inked cracks and finished backs
+    [x] Uneven shop rows, raised side and steps
+    [x] Market landmark and walkway
+    [x] Dissolve for objects touching the camera
+    [x] Move the five tapri references and add the four new ones
+    [x] Compare the market with Messenger again, then adjust
+    [x] Palettes and first views for Old Town, Sea Side, Park and Hill Side
     How we know it worked
     Take the same views again and compare these numbers. The targets are my judgement and have not been tested in the scene.
     Check Messenger Ours now Target
@@ -139,3 +139,18 @@ Make walls look lived in
     Frame rate on this Mac 60 fps 60 fps 60 fps
     The tidiness and colour figures are averages from 10 screenshots of each game, with most of the interface cropped out. The views were picked by hand, so treat them as a guide.
     Then do one test by eye: turn a screenshot grey and shrink it to a thumbnail. If you can still tell where to look, the view works.
+
+    Results, Jan 1, 2027
+    Measured with a new script on 12 views, so compare "before" with "after" here, not with the table above.
+    Check Before After Target
+    Small scraps of colour in one view 1,370 1,141 800 or fewer (missed)
+    Large, calm areas 63% 66% 65% or more (met)
+    Near-grey share 25% 33% 30% or more (met)
+    Colour families in one view 4.6 3.7 3 or fewer (missed)
+    Brightness of the lightest areas 0.78 0.81 0.80 or more (met)
+    Blank market shutters 14 0 0 (met)
+    Hip-hop references around the tapri 7 2 2 (met)
+    Districts with no reference 2 0 0 (met)
+    Frame rate on this Mac 60 fps 60 fps 60 fps (met)
+    The tapri itself is the busiest view (1,628 scraps). It was left alone on purpose.
+    Cracks are drawn as thin shapes on the wall, not through the shader as first planned.

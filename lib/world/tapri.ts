@@ -5,6 +5,7 @@ import { steamMaterial, toon } from "./materials";
 import { PINS, TAPRI_POLE } from "./power";
 import type { Site } from "./site";
 import { text } from "./signs";
+import { meters } from "./walls";
 
 const TEAL = "#5fa39a";
 const TEAL_DARK = "#2f6b68";
@@ -233,11 +234,6 @@ function scooter(kit: Kit) {
   kit.line([[0.05, 0.3, 0.15], [0.1, 0.02, 0.27]], 0.016, DARK);
 }
 
-function speedSign(kit: Kit) {
-  kit.tube(0.035, 0.035, 2.3, STEEL, { at: [11.9, 1.15, -1.2] });
-  kit.box(1.15, 0.8, 0.05, "#e9a92c", { at: [11.9, 2.05, -1.16], rot: [0, -0.18, 0] });
-}
-
 function signs(site: Site) {
   // Stall name, truck-art style.
   site.sign(3.5, 0.62, { at: [0, 2.78, -0.5], rot: [-0.08, 0, 0], ink: 1 }, (c, w, h, f) => {
@@ -286,31 +282,6 @@ function signs(site: Site) {
       text(c, f, "BREAK", w / 2, h * 0.74, h * 0.46, CREAM, w * 0.9, "#4d2b45");
     });
 
-  // Raftaar means speed: an ordinary "keep your speed low" road sign.
-  site.sign(1.08, 0.73, { at: [11.894, 2.05, -1.128], rot: [0, -0.18, 0] }, (c, w, h, f) => {
-      c.fillStyle = MUSTARD;
-      c.fillRect(0, 0, w, h);
-      c.strokeStyle = DARK;
-      c.lineWidth = h * 0.045;
-      c.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h * 0.88);
-      text(c, f, "रफ़्तार", w / 2, h * 0.37, h * 0.42, DARK, w * 0.84);
-      text(c, f, "धीमी रखें", w / 2, h * 0.73, h * 0.26, DARK, w * 0.84);
-    });
-
-  // KR$NA, "Vyanjan": a school chart of Hindi consonants.
-  site.sign(1.0, 1.35, { at: [-3.15, 1.24, -4.1], ink: 1 }, (c, w, h, f) => {
-      c.fillStyle = CREAM;
-      c.fillRect(0, 0, w, h);
-      c.fillStyle = "#c8453c";
-      c.fillRect(0, 0, w, h * 0.18);
-      text(c, f, "व्यंजन", w / 2, h * 0.1, h * 0.13, CREAM, w * 0.8);
-      const letters = "कखगघङचछजझञटठडढणतथदधन".split("");
-      const colors = [MAROON, TEAL_DARK, "#a55a24", "#3f5f94"];
-      letters.forEach((l, i) => {
-        const col = i % 5, row = Math.floor(i / 5);
-        text(c, f, l, w * (0.13 + col * 0.185), h * (0.31 + row * 0.185), h * 0.125, colors[(col + row) % 4], w * 0.17);
-      });
-    });
 
 }
 
@@ -327,7 +298,8 @@ export function buildTapri(site: Site) {
   buildings(walls, props);
   neighbours(props);
   pole(props);
-  speedSign(props);
+  // Where the school chart used to hang
+  site.group(-3.15, -4.18, 0, () => meters(props, 0, 1.55));
   plant(props, [2.55, 0.15, -3.6], 1.5);
   plant(props, [-2.75, 0.15, -3.75], 1.3, "#3d78a8");
   site.group(SCOOTER.x, SCOOTER.z, SCOOTER.turn, () => scooter(props));
