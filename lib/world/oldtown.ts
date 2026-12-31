@@ -8,7 +8,7 @@ import { hang } from "./power";
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
-import { dogSign, noChange } from "./wordplay";
+import { dogSign, noChange, salon } from "./wordplay";
 import { taxi } from "./taxi";
 import { bus, chalkStumps, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, rose, spilled, thela } from "./street";
 
@@ -58,7 +58,7 @@ export function buildOldTown(site: Site) {
   home(site, 3, -7.7, 14.6, Math.PI, 5.1, 4, 7.4, "अतिथि कब जाओगे LODGE");
   home(site, 1, -2.55, 14.6, Math.PI, 5.1, 4, 5.8, "मिट्टी पाओ");
   home(site, 6, 2.6, 14.6, Math.PI, 5.1, 4, 8.6);
-  home(site, 8, 7.75, 14.6, Math.PI, 5.1, 4, 6.4, "₹50 काट HAIR SALON");
+  salon(site, 8, 7.75, 14.6, Math.PI, 5.1, 4, 6.4);
   home(site, 7, -12.5, 6.7, Math.PI / 2, 4.9, 4.3, 6.2, "फ्लावर नहीं, फायर");
   home(site, 2, -12.5, 11.7, Math.PI / 2, 4.9, 4.3, 8);
   home(site, 5, 12.5, 6.7, -Math.PI / 2, 4.9, 4.3, 7.6, "खाना खाके जाना");

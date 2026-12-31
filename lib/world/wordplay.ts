@@ -112,6 +112,13 @@ export function jeweller(site: Site, n: number, x: number, z: number, turn: numb
   });
 }
 
+/** KR$NA, "No Cap": leave your hat at the door. In Hindi, putting a cap on someone is conning them, and this barber never does. */
+export function salon(site: Site, n: number, x: number, z: number, turn: number, w: number, d: number, h: number) {
+  home(site, n, x, z, turn, w, d, h, "NO CAP SALON", 0, {
+    front: (at, sw, front) => shut(at, sw, front, "#a9b8b4", 0, ["यहाँ टोपी नहीं पहनाते", "HAIRCUT ₹50. सच में।"]),
+  });
+}
+
 /** Hanumankind, "Big Dawgs": the sign on every gate in the country. The dog is asleep underneath. */
 export function dogSign(site: Site, x: number, y: number, z: number, turn: number) {
   site.group(x, z, turn, () => board(site, 0.84, 0.62, [0, 0, 0], RED, CREAM, [["BIG DAWGS", 0.36, 0.3, MUSTARD], ["से सावधान", 0.7, 0.27]]), y);
