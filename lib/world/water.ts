@@ -1,10 +1,14 @@
 import * as THREE from "three";
 import { deckAt, hillAt } from "./land";
 import { HILL, toFlat } from "./planet";
-import { inland, seaAt, shoreAt } from "./shore";
+import { seaAt, shoreAt } from "./shore";
 
 /** How deep the river and the pond are: just below the knee. */
 export const DEPTH = 0.32;
+/** How much further down the sea goes, a few metres out. */
+const DEEPER = 1.35;
+/** How far under the surface the feet of a swimmer hang. The physics treat this as the ground, so nobody sinks. */
+export const FLOAT = 1.26;
 
 /** The hill's flat metres, or null on the far side of the planet. The rock spills over into the park, so this ignores districts. */
 const onHill = (p: THREE.Vector3) => (p.x > -0.2 * p.length() ? null : toFlat(HILL, p));
@@ -21,29 +25,11 @@ export function heightAt(p: THREE.Vector3) {
   return flat ? Math.max(hillAt(flat.x, flat.z), deckAt(flat.x, flat.z)) : 0;
 }
 
-/** What feet stand on: hill, bridge, level ground, or the bed sloping away under the water. */
+/** What feet stand on: hill, bridge, level ground, or the bed sloping away under the water. Out at sea it is the water that holds you up. */
 export function bedAt(p: THREE.Vector3) {
   const height = heightAt(p);
   if (height > 0) return height;
   const bank = shoreAt(p);
-  return bank > 0 ? 0 : -DEPTH * THREE.MathUtils.smoothstep(-bank, 0, 0.7);
+  if (bank > 0) return 0;
+  return Math.max(-FLOAT, -DEPTH * THREE.MathUtils.smoothstep(-bank, 0, 0.7) - DEEPER * THREE.MathUtils.smoothstep(-seaAt(p), 0.6, 3.6));
 }
-
-/** As close to the sea as anyone gets, in metres. */
-export const WALL = 0.12;
-
-/** An unseen wall along the sea: anything past it is set back on the shore. Returns the way inland if it was needed. */
-export function stopAtSea(p: THREE.Vector3) {
-  if (seaAt(p) >= WALL) return null;
-  const flat = onHill(p);
-  if (flat && deckAt(flat.x, flat.z) > 0) return null;
-  const height = p.length();
-  // The shore curves, so one push may land a little short.
-  for (let i = 0; i < 3; i++) {
-    const past = WALL - seaAt(p);
-    if (past <= 1e-4) break;
-    p.addScaledVector(inland(p, BACK, seaAt), past).setLength(height);
-  }
-  return BACK;
-}
-const BACK = new THREE.Vector3();

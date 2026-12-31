@@ -581,7 +581,7 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
           previous = p;
         }
         // Never quite at heel: now dawdling, now catching up in a rush
-        lead += (LEAD + 0.55 * Math.sin(time * 0.43) + 0.35 * Math.sin(time * 1.1) - lead) * ease(1.5, dt);
+        lead += (LEAD + (player.length() < R - 0.9 ? 1.1 : 0) + 0.55 * Math.sin(time * 0.43) + 0.35 * Math.sin(time * 1.1) - lead) * ease(1.5, dt);
         pace += ((remaining > lead ? Math.min((remaining - lead) * 3.2, 6.8) : 0) - pace) * ease(10, dt);
         speed = pace > 0.06 ? pace : 0;
         let budget = speed * dt;

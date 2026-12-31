@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { handAt, legAt, rollAt } from "./swim";
 
 /** Things people do with their hands (or legs) besides walking and talking. */
 export type Act = "sit" | "pot" | "iron" | "water" | "hold" | "cheer" | "pour";
@@ -22,6 +23,12 @@ export type Motion = {
   gaze?: { yaw: number; pitch: number } | null;
   /** Called as each foot comes down. */
   onStep?: () => void;
+  /** How deep the water is, in metres. */
+  water?: number;
+  /** 1 once the ground is out of reach. */
+  swim?: number;
+  /** Called as a hand goes into the water, or a foot breaks out of it. */
+  onSplash?: (what: "hand" | "foot", limb: number) => void;
   act?: Act;
   idle?: { name: Idle; t: number; /** For petting: where the fur is, in the space of the body's own object. */ reach?: THREE.Vector3 } | null;
 };
@@ -122,7 +129,7 @@ function stepAt(phase: number, duty: number, front: number, back: number, kind: 
 }
 
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), M = new THREE.Matrix4();
-const Q = new THREE.Quaternion(), E = new THREE.Euler();
+const Q = new THREE.Quaternion(), HEAD = new THREE.Quaternion(), E = new THREE.Euler();
 
 /** How the chai is doing: how high the pan is held (0 to 1), and whether anything is running out of it. */
 export function pouring(time: number) {
@@ -153,6 +160,9 @@ export function createMotion(rig: Rig) {
   let leader = 1, takeoff = 0, wasFlying = false;
   let manner: "loose" | "clasped" | "behind" | "hip" | "folded" = "loose", nextManner = 0;
   const steps = limbs.map(foot), alt = foot();
+  const swimming = new Soft(), level = new Soft(), wading = new Soft(), effort = new Soft(), aside = new Soft();
+  const paddle = { x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 }, leg = { thigh: 0, shin: 0, foot: 0, tip: 0 };
+  let crawl = Math.random(), breathe = 3;
   const doing: Record<Idle, Soft> = { stretch: new Soft(), sway: new Soft(), yawn: new Soft(), look: new Soft(), lace: new Soft(), pet: new Soft() };
   const fur = new THREE.Vector3(), grip = limbs.map(() => ({ curl: new Soft(0.3), twist: new Soft() }));
   let idleTime = 0;
@@ -181,17 +191,19 @@ export function createMotion(rig: Rig) {
     h.bend = bend;
   };
 
+  /** The hips as they would be on dry land. Legs are worked out from here, since from a body lying in the water the ground is out of reach. */
+  const stance = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), x: 0, z: 0 };
   /** Bends a leg so that its ankle ends up where the foot wants to be. */
   const plant = (l: Limb, f: Foot) => {
     B.set(l.side * SOCKET.x, SOCKET.y, 0);
-    A.set(f.x, f.y + ANKLE, f.z).sub(hips.position).applyQuaternion(Q.copy(hips.quaternion).invert()).sub(B);
+    A.set(f.x, f.y + ANKLE, f.z).sub(stance.at).applyQuaternion(Q.copy(stance.turn).invert()).sub(B);
     const tip = Math.atan2(A.x, -A.y), down = Math.hypot(A.x, A.y) * (A.y > 0 ? -1 : 1);
     const far = clamp(Math.hypot(down, A.z), 0.16, THIGH + SHIN - 0.001);
     const inside = Math.acos(clamp((THIGH * THIGH + SHIN * SHIN - far * far) / (2 * THIGH * SHIN), -1, 1));
     const lead = Math.acos(clamp((THIGH * THIGH + far * far - SHIN * SHIN) / (2 * THIGH * far), -1, 1));
     l.thigh.rotation.set(-(Math.atan2(A.z, down) + lead), 0, tip);
     l.shin.rotation.x = Math.PI - inside;
-    l.foot.rotation.set(clamp(f.pitch - hips.rotation.x - l.thigh.rotation.x - l.shin.rotation.x, -0.75, 1.15), l.side * f.out, -tip - hips.rotation.z);
+    l.foot.rotation.set(clamp(f.pitch - stance.x - l.thigh.rotation.x - l.shin.rotation.x, -0.75, 1.15), l.side * f.out, -tip - stance.z);
   };
 
   return (m: Motion, time: number, dt: number) => {
@@ -219,8 +231,30 @@ export function createMotion(rig: Rig) {
     const cycle = lerp(walkTime, runTravel / (duty * striding), run) * Math.sqrt(scale) ** (1 - run);
     const lastPhase = phase;
     phase = (phase + (dt / lerp(0.62, cycle, go)) * Math.max(go, shuffle) * (1 - m.air * 0.7)) % 1;
-    if (m.onStep && go > 0.4 && m.air < 0.3 && Math.floor(phase * 2) !== Math.floor(lastPhase * 2)) m.onStep();
+    if (m.onStep && go > 0.4 && !m.swim && m.air < 0.3 && Math.floor(phase * 2) !== Math.floor(lastPhase * 2)) m.onStep();
     const travel = v * cycle * duty;
+
+    // --- In the water: first the arms are kept out of it, then the legs come up behind and the arms do the work.
+    const surface = (m.water ?? 0) / scale;
+    const swim = clamp(swimming.to(m.swim ?? 0, 5, dt), 0, 1), dry = 1 - swim;
+    const prone = clamp(level.to((m.swim ?? 0) * smoothstep(v, 0.45, 1.25), 3.6, dt), 0, 1);
+    const wade = wading.to(smoothstep(surface, 0.5, 0.9), 5, dt) * dry;
+    const pull = effort.to(clamp(v / 2, 0, 1.1), 4, dt);
+    if (swim > 0.01) {
+      const before = crawl, beat = 1.42 + 0.1 * drift(t * 0.5, seed);
+      crawl += (dt / beat) * lerp(0.25, 1, pull) * smoothstep(prone, 0.02, 0.4);
+      if (prone > 0.6) limbs.forEach((l, i) => {
+        if (Math.floor(crawl + i * 0.5) !== Math.floor(before + i * 0.5)) {
+          m.onSplash?.("hand", i);
+          breathe--;
+        }
+        if (Math.floor(crawl * 3 + i * 0.5 - 0.3) !== Math.floor(before * 3 + i * 0.5 - 0.3)) m.onSplash?.("foot", i);
+      });
+      // Every few strokes, a longer look to the side for air
+      if (breathe < -1) breathe = 2 + Math.floor(Math.random() * 4);
+    }
+    const kicking = TAU * crawl * 3, roll = rollAt(crawl + 0.5) * prone;
+    const swell = 0.024 * Math.sin(t * 1.35 + seed) + 0.012 * Math.sin(t * 2.3);
 
     // --- In the air: whichever knee was coming through leads.
     const up = m.air > 0.02;
@@ -284,7 +318,22 @@ export function createMotion(rig: Rig) {
     }
     hips.position.x += sway.x * Math.sin(idleTime * 2.1) * 0.045;
     hips.position.z += stretch.x * lerp(-0.045, 0.035, open);
-    body.rotation.z = bank.x;
+    body.rotation.z = bank.x * lerp(1, 1.5, swim);
+    stance.at.copy(hips.position);
+    stance.turn.copy(hips.quaternion);
+    stance.x = hips.rotation.x;
+    stance.z = hips.rotation.z;
+    if (swim > 0.001) {
+      // Afloat, the head and shoulders are out of the water; swimming, most of the back is.
+      const hipsAt = surface + swell - lerp(0.47 - 0.012 * breath, 0.075 - 0.014 * Math.cos(TAU * 2 * (crawl - 0.1)), prone);
+      hips.position.set(lerp(hips.position.x, 0, swim), lerp(hips.position.y, hipsAt, swim) - Math.sin(swim * Math.PI) * 0.03, lerp(hips.position.z, -0.22 * prone, swim));
+      // Rolling about the length of the body, hips a beat after the shoulders
+      hips.rotation.set(
+        lerp(hips.rotation.x, lerp(0.1 + 0.03 * Math.sin(t * 1.1), 1.4, prone), swim),
+        lerp(hips.rotation.y, rollAt(crawl + 0.5, 0.06) * prone * 0.17 + (1 - prone) * 0.06 * Math.sin(t * 1.65), swim),
+        lerp(hips.rotation.z, lerp(0.04 * Math.sin(t * 1.65), 0.035 * Math.sin(TAU * crawl), prone), swim),
+      );
+    }
 
     // --- Chest: turns against the hips, a beat behind them
     const twist = -forward * cos(0.055);
@@ -296,6 +345,11 @@ export function createMotion(rig: Rig) {
     torso.rotation.x += down * 0.34 + stretch.x * lerp(0.26, -0.2, open) - yawn.x * 0.1 - doing.look.x * 0.06;
     torso.rotation.z += sway.x * Math.sin(idleTime * 2.1) * -0.24;
     torso.rotation.y += sway.x * Math.sin(idleTime * 1.05) * 0.2;
+    if (swim > 0.001) torso.rotation.set(
+      lerp(torso.rotation.x, lerp(0.1 + breath * 0.012, -0.2, prone), swim),
+      lerp(torso.rotation.y, roll * 0.24 + (1 - prone) * 0.07 * Math.sin(t * 1.65 + 0.7), swim),
+      lerp(torso.rotation.z, lerp(-0.05 * Math.sin(t * 1.65 - 0.4), -0.05 * Math.sin(TAU * crawl), prone), swim),
+    );
     torso.scale.set(1 + breath * 0.004 * rest, 1, 1 + breath * 0.012 * rest);
 
     // --- Hands, where they'd like to be: at rest, talking, or at work
@@ -393,6 +447,13 @@ export function createMotion(rig: Rig) {
       curl = lerp(curl, lerp(0.9, -0.12, open), stretch.x);
       curl = lerp(lerp(curl, 0.15 + 0.2 * h.beat.on, say), lerp(0.4, 1.25, run), go);
       if (m.air > 0.3) curl = 0;
+      // Waist deep, elbows up and hands skimming the water
+      put(wade, s * (0.4 + 0.05 * fidget), clamp(surface - hips.position.y, -0.05, 0.3) + 0.07, 0.17 - s * go * onto * 0.12, s, 0.1, -0.5, 7);
+      if (swim > 0.002) {
+        handAt(s, (crawl + i * 0.5) % 1, prone, t, paddle);
+        put(swim, paddle.x, paddle.y, paddle.z, paddle.px, paddle.py, paddle.pz, lerp(12, 32, prone));
+      }
+      curl = lerp(curl, 0.14, Math.max(swim, wade));
       const { fingers, hand } = limbs[i];
       fingers.rotation.z = -s * (grip[i].curl.to(curl, 9, dt) - 0.35);
       hand.rotation.y = -s * grip[i].twist.to(twist, 7, dt);
@@ -406,9 +467,9 @@ export function createMotion(rig: Rig) {
     });
     limbs.forEach(({ side: s, arm, forearm }, i) => {
       const h = hands[i];
-      arm.quaternion.slerpQuaternions(h.reached, h.swung, go);
-      let bend = lerp(h.bend, h.swungBend, go);
-      const loose = Math.max(m.air, landing.x * 0.55);
+      arm.quaternion.slerpQuaternions(h.reached, h.swung, go * dry * (1 - wade));
+      let bend = lerp(h.bend, h.swungBend, go * dry * (1 - wade));
+      const loose = Math.max(m.air, landing.x * 0.55) * dry;
       if (loose > 0.01) {
         // Arms fly out for balance and come down last.
         const lead = s === leader ? -1 : 1;
@@ -462,6 +523,12 @@ export function createMotion(rig: Rig) {
       look.tilt.x - (hips.rotation.z + torso.rotation.z) * 0.8 - bank.x * 0.5,
       "YXZ",
     );
+    if (swim > 0.001) {
+      // Whatever the body does, the chin stays out of the water and the eyes on where it is going.
+      const turned = aside.to(breathe < 0 ? 1 : 0, 6, dt) * prone * roll * 0.55;
+      Q.setFromEuler(E.set(look.pitch.x * 0.5 - 0.06 * prone, look.yaw.x * lerp(0.86, 0.25, prone) + roll * 0.1 + turned, look.tilt.x - roll * 0.09, "YXZ"));
+      head.quaternion.slerp(HEAD.copy(hips.quaternion).multiply(torso.quaternion).invert().multiply(Q), swim);
+    }
     if (time > blink || blink > time + 8) blink = time + (Math.random() < 0.18 ? 0.28 : between(1.8, 5.2));
     const shut = Math.max(0, 1 - Math.abs(blink - time - 0.08) / 0.08);
     eyes.scale.y = 1 - 0.9 * Math.max(shut, smoothstep(yawn.x, 0.4, 0.9), smoothstep(stretch.x * open, 0.5, 0.95));
@@ -521,6 +588,14 @@ export function createMotion(rig: Rig) {
         f.x = lerp(f.x, s * 0.075, m.air);
       }
       plant(l, f);
+      if (swim > 0.001) {
+        legAt(s, kicking + i * Math.PI, prone, t, leg);
+        l.thigh.rotation.x = lerp(l.thigh.rotation.x, leg.thigh, swim);
+        l.thigh.rotation.z = lerp(l.thigh.rotation.z, leg.tip, swim);
+        l.shin.rotation.x = lerp(l.shin.rotation.x, leg.shin, swim);
+        l.foot.rotation.x = lerp(l.foot.rotation.x, leg.foot, swim);
+        l.foot.rotation.z = lerp(l.foot.rotation.z, 0, swim);
+      }
     });
 
     // --- The hat is a breath behind everything else.

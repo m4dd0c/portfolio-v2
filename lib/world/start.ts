@@ -21,7 +21,7 @@ import { MARKET, districtAt, districts, HILL, PARK, TAPRI, orient, R, SEASIDE, O
 import { createPlayer, RUN, turnTowards } from "./player";
 import { Site } from "./site";
 import { createRipples } from "./ripples";
-import { createSeaWall } from "./sea-wall";
+import { createSpray } from "./spray";
 import { heightAt } from "./water";
 
 const SIGN_SAMPLE = "डॉली की टपरी LUNCH ₹";
@@ -120,11 +120,14 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   planet.quaternion.copy(orient(district, x, z)).invert();
   planet.updateMatrixWorld(true);
   const sound = createSound();
-  const player = createPlayer(characters, solids, planet, spawn, heading, (weight) => sound.step(player.position, weight));
+  const spray = createSpray(), drift = new THREE.Vector3(), inverse = new THREE.Quaternion();
+  const player = createPlayer(characters, solids, planet, spawn, heading, (weight) => sound.step(player.position, weight), (at, force, foot) => {
+    spray.splash(planet.worldToLocal(at), force, drift.copy(player.moved).setLength(player.speed).applyQuaternion(inverse.copy(planet.quaternion).invert()), !foot);
+    if (!foot && force <= 1) sound.step(player.position, 0.5);
+  });
   const ripples = createRipples();
-  const seaWall = createSeaWall();
   scene.add(player.object, ripples.object);
-  planet.add(seaWall.object);
+  planet.add(spray.object);
 
   // "You are here", for finding yourself from the air
   const pin = new Kit().tube(0.62, 0.06, 1.3, "#c8453c", { at: [0, 0.65, 0] }).tube(0.3, 0.3, 0.12, "#fbe6c6", { at: [0, 1.32, 0] }).mesh(characters);
@@ -151,6 +154,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   let arrival = calm.matches || link ? 1 : 0; // 0 = out in space, 1 = on the street
   let openingDistance = OPENING.distance;
   let followDistance = FOLLOW.distance;
+  let afloat = 0; // eases to 1 while swimming
   let chatting = 0; // eases to 1 during a conversation
   let time = 0;
   let near: NpcId | null = null;
@@ -236,7 +240,6 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     pipeline.setSize(w, h);
   };
 
-  const inverse = new THREE.Quaternion();
   const probe = new THREE.Vector3();
   /** How far the camera can back away before something is in the way. */
   const room = (direction: THREE.Vector3, max: number) => {
@@ -293,7 +296,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     const ease = (rate: number) => 1 - Math.exp(-rate * dt);
     view.sinceLook = input.looking ? 0 : view.sinceLook + dt;
     let wanted = followDistance;
-    let aimHeight = FOLLOW.height + player.object.position.y;
+    // Swimming, only the head is left above water, so that is what to look at.
+    let aimHeight = Math.max(FOLLOW.height + player.object.position.y, 0.5);
     lag.sub(player.moved).multiplyScalar(1 - ease(12));
     let aimX = lag.x;
     let aimZ = lag.z;
@@ -326,7 +330,9 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     focus.y += (aimHeight - focus.y) * ease(6);
 
     updateSway(dt, moving);
-    const lookYaw = view.yaw + sway.yaw, lookPitch = view.pitch + sway.pitch;
+    // A little higher over the water, where a swimmer is easier to see.
+    afloat += (player.swim - afloat) * ease(1.8);
+    const lookYaw = view.yaw + sway.yaw, lookPitch = view.pitch + sway.pitch + afloat * 0.17;
     direction.set(Math.sin(lookYaw) * Math.cos(lookPitch), Math.sin(lookPitch), Math.cos(lookYaw) * Math.cos(lookPitch));
     const free = room(direction, wanted);
     // Pull in fast so walls never cover the view; ease back out slowly.
@@ -444,10 +450,10 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     if (moving) begin();
     const sin = Math.sin(view.yaw);
     const cos = Math.cos(view.yaw);
-    lull.update(!moving && player.grounded && player.speed < 0.4 && !talkingTo && arrival === 1 && !drone.airborne && !input.looking, dt);
+    lull.update(!moving && player.grounded && player.position.length() > R - 0.1 && player.speed < 0.4 && !talkingTo && arrival === 1 && !drone.airborne && !input.looking, dt);
     player.update({ x: (wish.x * cos - wish.y * sin) * RUN, z: (-wish.x * sin - wish.y * cos) * RUN }, talkingTo ? 1 : 0, time, dt);
-    seaWall.update(player.position);
-    ripples.update(player.position, player.speed);
+    spray.update(dt);
+    ripples.update(player.position, player.speed, player.swim);
     ahead.set(Math.sin(player.heading), 0, Math.cos(player.heading)).applyQuaternion(inverse.copy(planet.quaternion).invert());
     cat.update({ player: player.position, playerSpeed: player.speed, ahead, ball }, time, dt);
     ball.update(player.position, player.speed, dt);

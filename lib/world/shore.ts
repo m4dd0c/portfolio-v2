@@ -19,7 +19,7 @@ function bay(x: number, y: number, z: number) {
   const across = R * Math.asin(x), south = R * Math.asin(-y), v = south - BAY.south;
   const near = Math.hypot(across / BAY.wide, v / BAY.high), steep = Math.hypot(across / BAY.wide ** 2, v / BAY.high ** 2);
   const wobble = 0.42 * Math.sin(across * 0.33 + 0.8) + 0.3 * Math.sin(south * 0.5 + across * 0.17);
-  return (near * (near - 1)) / Math.max(steep, 0.02) + wobble;
+  return ((near - 1) * Math.max(near, 0.35)) / Math.max(steep, 0.02) + wobble;
 }
 
 /**
@@ -42,7 +42,7 @@ float bay(vec3 p) {
   vec2 at = vec2(across, south - ${f(BAY.south)}), size = vec2(${f(BAY.wide)}, ${f(BAY.high)});
   float near = length(at / size), steep = length(at / (size * size));
   float wobble = 0.42 * sin(across * 0.33 + 0.8) + 0.3 * sin(south * 0.5 + across * 0.17);
-  return near * (near - 1.0) / max(steep, 0.02) + wobble;
+  return (near - 1.0) * max(near, 0.35) / max(steep, 0.02) + wobble;
 }
 /** How wide the beach is here. */
 float sandy(vec3 p) {

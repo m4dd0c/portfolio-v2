@@ -135,6 +135,7 @@ export function createSkirt(material: THREE.Material, color: string, legs: Leg[]
   };
 
   /** Where the cloth would be if it only had leg `n` to think about. */
+  let cling = 0;
   const drape = (out: THREE.Vector3, n: number, v: number, sx: number, sz: number, fold: number) => {
     const { side, thigh } = legs[n], t = thigh.rotation.x, tip = thigh.rotation.z;
     const down = v * LENGTH, along = Math.max(0, down - (WAIST - HIP.y)), above = Math.max(0, WAIST - HIP.y - down);
@@ -146,7 +147,7 @@ export function createSkirt(material: THREE.Material, color: string, legs: Leg[]
     out.y += above;
     // On top of a raised leg the cloth lies close; underneath it hangs free.
     const over = clamp(-Math.sin(t) * sz * 1.5, 0, 1) * bend;
-    const x = sx * lerp(0.14, 0.25, v) * fold - side * HIP.x, z = sz * lerp(lerp(0.092, 0.215, v) * fold, 0.09, over);
+    const x = sx * lerp(0.14, lerp(0.25, 0.165, cling), v) * fold - side * HIP.x, z = sz * lerp(lerp(0.092, lerp(0.215, 0.115, cling), v) * fold, 0.09, over);
     const y = -Math.sin(turn) * z, forward = Math.cos(turn) * z;
     out.x += x * Math.cos(lean) - y * Math.sin(lean);
     out.y += x * Math.sin(lean) + y * Math.cos(lean);
@@ -156,8 +157,9 @@ export function createSkirt(material: THREE.Material, color: string, legs: Leg[]
   const other = new THREE.Vector3();
   return {
     mesh,
-    /** `height` is how far the hips are off the ground. */
-    update(time: number, speed: number, height: number) {
+    /** `height` is how far the hips are off the ground, and `wet` is 1 when the water has it plastered to the legs. */
+    update(time: number, speed: number, height: number, wet: number) {
+      cling = wet;
       legs.forEach((leg, n) => {
         const t = leg.thigh.rotation.x, tip = leg.thigh.rotation.z;
         reach(knee[n], hip[n].set(leg.side * HIP.x, HIP.y, 0), THIGH, t, tip);

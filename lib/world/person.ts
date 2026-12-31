@@ -214,9 +214,14 @@ export function createPerson(material: THREE.Material, look: Look) {
       object.updateWorldMatrix(true, true);
       return object.worldToLocal(limbs[i].forearm.localToWorld(out.copy(palm.set(0, -0.272, 0.004))));
     },
+    /** The same for a foot. */
+    foot(i: number, out: THREE.Vector3) {
+      object.updateWorldMatrix(true, true);
+      return object.worldToLocal(limbs[i].foot.getWorldPosition(out));
+    },
     animate(m: Motion, time: number, dt: number) {
       motion(m, time, dt);
-      skirt?.update(time, m.speed, hips.position.y);
+      skirt?.update(time, m.speed, hips.position.y, (m.swim ?? 0) * THREE.MathUtils.lerp(0.35, 1, Math.min(m.speed, 1)));
     },
   };
 }

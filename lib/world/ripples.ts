@@ -41,16 +41,17 @@ export function createRipples() {
   // Curved like the ball it lies on.
   for (let i = 0; i < at.count; i++) at.setY(i, Math.sqrt(R * R - at.getX(i) ** 2 - at.getZ(i) ** 2) - R);
   const object = new THREE.Mesh(disc, material);
-  object.position.y = 0.09;
+  object.position.y = 0.02;
   object.visible = false;
   return {
     object,
-    update(position: THREE.Vector3, speed: number) {
+    update(position: THREE.Vector3, speed: number, swim: number) {
       const bank = bankAt(position);
       const wet = bank < -0.1 && position.length() < R;
       object.visible = wet;
       uniforms.uReach.value = -bank;
-      uniforms.uStrength.value = 0.5 + Math.min(speed / 3, 1) * 0.5;
+      // Someone swimming along leaves rings behind instead; see spray.ts.
+      uniforms.uStrength.value = (0.5 + Math.min(speed / 3, 1) * 0.5) * (1 - swim * Math.min(speed, 1));
     },
   };
 }

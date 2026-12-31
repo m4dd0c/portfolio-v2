@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { Kit } from "./kit";
 import { floorAt, pushOut, type Solid } from "./physics";
 import { districtAt, flatToTangent, R, toFlat, toPlanet } from "./planet";
-import { bankAt, heightAt, stopAtSea } from "./water";
+import { inland, seaAt } from "./shore";
+import { bankAt, heightAt } from "./water";
 
 const SIZE = 0.09;
 const E = 1e-3;
@@ -51,13 +52,6 @@ export function createBall(material: THREE.Material, solids: Solid[][], start: T
           vz -= 1.6 * into * hit.nz;
         }
         toPlanet(k, foot.x, foot.z, a.y, p);
-        const back = stopAtSea(p);
-        if (back) {
-          // The sea wall sends it back up the beach.
-          const out = v.dot(back);
-          if (out < 0) v.addScaledVector(back, -1.6 * out);
-          break;
-        }
         if (heightAt(p) > foot.y + 0.2) {
           // Bounces back off the hill
           toPlanet(k, a.x, a.z, a.y, p);
@@ -66,6 +60,9 @@ export function createBall(material: THREE.Material, solids: Solid[][], start: T
         }
         v.copy(flatToTangent(k, foot.x, foot.z, vx, vz));
       }
+
+      // Out at sea it floats, and the waves bring it in little by little.
+      if (seaAt(p) < 0 && bankAt(p) < 0) v.addScaledVector(inland(p, away, seaAt), 0.55 * dt);
 
       const k = districtAt(p);
       const flat = toFlat(k, p);
