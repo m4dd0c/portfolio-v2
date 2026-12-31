@@ -1,3 +1,4 @@
+import { WALL_POSTERS } from "./posters";
 import * as THREE from "three";
 import { shut, type Front } from "./fronts";
 import { creeper, pot } from "./green";
@@ -20,20 +21,28 @@ export type House = {
   board?: [string, string];
   /** What is behind the shutter. Without it the shop is shut for the day. */
   front?: Front;
-  shutter?: string; awning?: string; door?: string; tank?: boolean; cloth?: string[];
+  shutter?: string;
+  /** What is painted on the shutter while it is down: big line, small line. */
+  words?: readonly [string, string];
+  awning?: string; door?: string; tank?: boolean; cloth?: string[];
   /** Leave the pavement in front clear, for whoever places something there by hand. */
   bare?: boolean;
   /** A stair up the back, instead of washing. */
   rear?: boolean;
 };
 
-/** Hand-painted on side walls: big line, small line, wall colour, letter colour. */
+/** Hand-painted on side walls: big line, small line, wall colour, letter colour. There is one for every wall that has room, so none is seen twice; the third is next to the cypher. */
 const NOTICES = [
-  ["देख रहा है बिनोद?", "PEOPLE STILL STICK BILLS HERE", CREAM, MAROON],
   ["25 दिन में पैसा डबल", "NO REFUNDS. ASK RAJU.", "#d9cdb8", DARK],
-  ["देसी हिप हॉप", "EVERY EVENING IN THE GULLY", MAROON, CREAM],
-  ["अंग्रेज़ी 7 दिन में", "SO FLUENT. SO ELEGANT.", "#5d6b6b", CREAM],
+  ["अंग्रेज़ी 7 दिन में", "DAY 1: GOOD MORNING. DAY 8: SORRY.", "#5d6b6b", CREAM],
+  ["गली CYPHER, शाम 7 बजे", "PURPLE CIRCLE. MC CHHOTU, DJ RAFI CHACHA + YOU?", MAROON, CREAM],
+  ["यहाँ पोस्टर लगाना मना है", "BY ORDER. SEE POSTER.", CREAM, MAROON],
+  ["ढोल, ताशा, बैंड", "WEDDINGS. VICTORIES. EXAM RESULTS.", "#d9cdb8", MAROON],
+  ["यहाँ कूड़ा न फेंकें", "SHARMA JI, THIS MEANS YOU", "#5d6b6b", CREAM],
+  ["यह प्लॉट बिकाऊ नहीं है", "STOP ASKING. IT IS A WALL.", CREAM, "#4c5f78"],
   ["बाबूराव का कमरा", "TO LET. CAT INCLUDED. RENT DO!", CREAM, "#4c5f78"],
+  ["छत किराए पर", "SUNSET INCLUDED, ALL DAY", "#5d6b6b", CREAM],
+  ["फ़्री होम डिलीवरी", "WITHIN FOUR HOUSES", "#d9cdb8", DARK],
 ] as const;
 
 /** Shop signs, awnings and shutters hang at the same heights in every street. */
@@ -62,7 +71,7 @@ export function house(site: Site, x: number, z: number, turn: number, o: House, 
         o.front(site, sw, front);
       } else {
         props.box(w, 0.4, 0.06, accent, { at: [0, 0.2, front + 0.02] });
-        shut(site, sw, front, o.shutter ?? "#a3a6a8", hash);
+        shut(site, sw, front, o.shutter ?? "#a3a6a8", hash, o.words);
       }
       const name = o.shop;
       site.sign(w * 0.86, 0.66, { at: [0, 2.86, front + 0.16], ink: 1 }, (c, cw, ch, f) => {
@@ -95,7 +104,7 @@ export function house(site: Site, x: number, z: number, turn: number, o: House, 
       }
       const kind = (hash + (s > 0 ? 3 : 0)) % 6, turned: [number, number, number] = [0, (s * Math.PI) / 2, 0];
       if (kind === 0) {
-        const [top, bottom, paper, inkColor] = NOTICES[(site.index * 2 + site.notices++) % NOTICES.length];
+        const [top, bottom, paper, inkColor] = NOTICES[site.pasted.notices++ % NOTICES.length];
         site.sign(d * 0.6, 1.1, { at: [side + s * 0.03, 1.75, d * 0.06], rot: turned }, (c, cw, ch, f) => {
           c.fillStyle = paper;
           c.fillRect(0, 0, cw, ch);
@@ -103,8 +112,7 @@ export function house(site: Site, x: number, z: number, turn: number, o: House, 
           text(c, f, bottom, cw / 2, ch * 0.76, ch * 0.24, inkColor, cw * 0.88);
         });
       } else if (kind === 3) {
-        // Neighbours never show the same pair: each wall starts somewhere else and steps by five.
-        for (const i of [0, 1]) site.poster(hash * 7 + (s > 0 ? 3 : 0) + i * 5, 0.86, { at: [side + s * 0.02, 1.62, d * 0.06 + (i - 0.5) * 0.74], rot: turned });
+        for (const i of [0, 1]) site.poster(WALL_POSTERS[site.pasted.posters++ % WALL_POSTERS.length], 0.86, { at: [side + s * 0.02, 1.62, d * 0.06 + (i - 0.5) * 0.74], rot: turned });
       } else if (kind !== 5) site.group(side - s * 0.02, d * 0.06, turned[1], () => wallGroup(site, kind, hash));
     }
     back(site, o, hash);

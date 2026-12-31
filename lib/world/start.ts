@@ -71,13 +71,13 @@ export type Events = {
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
 };
-export type World = { /** Leaves the title for the street. */ enter: () => void; /** There is a saved place to go back to. */ returning: boolean; /** Came by a link, so there was no title. */ landed: boolean; talk: () => void; /** `rudely`: walked off before the end. */ endTalk: (rudely?: boolean) => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; dispose: () => void };
+export type World = { /** Leaves the title for the street. */ enter: () => void; /** There is a saved place to go back to. */ returning: boolean; /** Came by a link, so there was no title. */ landed: boolean; talk: () => void; /** `rudely`: walked off before the end. */ endTalk: (rudely?: boolean) => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; /** What the hoarding says. */ rename: (name: string) => void; dispose: () => void };
 
 /** Builds the planet inside `host`. */
 export async function start(host: HTMLElement, signFont: string, isCancelled: () => boolean, events: Events): Promise<World> {
   // Signs are drawn to canvas, so the font must be ready first. A missing font is not fatal.
   await document.fonts.load(`64px ${signFont}`, SIGN_SAMPLE).catch(() => undefined);
-  if (isCancelled()) return { enter() {}, returning: false, landed: false, talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, restart() {}, dispose() {} };
+  if (isCancelled()) return { enter() {}, returning: false, landed: false, talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, restart() {}, rename() {}, dispose() {} };
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
@@ -470,11 +470,18 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     spoken.text = null;
     if (notice.remark) {
       notice.remark.head.getWorldPosition(probe);
-      probe.addScaledVector(direction.copy(probe).sub(planet.position).normalize(), 0.42).project(camera);
+      probe.addScaledVector(direction.copy(probe).sub(planet.position).normalize(), 0.42);
+      // Which side it comes from, for a voice from behind the camera
+      const side = Math.sign(direction.copy(probe).applyMatrix4(camera.matrixWorldInverse).x) || 1;
+      probe.project(camera);
+      spoken.text = notice.remark.text;
       if (probe.z < 1 && Math.abs(probe.x) < 1.1 && Math.abs(probe.y) < 1.3) {
-        spoken.text = notice.remark.text;
         spoken.x = (probe.x * 0.5 + 0.5) * host.clientWidth;
         spoken.y = Math.max((0.5 - probe.y * 0.5) * host.clientHeight, 96);
+      } else {
+        // Out of sight, so it is heard at the edge of the screen. The bubble keeps itself from going over.
+        spoken.x = side > 0 ? host.clientWidth : 0;
+        spoken.y = host.clientHeight * 0.42;
       }
     }
     events.onRemark(spoken);
@@ -568,6 +575,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     volumes: (value) => void (sound.volumes = value),
     map,
     whereabouts: () => locate(player.position, player.heading, planet),
+    rename: (name) => sites[TAPRI].rename?.(name),
     restart() {
       leaving = true;
       forget();

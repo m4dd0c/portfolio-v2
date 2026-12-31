@@ -24,8 +24,9 @@
   transform: rotate(-2deg);
 }
 .title span { display: inline-block; animation: drop 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) both; animation-delay: calc(0.5s + var(--n) * 0.06s); }
-.line, .choices { animation: rise 0.5s ease-out 1.1s both; }
+.line, .name, .choices { animation: rise 0.5s ease-out 1.1s both; }
 .line { position: relative; isolation: isolate; max-width: 23rem; padding: 0.6rem 1.1rem; font-size: 1.2rem; line-height: 1.3; }
+.name { position: relative; isolation: isolate; width: min(19rem, 100%); padding: 0.7rem 1.1rem 0.95rem; animation-delay: 1.2s; text-align: left; }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; animation-delay: 1.3s; }
 .choices button { pointer-events: auto; }
 @keyframes drop { from { opacity: 0; transform: translateY(-0.5em) rotate(-14deg); } }
@@ -35,9 +36,10 @@
 @media (max-aspect-ratio: 1/1) {
   .intro { align-items: center; justify-content: flex-start; gap: 1rem; padding: 12vh 1.25rem 11vh; text-align: center; }
   .title { font-size: 17.5vw; }
-  .choices { margin-top: auto; justify-content: center; }
+  .name, .choices { margin-top: auto; justify-content: center; }
+  .name + .choices { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .title span, .line, .choices { animation: none; }
+  .title span, .line, .name, .choices { animation: none; }
   .intro[inert] { transform: none; }
 }

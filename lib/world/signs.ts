@@ -19,9 +19,14 @@ export function sign(
   const ctx = canvas.getContext("2d")!;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  draw(ctx, canvas.width, canvas.height, font);
 
   const map = new THREE.CanvasTexture(canvas);
+  const redraw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    draw(ctx, canvas.width, canvas.height, font);
+    map.needsUpdate = true;
+  };
+  redraw();
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const mesh = new THREE.Mesh(
@@ -31,6 +36,8 @@ export function sign(
   mesh.position.set(...place.at);
   if (place.rot) mesh.rotation.set(...place.rot);
   mesh.receiveShadow = true;
+  /** For the few signs whose words change. */
+  mesh.userData.redraw = redraw;
   return mesh;
 }
 

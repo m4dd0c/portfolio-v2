@@ -10,6 +10,7 @@ import { alongSea, alongWall, BEACH, promenade } from "./promenade";
 import { slabMaterial, strip } from "./road";
 import { shoreAt } from "./shore";
 import { text } from "./signs";
+import { PRINT } from "./posters";
 import type { Site } from "./site";
 import { sourSoda } from "./wordplay";
 import { boat, cycle, dog, kiosk, thela } from "./street";
@@ -87,7 +88,7 @@ function stage(site: Site) {
       text(c, f, "OPEN MIC", cw / 2, ch * 0.7, ch * 0.2, CREAM, cw * 0.6, "#3a1f33");
     });
     // Its back, for whoever comes from the hill
-    [9, 4, 6].forEach((n, i) => site.poster(n, 1.1, { at: [(i - 1) * 1.25, 1.55 + (i % 2) * 0.12, -d / 2 - 0.23], rot: [0, Math.PI, (i - 1) * 0.04] }));
+    [PRINT.speaker, PRINT.umbrella, PRINT.tap].forEach((n, i) => site.poster(n, 1.1, { at: [(i - 1) * 1.25, 1.55 + (i % 2) * 0.12, -d / 2 - 0.23], rot: [0, Math.PI, (i - 1) * 0.04] }));
     for (const s of [-1, 1]) {
       // Speakers, stacked
       for (const [y, tall] of [[0, 0.95], [0.95, 0.65]]) {
@@ -224,7 +225,7 @@ export function buildSeaside(site: Site) {
   // Seafront flats
   const flats = [[-4.25, -9.35, 0.115, 5.2, 4, "#f3e6cb", "SAGAR", -1], [4.25, -9.35, -0.115, 5.4, 5, "#bfd8c6", "LEHAR", 1], [9.95, -8.2, -0.28, 5, 4, "#f0dcbd", "KINARA", -1]] as const;
   for (const [x, z, turn, w, floors, color, name, corner] of flats) deco(site, x, z, turn, w, 4.2, floors, color, name, corner);
-  home(site, 4, 5.2, -15.4, -Math.PI / 2, 4.2, 3.8, 5.2, "LOW CORTISOL कुल्फ़ी");
+  home(site, 4, 5.2, -15.4, -Math.PI / 2, 4.2, 3.8, 5.2, "जल्दी खाओ कुल्फ़ी", 0, { words: ["पिघल रही है", "NO TIME TO OPEN"] });
   home(site, 8, -5.2, -15.4, Math.PI / 2, 4.2, 3.8, 6.4, "इज़्ज़त का फ़ालूदा");
   stage(site);
   chowpatty(site);
@@ -244,7 +245,7 @@ export function buildSeaside(site: Site) {
   }));
   stall(9.8, 5.2, (x, z, turn) => thela(site, x, z, turn, "coconut"));
   stall(5.2, 5.2, (x, z, turn) => thela(site, x, z, turn, "panipuri"));
-  kiosk(site, -13.4, -10.6, 0.7, "6 7 गुब्बारे", "#bfd8c6", TEAL_DARK);
+  kiosk(site, -13.4, -10.6, 0.7, "गुब्बारे (हवा FREE)", "#bfd8c6", TEAL_DARK);
   balloons(site, -12.6, -9.5);
   stall(2.2, 3.4, (x, z, turn) => cycle(site, x, z, turn, RED));
   stall(9.1, 2.3, (x, z) => dog(site, x, z, 0.8));

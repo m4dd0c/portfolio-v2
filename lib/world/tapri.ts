@@ -3,6 +3,7 @@ import { corrugated, Kit, type Vec3 } from "./kit";
 import { BENCHES, LAMP, SCOOTER, solids, overhead } from "./layout";
 import { steamMaterial, toon } from "./materials";
 import { hang, PINS, TAPRI_POLE } from "./power";
+import { PRINT } from "./posters";
 import type { Site } from "./site";
 import { powerNotice } from "./wordplay";
 import { text } from "./signs";
@@ -265,17 +266,17 @@ function signs(site: Site) {
       c.fillStyle = "#3c4a46";
       c.fillRect(w * 0.06, w * 0.06, w * 0.88, h - w * 0.12);
       text(c, f, "SPE$IAL", w / 2, h * 0.16, h * 0.14, MUSTARD, w * 0.8);
-      [["कटिंग", "₹10"], ["अदरक", "₹12"], ["गेट्स", "₹365"], ["बन मस्का", "₹25"]].forEach(([name, price], i) => {
+      [["कटिंग", "₹10"], ["अदरक", "₹12"], ["BILL GATES", "₹3.65 लाख"], ["बन मस्का", "₹25"]].forEach(([name, price], i) => {
         const y = h * (0.35 + i * 0.16);
         c.textAlign = "left";
-        text(c, f, name, w * 0.12, y, h * 0.105, CREAM, w * 0.48);
+        text(c, f, name, w * 0.12, y, h * 0.105, CREAM, w * 0.44);
         c.textAlign = "right";
-        text(c, f, price, w * 0.88, y, h * 0.105, CREAM, w * 0.28);
+        text(c, f, price, w * 0.88, y, h * 0.105, CREAM, w * 0.3);
       });
     });
 
   // Fresh ones, so the first thing visitors see is a meme.
-  for (const [n, x, y, tilt] of [[11, -5.8, 1.62, 0.04], [0, -6.52, 1.55, -0.03]]) site.poster(n, 0.88, { at: [x, y, -4.08], rot: [0, 0, tilt] });
+  for (const [n, x, y, tilt] of [[PRINT.chai, -5.8, 1.62, 0.04], [PRINT.binod, -6.52, 1.55, -0.03]]) site.poster(n, 0.88, { at: [x, y, -4.08], rot: [0, 0, tilt] });
 
   // Seedhe Maut, "Lunch Break".
   site.sign(2.2, 1.2, { at: [4.05, 1.6, -4.01] }, (c, w, h, f) => {

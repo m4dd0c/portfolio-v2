@@ -30,7 +30,7 @@ export function buildMaidan(site: Site) {
   // Street life around the tapri
   taxi(site, 8.6, 5.25, Math.PI);
   crates(site, 10.6, -3.9, 0.05);
-  house(site, -12.5, -8, 0, { w: 7, d: 5, h: 7.4, color: "#b98a94", accent: "#2f6b68", shop: "हेलो, कौन बोल रहा है?", shutter: "#8fb08a", tank: true });
+  house(site, -12.5, -8, 0, { w: 7, d: 5, h: 7.4, color: "#b98a94", accent: "#2f6b68", shop: "धीरे बोलिए PCO", words: ["सब सुन रहे हैं", "THE WHOLE LANE SAYS HELLO"], shutter: "#8fb08a", tank: true });
   phoneBooth(site, -15.2, -4.3, 0.15);
   postBox(site, -5.6, -1.5, 0);
   charpai(site, -12.4, -4.2, 0.05);
@@ -43,7 +43,12 @@ export function buildMaidan(site: Site) {
   charpai(site, -9.8, 12.2, 1.4);
   handPump(site, 11.6, 8.2, 0.6);
   cycle(site, 7.4, 6.75, 0, "#5f8f4e");
-  hoarding(site, -5.6, 17.4, Math.PI, "नाम तो सुना होगा", "YOUR NAME HERE", "#2f6b68");
+  let name = "";
+  const board = hoarding(site, -5.6, 17.4, Math.PI, "नाम तो सुना होगा", () => name || "YOUR NAME HERE", "#2f6b68");
+  site.rename = (value) => {
+    name = value;
+    board.userData.redraw();
+  };
   thela(site, 8.6, 8.1, 0.1, "panipuri");
   // The scoreboard
   site.group(3.4, 17.7, Math.PI, () => {

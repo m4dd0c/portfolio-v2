@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { NpcId } from "./dialogue";
 import { Kit } from "./kit";
 import { createChai } from "./chai";
+import type { Mood } from "./crowd";
 import type { Act } from "./motion";
 import { createPerson, type Look } from "./person";
 import { MARKET, PARK, TAPRI, orient, SEASIDE, OLD_TOWN, toPlanet } from "./planet";
@@ -61,7 +62,7 @@ export function createPeople(sites: Site[], material: THREE.Material) {
     sites[k].root.add(stand);
     if (id === "presser") person.hands[1].add(new Kit().box(0.13, 0.09, 0.24, "#4b3a55", { at: [0, -0.33, 0.02] }).tube(0.015, 0.015, 0.16, "#9a5f3c", { at: [0, -0.26, 0.02], rot: [Math.PI / 2, 0, 0] }).mesh(material));
     if (id !== "bhai") sites[k].block(x, z, 0.4, 0.4, 1.7 + y);
-    return { id, position: stand.position, stand, person, chai, talking: 0, speaking: 0, turning: 0, phase: i * 2.3 };
+    return { id, position: stand.position, stand, person, chai, talking: 0, mood: null as Mood | null, turning: 0, phase: i * 2.3 };
   });
 
   return {
@@ -83,28 +84,30 @@ export function createPeople(sites: Site[], material: THREE.Material) {
     get: (id: NpcId) => people.find((p) => p.id === id)!,
     update(player: THREE.Vector3, talkingTo: NpcId | null, time: number, dt: number) {
       for (const p of people) {
-        const d = p.position.distanceTo(player);
-        if (d > 45) continue;
-        const talking = p.id === talkingTo || time < p.speaking;
+        if (p.position.distanceTo(player) > 45) continue;
+        if (p.mood && (time > p.mood.until || p.id === talkingTo)) p.mood = null;
+        const talking = p.id === talkingTo || (p.mood?.speaking ?? false);
+        // In a quarrel they look at each other, not at you.
+        const at = p.mood?.at ?? player, d = p.position.distanceTo(at), held = talking || p.mood !== null;
         p.talking += ((talking ? 1 : 0) - p.talking) * (1 - Math.exp(-dt * 6));
         const { rotation } = p.person.object, act = ACTS[p.id];
         // Eyes and head find the player first. The feet only follow in a conversation, or when it gets uncomfortable.
         let gaze: { yaw: number; pitch: number } | null = null;
         let wanted = 0;
-        if (d < (talking ? 9 : 4.2) && (!act || act === "pour" || talking)) {
-          towards.copy(player).sub(p.position).applyQuaternion(inverse.copy(p.stand.quaternion).invert());
+        if (d < (held ? 9 : 4.2) && (!act || act === "pour" || held)) {
+          towards.copy(at).sub(p.position).applyQuaternion(inverse.copy(p.stand.quaternion).invert());
           const to = Math.atan2(towards.x, towards.z);
           const off = Math.atan2(Math.sin(to - rotation.y), Math.cos(to - rotation.y));
-          if (talking || Math.abs(off) < 1.7) gaze = { yaw: off, pitch: 0 };
+          if (held || Math.abs(off) < 1.7) gaze = { yaw: off, pitch: 0 };
           if (act === "pour") wanted = THREE.MathUtils.clamp(to, -0.4, 0.4); // There is a counter in front of him.
           else if (act === "pot") wanted = 0;
-          else wanted = talking || Math.abs(off) > 0.75 || Math.abs(p.turning) > 0.2 ? to : rotation.y;
+          else wanted = held || Math.abs(off) > 0.75 || Math.abs(p.turning) > 0.2 ? to : rotation.y;
         }
         const left = Math.atan2(Math.sin(wanted - rotation.y), Math.cos(wanted - rotation.y));
         p.turning += (THREE.MathUtils.clamp(left * 3.2, -2.4, 2.4) - p.turning) * (1 - Math.exp(-dt * 8));
         if (Math.abs(left) < 0.004 && Math.abs(p.turning) < 0.02) p.turning = 0;
         rotation.y += p.turning * dt;
-        const busy = act && (act === "pot" || act === "pour" || !talking) ? act : undefined;
+        const busy = act && (act === "pot" || act === "pour" || !talking) ? act : p.mood?.act;
         p.person.animate({ speed: 0, air: 0, squash: 0, talking: p.talking, turn: p.turning, gaze, act: busy }, time + p.phase, dt);
         p.chai?.update(time + p.phase);
       }

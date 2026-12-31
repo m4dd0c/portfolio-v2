@@ -57,6 +57,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   const [flying, setFlying] = useState(false);
   const [sound, setSound] = useState(true);
   const [volumes, setVolumes] = useState(MIDDLE);
+  const [name, setName] = useState("");
   const [settings, setSettings] = useState(false);
   // The hint sits over the planet, so it goes once it has been read.
   const [hint, setHint] = useState(false);
@@ -78,6 +79,9 @@ export default function TapriScene({ signFont }: { signFont: string }) {
         created.volumes(levels);
         setSound(!quiet);
         setVolumes(levels);
+        const called = remembered("tapri-name") ?? "";
+        created.rename(called.trim());
+        setName(called);
         setMap(created.map);
         if (!created.landed) setTitle({ returning: created.returning, open: true });
         setState("ready");
@@ -132,6 +136,11 @@ export default function TapriScene({ signFont }: { signFont: string }) {
     setVolumes(value);
     remember("tapri-music", String(value.music));
     remember("tapri-effects", String(value.effects));
+  }, []);
+  const changeName = useCallback((value: string) => {
+    world.current?.rename(value.trim());
+    setName(value);
+    remember("tapri-name", value.trim());
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -194,7 +203,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
         />
       )}
       {canFly && settings && (
-        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} onRestart={restart} className={`right-5 ${flying ? "top-[194px] sm:top-[142px]" : "top-[250px] sm:top-[198px]"}`} />
+        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} name={name} onName={changeName} onRestart={restart} className={`right-5 ${flying ? "top-[194px] sm:top-[142px]" : "top-[250px] sm:top-[198px]"}`} />
       )}
       {flying && <Hint shown={hint} place="bottom-8" mouse="Drag or WASD to fly · scroll to zoom" touch="Drag to fly · pinch to zoom" />}
       <PlaceName name={place && PLACES[place.index].name} visit={place?.visit} hidden={mapOpen || flying || talking !== null} />
@@ -208,7 +217,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
         </InkButton>
       )}
       {talking && <DialogueBox key={talking.id} who={talking.id} opening={talking.opening} onClose={endTalk} />}
-      {title && <Intro {...title} onBegin={enter} onRestart={restart} />}
+      {title && <Intro {...title} name={name} onName={changeName} onBegin={enter} onRestart={restart} />}
       {state !== "ready" && (
         <p className="absolute inset-0 grid place-items-center text-lg" role="status">
           {state === "loading" ? "Chai is brewing…" : "This scene needs WebGL 2, which isn’t available here."}

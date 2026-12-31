@@ -207,14 +207,15 @@ function chair(site: Site, x: number, z: number, turn: number, color: string) {
 }
 
 /** A big painted advertisement on poles, facing +z. */
-export function hoarding(site: Site, x: number, z: number, turn: number, top: string, bottom: string, color = MAROON) {
+export function hoarding(site: Site, x: number, z: number, turn: number, top: string, bottom: string | (() => string), color = MAROON) {
+  let board: THREE.Mesh | undefined;
   site.group(x, z, turn, () => {
     for (const s of [-1, 1]) {
       site.props.tube(0.07, 0.08, 4.4, DARK, { at: [s * 1.7, 2.2, -0.12] });
       site.block(s * 1.7, -0.12, 0.2, 0.2, 4);
     }
     site.props.box(4.4, 2.2, 0.12, CREAM, { at: [0, 3.3, 0] });
-    site.sign(4.2, 2.0, { at: [0, 3.3, 0.065] }, (c, w, h, f) => {
+    board = site.sign(4.2, 2.0, { at: [0, 3.3, 0.065] }, (c, w, h, f) => {
       c.fillStyle = color;
       c.fillRect(0, 0, w, h);
       c.fillStyle = MUSTARD;
@@ -227,9 +228,11 @@ export function hoarding(site: Site, x: number, z: number, turn: number, top: st
         c.restore();
       }
       text(c, f, top, w / 2, h * 0.38, h * 0.36, CREAM, w * 0.9, DARK);
-      text(c, f, bottom, w / 2, h * 0.74, h * 0.19, MUSTARD, w * 0.86, DARK);
+      const live = typeof bottom === "function";
+      text(c, f, live ? bottom() : bottom, w / 2, h * 0.74, h * (live ? 0.27 : 0.19), MUSTARD, w * 0.86, DARK);
     });
   });
+  return board!;
 }
 
 export function barricade(site: Site, x: number, z: number, turn: number) {

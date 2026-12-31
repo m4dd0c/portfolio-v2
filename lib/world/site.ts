@@ -19,8 +19,10 @@ export class Site {
   readonly posters = new Kit();
   readonly grass = new Grass();
   readonly solids: Solid[] = [];
-  /** How many painted notices are up, so walls take turns with them. */
-  notices = 0;
+  /** How many wall notices and posters are up so far. All districts share one count, so a joke is never told twice. */
+  pasted = { notices: 0, posters: 0 };
+  /** Repaints the hoarding that waits for the visitor's name. */
+  rename?: (name: string) => void;
   /** Meshes that never move. */
   readonly still: THREE.Mesh[] = [];
   /** Shapes overhead: only the camera avoids them. */
@@ -77,7 +79,7 @@ export class Site {
   }
 
   sign(width: number, height: number, place: { at: Vec3; rot?: Vec3; ink?: number }, draw: Draw) {
-    this.place(sign(this.font, width, height, place, draw));
+    return this.place(sign(this.font, width, height, place, draw));
   }
 
   /** Pastes up poster number `n`. */

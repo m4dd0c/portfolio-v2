@@ -1,5 +1,4 @@
 import { home } from "./districts";
-import { shut } from "./fronts";
 import { hillAt } from "./land";
 import { CREAM, DARK, MAROON, MUSTARD, RED, STEEL, TEAL_DARK, WOOD } from "./parts";
 import { text } from "./signs";
@@ -108,14 +107,16 @@ export function jeweller(site: Site, n: number, x: number, z: number, turn: numb
   home(site, n, x, z, turn, w, d, h, "कोहिनूर ज्वेलर्स", 0, {
     bare: true,
     board: ["#4a2636", MUSTARD],
-    front: (at, sw, front) => shut(at, sw, front, "#b9a894", 0, ["असली LONDON में है", "ये गली का अपना हीरा है"]),
+    shutter: "#b9a894",
+    words: ["असली LONDON में है", "ये गली का अपना हीरा है"],
   });
 }
 
 /** KR$NA, "No Cap": leave your hat at the door. In Hindi, putting a cap on someone is conning them, and this barber never does. */
 export function salon(site: Site, n: number, x: number, z: number, turn: number, w: number, d: number, h: number) {
   home(site, n, x, z, turn, w, d, h, "NO CAP SALON", 0, {
-    front: (at, sw, front) => shut(at, sw, front, "#a9b8b4", 0, ["यहाँ टोपी नहीं पहनाते", "HAIRCUT ₹50. सच में।"]),
+    shutter: "#a9b8b4",
+    words: ["यहाँ टोपी नहीं पहनाते", "HAIRCUT ₹50. सच में।"],
   });
 }
 

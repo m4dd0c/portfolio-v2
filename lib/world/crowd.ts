@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { Kit } from "./kit";
+import { floorAt, occupied, type Solid } from "./physics";
 import { TERRACE } from "./oldtown";
 import { heightAt } from "./water";
 import type { Act } from "./motion";
 import { createPerson, type Look } from "./person";
-import { MARKET, HILL, PARK, TAPRI, orient, R, SEASIDE, standing, OLD_TOWN, toPlanet } from "./planet";
+import { MARKET, HILL, PARK, TAPRI, orient, R, SEASIDE, standing, OLD_TOWN, toFlat, toPlanet } from "./planet";
 import { alongWall } from "./promenade";
 import { bendAt } from "./road";
 import { STAGE } from "./seaside";
@@ -105,13 +106,18 @@ const WALKING: [number, number, number][] = [
   [1.2, 0.7, 1], [-0.7, 1.9, -1], [1.2, 2.9, 1], [-0.7, 4.0, -1], [1.2, 5.2, 1],
 ];
 
-/** What has just come over somebody: a gesture, turning to face you, or both. */
-export type Mood = { act?: Act; until: number; speaking: boolean };
+/** What has just come over somebody: a gesture, turning to face you (or whoever is `at`), or both. */
+export type Mood = { act?: Act; until: number; speaking: boolean; at?: THREE.Vector3 };
 export type Neighbour = {
   person: ReturnType<typeof createPerson>;
   stand: THREE.Object3D;
   kind: "standing" | "sitting" | "kid" | "walker";
   mood: Mood | null;
+  act?: Act;
+  /** Seconds you have been standing in their face. */
+  crowded: number;
+  /** Has just stepped away from you, and not said anything about it yet. */
+  flinched: boolean;
   /** Walkers only: how fast they are going, and until when they are trying to get away from you. */
   speed: number;
   hurry: number;
@@ -136,8 +142,11 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     stand.add(person.object);
     planet.add(stand);
     sites[k].block(x, z, 0.36, 0.36, 1.7 + y);
+    const { solids } = sites[k], body = solids[solids.length - 1];
+    /** Where they belong, and how far they have shuffled from it. */
+    const home = { k, x, z, y, turn, body, solids, dx: 0, dz: 0, toX: 0, toZ: 0, alone: 0 };
     const kind: Neighbour["kind"] = act === "sit" ? "sitting" : own && KIDS.includes(own) ? "kid" : "standing";
-    return { person, stand, act, phase: i * 1.7, kind, mood: null as Mood | null, speed: 0, hurry: 0 };
+    return { person, stand, act, phase: i * 1.7, kind, home, mood: null as Mood | null, speed: 0, hurry: 0, crowded: 0, flinched: false };
   });
 
   const walkers = WALKING.map(([lane, angle, way], i) => {
@@ -145,7 +154,7 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     const stand = new THREE.Group();
     stand.add(person.object);
     planet.add(stand);
-    return { person, stand, lane, angle, way, pace: 1.0 + (i % 3) * 0.18, speed: 0, kind: "walker" as const, mood: null as Mood | null, hurry: 0 };
+    return { person, stand, lane, angle, way, pace: 1.0 + (i % 3) * 0.18, speed: 0, kind: "walker" as const, mood: null as Mood | null, hurry: 0, crowded: 0, flinched: false };
   });
   // A game of tag, round and round the meadow. The last one is "it".
   const tag = KIDS.slice(0, 4).map((kid, i) => {
@@ -182,15 +191,57 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
     return { yaw, pitch: 0 };
   };
   const facing = new THREE.Vector3();
+  /** Which way something is, from where a body stands. */
+  const bearing = (stand: THREE.Object3D, at: THREE.Vector3) => {
+    towards.copy(at).sub(stand.position).applyQuaternion(inverse.copy(stand.quaternion).invert());
+    return Math.atan2(towards.x, towards.z);
+  };
+  /** Nobody likes to be stood on. They take a step back, and go home when you do. Returns the way they are walking. */
+  const shuffle = (who: (typeof idle)[number], player: THREE.Vector3, dt: number) => {
+    const { home, stand } = who;
+    if (who.kind === "sitting" || (who.act && who.act !== "cheer")) return undefined;
+    const d = stand.position.distanceTo(player), x = home.x + home.dx, z = home.z + home.dz;
+    who.crowded = d < 0.85 ? who.crowded + dt : 0;
+    const walking = Math.hypot(home.toX - home.dx, home.toZ - home.dz) > 0.02;
+    if (who.crowded > 0.8 && !walking) {
+      const you = toFlat(home.k, player), from = Math.atan2(x - you.x, z - you.z), others: Solid[] = home.solids.filter((s) => s !== home.body);
+      // Not off the edge of a stage or a terrace, and not up a hill
+      const level = (px: number, pz: number) => floorAt(px, home.y, pz, others, 0, heightAt(toPlanet(home.k, px, pz, 0, facing)));
+      for (const swing of [0, 0.7, -0.7, 1.4, -1.4]) {
+        const dx = home.dx + Math.sin(from + swing) * 0.8, dz = home.dz + Math.cos(from + swing) * 0.8;
+        const nx = home.x + dx, nz = home.z + dz;
+        if (Math.hypot(dx, dz) > 1.9 || Math.abs(level(nx, nz) - level(x, z)) > 0.06) continue;
+        // Clear all the way there, not only at the end
+        if ([0.4, 0.7, 1].some((t) => occupied(x + (nx - x) * t, home.y + 0.5, z + (nz - z) * t, others, 0.24))) continue;
+        [home.toX, home.toZ] = [dx, dz];
+        who.flinched = true;
+        break;
+      }
+      who.crowded = -1.5;
+    }
+    home.alone = d > 2.8 ? home.alone + dt : 0;
+    if (home.alone > 3) home.toX = home.toZ = 0;
+    const gx = home.toX - home.dx, gz = home.toZ - home.dz, left = Math.hypot(gx, gz);
+    who.speed += ((left > 0.02 ? Math.min(1.15, 0.25 + left * 2.2) : 0) - who.speed) * (1 - Math.exp(-dt * 9));
+    if (left <= 0.02) return undefined;
+    const go = Math.min(left, who.speed * dt);
+    home.dx += (gx / left) * go;
+    home.dz += (gz / left) * go;
+    home.body.x = home.x + home.dx;
+    home.body.z = home.z + home.dz;
+    toPlanet(home.k, home.body.x, home.body.z, home.y, stand.position);
+    stand.quaternion.copy(orient(home.k, home.body.x, home.body.z, home.turn));
+    return Math.atan2(gx, gz) - home.turn;
+  };
   /** Turns the body to face you while a mood lasts, and back again after. */
-  const turnTo = (who: Neighbour, player: THREE.Vector3, time: number, dt: number) => {
+  const turnTo = (who: Neighbour, player: THREE.Vector3, time: number, dt: number, going?: number) => {
     if (who.mood && time > who.mood.until) who.mood = null;
     const { rotation } = who.person.object;
     let wanted = 0;
     if (who.mood && who.kind !== "sitting") {
-      towards.copy(player).sub(who.stand.position).applyQuaternion(inverse.copy(who.stand.quaternion).invert());
-      wanted = Math.atan2(towards.x, towards.z);
+      wanted = bearing(who.stand, who.mood.at ?? player);
     }
+    if (going !== undefined) wanted = going;
     const left = Math.atan2(Math.sin(wanted - rotation.y), Math.cos(wanted - rotation.y));
     rotation.y += left * (1 - Math.exp(-dt * 5));
     return who.mood;
@@ -205,9 +256,11 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
       fromAbove = above;
       glances = 0;
       for (const someone of idle) {
-        const { person, stand, phase, act } = someone, mood = turnTo(someone, player, time, dt);
+        const { person, stand, phase, act } = someone, going = shuffle(someone, player, dt), mood = turnTo(someone, player, time, dt, going);
+        // Neighbours in the middle of a chat keep their eyes on each other.
+        const aside = mood?.at && someone.kind === "sitting" ? { yaw: THREE.MathUtils.clamp(bearing(stand, mood.at), -1.1, 1.1), pitch: 0 } : null;
         stand.visible = seen(stand.position, player, eye);
-        if (stand.visible) person.animate({ speed: 0, air: 0, squash: 0, talking: mood?.speaking ? 1 : Math.max(0, Math.sin(time * 0.5 + phase)) * 0.7, act: act === "sit" || act === "hold" ? act : mood?.act ?? act, gaze: mood && !(someone.kind === "sitting") ? { yaw: 0, pitch: 0 } : act && act !== "sit" ? null : noticed(stand, player) }, time + phase, dt);
+        if (stand.visible) person.animate({ speed: someone.speed, air: 0, squash: 0, talking: mood?.speaking ? 1 : mood ? 0 : Math.max(0, Math.sin(time * 0.5 + phase)) * 0.7, act: act === "sit" || act === "hold" ? act : mood?.act ?? act, gaze: aside ? aside : mood && !(someone.kind === "sitting") ? { yaw: 0, pitch: 0 } : act && act !== "sit" ? null : noticed(stand, player) }, time + phase, dt);
       }
       const giveWay = tag.some((k) => k.stand.position.distanceTo(player) < 1.1);
       for (const [i, k] of tag.entries()) {

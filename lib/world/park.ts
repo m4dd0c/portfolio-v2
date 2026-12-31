@@ -96,7 +96,7 @@ export function buildPark(site: Site) {
     for (const s of [-1, 1]) site.block(s * 1.3, 0, 0.2, 1.4, 2);
     graduate(props, -0.6, 0.525);
   });
-  hoarding(site, -11, 13.6, 0.3, "चिड़िया उड़, पतंग उड़", "LOOK UP. KITES!", "#8a4a3c");
+  hoarding(site, -11, 13.6, 0.3, "चिड़िया उड़, पतंग उड़", "PLAY WITH PINKY, UNDER THE BANYAN", "#8a4a3c");
   site.ground(0, -1, 1.9, 5.2, "#d8c0a6", slabs, 0.022);
   lampPost(site, -2.4, 12.4, Math.PI);
   lampPost(site, 3.7, 12.3, 0);

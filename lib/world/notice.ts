@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Mood, Neighbour } from "./crowd";
+import { CHATS, type Exchange, FEUDS, PASSING, PRIVATE } from "./banter";
 import type { NpcId } from "./dialogue";
 import { LOITER, pick, REMARKS, whisper } from "./gossip";
 import type { DeedKind, Memory } from "./memory";
@@ -25,7 +26,7 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
     let v = voices.get(who);
     if (!v) {
       v = "id" in who
-        ? { head: who.person.head, position: who.position, react: (mood) => void (who.speaking = mood.until) }
+        ? { head: who.person.head, position: who.position, react: (mood) => void (who.mood = mood) }
         : { head: who.person.head, position: who.stand.position, react: (mood) => void (who.mood = mood) };
       voices.set(who, v);
     }
@@ -37,12 +38,60 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
   let now = 0, quietUntil = 4, whisperAfter = 20;
   let remark: (Remark & { until: number; weight: number; speaker: Voice }) | null = null;
   /** The bigger the `weight`, the less it cares who else is talking. */
-  const say = (speaker: Voice, text: string, weight = 1, act?: Mood["act"]) => {
+  const say = (speaker: Voice, text: string, weight = 1, act?: Mood["act"], at?: THREE.Vector3) => {
     if (remark ? remark.weight >= weight : now < quietUntil && weight < 3) return false;
     const until = now + 1.7 + text.length * 0.055;
     remark = { text, head: speaker.head, until, weight, speaker };
-    speaker.react({ act, until, speaking: true });
+    // Something bigger came up, so whatever they were chatting about is over.
+    if (weight > 1) scene = null;
+    speaker.react({ act, until, speaking: true, at });
     return true;
+  };
+
+  // --- Neighbours talking to each other
+  /** Two people standing about, close enough to be talking */
+  const loose = neighbours.filter((n) => n.kind !== "walker" && (!n.act || n.act === "sit"));
+  const pairs = loose.flatMap((a, i) => loose.slice(i + 1).filter((b) => a.kind === b.kind && a.stand.position.distanceTo(b.stand.position) < 1.7).map((b) => ({ a, b })));
+  type Scene = { cast: [Voice, Voice]; lines: Exchange; line: number; next: number; /** What they are, for remembering when they last spoke */ private: boolean };
+  let scene: Scene | null = null, banterAfter = 7, nosy = 0;
+  const begin = (a: Voice, b: Voice, lines: Exchange, quiet: boolean) => {
+    scene = { cast: [a, b], lines, line: 0, next: now, private: quiet };
+    nosy = 0;
+  };
+  const findScene = () => {
+    for (const feud of FEUDS) {
+      const [a, b] = feud.between.map(people.get);
+      if (Math.min(away(a.position), away(b.position)) < 8 && rested(feud, 65)) return begin(voice(a), voice(b), pick(feud.exchanges), false);
+    }
+    for (const [i, { who: a }] of walkers.entries()) for (const { who: b } of walkers.slice(i + 1)) {
+      if (a.mood || b.mood || a.hurry > now || b.hurry > now || !a.stand.visible || a.stand.position.distanceTo(b.stand.position) > 2.4) continue;
+      if (away(a.stand.position) < 10 && rested(a, 50) && rested(b, 50)) return begin(voice(a), voice(b), pick(PASSING), false);
+    }
+    const close = pairs.filter(({ a, b }) => a.stand.visible && b.stand.visible && !a.mood && !b.mood && away(a.stand.position) < 6.5 && Math.min(away(a.stand.position), away(b.stand.position)) > 1.7);
+    for (const pair of close) if (rested(pair, 80)) return Math.random() < 0.5 ? begin(voice(pair.a), voice(pair.b), pick(CHATS), true) : begin(voice(pair.b), voice(pair.a), pick(CHATS), true);
+  };
+  const playScene = (dt: number) => {
+    if (!scene) {
+      if (!remark && now > banterAfter) findScene();
+      return;
+    }
+    const { cast, lines, line } = scene, near = Math.min(...cast.map((v) => away(v.position)));
+    nosy = scene.private && near < 1.5 ? nosy + dt : 0;
+    if (nosy > 1) {
+      const listener = cast.find((v) => away(v.position) === near)!, other = cast.find((v) => v !== listener)!;
+      if (say(listener, pick(PRIVATE), 2)) other.react({ until: now + 2.5, speaking: false });
+      banterAfter = now + 22;
+    } else if (near > 14 || (line === lines.length && !remark)) {
+      scene = null;
+      banterAfter = now + 8 + Math.random() * 9;
+    } else if (!remark && now >= scene.next) {
+      const speaker = cast[line % 2], other = cast[(line + 1) % 2], cross = lines[line].startsWith(">");
+      quietUntil = now;
+      if (!say(speaker, lines[line].replace(/^> /, ""), 1, cross ? "scold" : undefined, other.position)) return;
+      other.react({ until: remark!.until + 0.7, speaking: false, at: speaker.position });
+      scene.line++;
+      scene.next = remark!.until + 0.35;
+    }
   };
   const nearest = (within: number, fits: (n: Neighbour) => boolean = () => true) => {
     let best: Neighbour | null = null, distance = within;
@@ -65,16 +114,16 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
     return "the roof";
   };
 
-  const start = new THREE.Vector3().copy(player.position), last = new THREE.Vector3().copy(player.position);
-  let airborne = false, peak = 0, sinceMoved = 9;
-  let hops: number[] = [];
-  let swimming = 0, onPitch = 0, perched = 0, loitering = 0, pushing = 0, withCat = 0, turned = 0;
   const said = new Map<object, number>();
   const rested = (who: object, seconds: number) => {
     if (now - (said.get(who) ?? -1e3) < seconds) return false;
     said.set(who, now);
     return true;
   };
+  const start = new THREE.Vector3().copy(player.position), last = new THREE.Vector3().copy(player.position);
+  let airborne = false, peak = 0, sinceMoved = 9;
+  let hops: number[] = [];
+  let swimming = 0, onPitch = 0, perched = 0, loitering = 0, pushing = 0, withCat = 0, turned = 0, facing = 0;
 
   return {
     get remark(): Remark | null {
@@ -88,7 +137,7 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
         quietUntil = now + 2.5;
       }
       if (!free) {
-        if (remark) remark = null;
+        remark = scene = null;
         last.copy(player.position);
         loitering = 0;
         airborne = false;
@@ -104,6 +153,8 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
           start.copy(last);
           peak = 0;
           hops = [...hops.filter((t) => now - t < 7), now];
+          // The third hop gets looks. Nobody knows what to say yet.
+          if (hops.length === 3) for (const n of neighbours) if (!n.mood && n.kind !== "sitting" && away(n.stand.position) < 5.5) n.mood = { act: "puzzled", until: now + 2.2 + Math.random(), speaking: false };
         }
         peak = Math.max(peak, p.length());
       } else if (airborne) {
@@ -124,7 +175,7 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
       }
       if (hops.length >= 5) {
         const close = nearest(6);
-        if (close && say(voice(close), pick(REMARKS.hopped), 2)) {
+        if (close && say(voice(close), pick(REMARKS.hopped), 2, "puzzled")) {
           did("hopped");
           hops = [];
         }
@@ -161,9 +212,14 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
       }
 
       // --- Running into someone
-      const touching = trying ? nearest(0.68, (n) => n.kind !== "walker") : null;
+      const touching = trying ? nearest(0.68) : null;
       pushing = touching ? pushing + dt : 0;
-      if (touching && pushing > 0.35 && rested(touching, 12)) say(voice(touching), pick(REMARKS.bumped), 2, touching.kind === "kid" ? undefined : "scold");
+      if (touching && pushing > (touching.kind === "walker" ? 0.12 : 0.35) && rested(touching, 12)) {
+        // Annoyed, and out of your way
+        touching.crowded = 9;
+        say(voice(touching), pick(REMARKS.bumped), 3, touching.kind === "kid" ? undefined : "scold");
+      }
+      for (const n of neighbours) if (n.flinched && (say(voice(n), pick(REMARKS.close), 2) || away(n.stand.position) > 2.5)) n.flinched = false;
 
       // --- Places where you shouldn't be
       swimming = player.swim > 0.5 ? swimming + dt : 0;
@@ -186,6 +242,8 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
       if (beside && perched > 0.9 && rested(LOITER, 14) && say(voice(beside), pick(REMARKS.climbed), 3)) did("climbed", "", [beside.id]);
 
       // --- Standing about in front of someone's stall
+      facing = beside && away(beside.position) < 0.8 && player.speed < 0.3 ? facing + dt : 0;
+      if (beside && facing > 5 && rested(REMARKS.closeShop, 60)) say(voice(beside), pick(REMARKS.closeShop), 2);
       loitering = beside && player.speed < 0.2 && above < PERCH ? loitering + dt : 0;
       if (beside && loitering > 18 && rested(beside, 80)) say(voice(beside), LOITER[beside.id], 1);
 
@@ -205,10 +263,11 @@ export function createNotice(memory: Memory, player: ReturnType<typeof createPla
       }
 
       // --- And a word between neighbours once you have a name
-      if (now > whisperAfter && !remark) {
+      if (now > whisperAfter && !remark && !scene) {
         const close = nearest(3.2, (n) => n.kind !== "walker" && n.kind !== "kid"), deed = close && memory.rumour();
         if (close && deed && say(voice(close), whisper(deed), 1)) whisperAfter = now + 40;
       }
+      playScene(dt);
       last.copy(p);
     },
   };

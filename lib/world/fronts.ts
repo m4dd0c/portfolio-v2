@@ -27,7 +27,7 @@ function sheet(c: CanvasRenderingContext2D, cw: number, ch: number, tall: number
 const WORDS = [["कल आना", "COME TOMORROW"], ["बंद है", "GONE FOR CHAI"], ["यहाँ गाड़ी खड़ी न करें", "NO PARKING"], ["5 मिनट", "BACK SOON"]];
 
 /** Shut for the day: a painted shutter and a padlock. */
-export function shut(site: Site, sw: number, z: number, color: string, seed: number, words = WORDS[seed % WORDS.length]) {
+export function shut(site: Site, sw: number, z: number, color: string, seed: number, words: readonly string[] = WORDS[seed % WORDS.length]) {
   const { props } = site;
   props.box(sw + 0.24, TOP + 0.06, 0.08, DARK, { at: [0, (TOP + 0.06) / 2, z + 0.02] });
   site.sign(sw, TOP - 0.04, { at: [0, TOP / 2, z + 0.075], ink: 0.8 }, (c, cw, ch, f) => {
@@ -142,7 +142,7 @@ export const garage: Front = (site, sw, z) => {
   kit.box(0.5, 0.26, 0.28, "#6f8a93", { at: [-sw * 0.16, 0.2, z - 0.3] }).box(0.52, 0.05, 0.3, "#55707a", { at: [-sw * 0.16, 0.35, z - 0.3] });
 };
 
-/** Steel from floor to ceiling, and a gap where one cooker ought to be. */
+/** Steel from floor to ceiling, and a gap where one cooker ought to be. (Rekha Didi knows about that.) */
 export const kitchenware: Front = (site, sw, z) => {
   const kit = site.props, back = room(kit, sw, z, -sw * 0.05);
   const pan = (x: number, y: number, pz: number, r: number) => kit.tube(r, r * 0.9, r * 0.95, STEEL, { at: [x, y + r * 0.48, pz], ink: 0.8 }, 18).tube(r * 1.08, r * 1.08, 0.025, "#dedbe2", { at: [x, y + r * 0.95, pz], ink: 0.8 }, 18);
@@ -188,7 +188,7 @@ export const radios: Front = (site, sw, z) => {
   for (let i = 0; i < 3; i++) kit.tube(0.035, 0.035, 0.1, "#cfc4b0", { at: [sw * 0.24 + (i - 1) * 0.13, 0.95, z - 0.24], ink: 0.7 }, 8);
 };
 
-/** A baker who is tired of correcting people. */
+/** Whatever did not sell yesterday, under glass. */
 export const bakery: Front = (site, sw, z) => {
   const kit = site.props, back = room(kit, sw, z, 0, "#8a5f4a");
   const bun = (x: number, y: number, pz: number, r: number) => {
@@ -206,12 +206,12 @@ export const bakery: Front = (site, sw, z) => {
     kit.box(w - 0.08, 0.025, 0.34, "#e6e2e6", { at: [0, y, z - 0.26], ink: 0.7 });
     for (let i = 0; i < 6; i++) bun((i - 2.5) * (w / 6.3), y + 0.01, z - 0.2, 0.12);
   }
-  // One on a plate, on top. It is Prashant's
+  // One on a plate, on top, for show
   kit.tube(0.2, 0.15, 0.03, "#fffaf0", { at: [w * 0.3, 1.16, z - 0.26] });
   bun(w * 0.3, 1.18, z - 0.26, 0.14);
 };
 
-/** Jars of ten-rupee biscuits behind a curtain of sachets. */
+/** Jars of toffee and biscuits behind a curtain of sachets. */
 export const biscuits: Front = (site, sw, z) => {
   const kit = site.props, back = room(kit, sw, z, -sw * 0.18);
   for (const y of [1.3, 1.76]) {
@@ -251,7 +251,7 @@ export const dresses: Front = (site, sw, z) => {
 /** A painted sunset to stand in front of, when there is a real one outside. */
 export const studio: Front = (site, sw, z) => {
   const kit = site.props, back = room(kit, sw, z, sw * 0.3);
-  half(site, sw, z, 1.5, "#8f9a9d", ["फोटो 2 मिनट में", "SMILE FROM THE SIDE"]);
+  half(site, sw, z, 1.5, "#8f9a9d", ["फोटो 2 मिनट में", "NO SMILING. GOVT. RULE."]);
   site.sign(sw * 0.62, 1.6, { at: [-sw * 0.14, 0.84, back + 0.07], ink: 0.8 }, (c, w, h) => {
     c.fillStyle = "#8fb4b8";
     c.fillRect(0, 0, w, h);

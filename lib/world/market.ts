@@ -18,21 +18,21 @@ type Shop = [number, number, number, number, number, string, Partial<House>];
 
 /** The north side. No two neighbours stand on the same line, and the gaps that leaves are for steps, plants and people. */
 const NORTH: Shop[] = [
-  [0, -15.2, 4.55, 5.0, -4.6, "LOOKING LIKE A WOW", { front: front.dresses, awning: undefined }],
+  [0, -15.2, 4.55, 5.0, -4.6, "कल पक्का TAILORS", { front: front.dresses, awning: undefined }],
   [1, -10.15, 5.45, 6.2, -4, "कैसेट घर", { front: front.cassettes, awning: LOUD }],
-  [3, -4.85, 5.05, 4.6, -4.9, "₹10 वाला बिस्कुट", { front: front.biscuits, board: undefined, awning: undefined }],
+  [3, -4.85, 5.05, 4.6, -4.9, "छुट्टे की टॉफ़ी STORE", { front: front.biscuits, board: undefined, awning: undefined }],
   // These three are up on the plinth
-  [4, 4.85, 5.0, 5.8, -4.8, "देख रहा है बिनोद", { awning: undefined, board: [LOUD, "#4a2636"] }],
-  [7, 10.1, 5.4, 4.4, -5.3, "प्रशांत CROISSANT", { front: front.bakery, awning: LOUD }],
+  [4, 4.85, 5.0, 5.8, -4.8, "हमेशा खुला STORE", { awning: undefined, board: [LOUD, "#4a2636"], words: ["बंद है", "BACK IN 5 MINUTES (SINCE MONDAY)"] }],
+  [7, 10.1, 5.4, 4.4, -5.3, "कल की ताज़ी BAKERY", { front: front.bakery, awning: LOUD }],
   [2, 15.15, 4.6, 5.6, -4.7, "अपना टाइम आएगा", { front: front.clocks }],
 ];
 const SOUTH: Shop[] = [
-  [3, -15.2, 4.55, 6.2, 4.4, "SIDE SMILE STUDIO", { front: front.studio }],
-  [7, -10.1, 5.55, 4.6, 5, "स्टार गैरेज", { front: front.garage, awning: undefined }],
+  [3, -15.2, 4.55, 6.2, 4.4, "हँसना मना है STUDIO", { front: front.studio }],
+  [7, -10.1, 5.55, 4.6, 5, "चलेगी, भाई GARAGE", { front: front.garage, awning: undefined }],
   [6, -4.8, 4.95, 5.4, 4, "स्वादानुसार मसाले", { front: front.spices, board: undefined, awning: LOUD }],
-  [5, 4.75, 4.8, 6.4, 4.3, "रसोड़े में कौन था", { front: front.kitchenware }],
-  [8, 9.95, 5.5, 4.6, 4, "पढ़ो लिखो IAS बनो", {}],
-  [4, 15.15, 4.75, 5.8, 4.7, "मोये मोये RADIO", { front: front.radios, awning: LOUD }],
+  [5, 4.75, 4.8, 6.4, 4.3, "तीन सीटी बर्तन भंडार", { front: front.kitchenware }],
+  [8, 9.95, 5.5, 4.6, 4, "पढ़ो लिखो IAS बनो", { words: ["टॉपर: मालिक का बेटा", "98% ATTENDANCE. 2% SELECTION."] }],
+  [4, 15.15, 4.75, 5.8, 4.7, "दो थप्पड़ RADIO REPAIR", { front: front.radios, awning: LOUD }],
 ];
 const DEPTH = 4.9;
 
@@ -151,7 +151,7 @@ export function buildBazaar(site: Site) {
   [-1, 1].forEach((s, i) => {
     [-1, 1].forEach((e, j) => {
       if (s < 0 && e > 0) jeweller(site, 12, -4.4, 13, Math.PI / 2, 5.4, 4.5, 6.8);
-      else home(site, 11 + i * 2 + j, s * 4.4, e * 13, -s * (Math.PI / 2), 5.4, 4.5, 5.6 + ((i + j) % 2) * 1.2, ["सो ब्यूटीफुल", undefined, undefined, "सो एलिगेंट"][i * 2 + j], 0, { bare: true });
+      else home(site, 11 + i * 2 + j, s * 4.4, e * 13, -s * (Math.PI / 2), 5.4, 4.5, 5.6 + ((i + j) % 2) * 1.2, ["शान्ति LIBRARY", undefined, undefined, "शर्मा & SONS"][i * 2 + j], 0, { bare: true, words: s < 0 ? ["कृपया शान्ति रखें", "YES, CHHOTU. YOU."] : ["SONS CANADA में हैं", "ASK FOR SHARMA JI"] });
       home(site, 15 + i * 2 + j, s * 10.6, e * 12.7, e > 0 ? Math.PI : 0, 5.6, 5, 5 + ((i * 2 + j) % 3), undefined, 0, { rear: e > 0 });
     });
     laundry(site, -2.1, s * 14.2, 2.1, s * 14.4, 4.6, i * 3);

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { handAt, legAt, rollAt } from "./swim";
 
 /** Things people do with their hands (or legs) besides walking and talking. */
-export type Act = "sit" | "pot" | "iron" | "water" | "hold" | "cheer" | "pour" | /** One hand on the hip, the other wagging a finger */ "scold" | /** Hands on the head */ "aghast";
+export type Act = "sit" | "pot" | "iron" | "water" | "hold" | "cheer" | "pour" | /** One hand on the hip, the other wagging a finger */ "scold" | /** Hands on the head */ "aghast" | /** Scratching the back of the head */ "puzzled";
 
 /** Little things people do when nothing is going on, and how many seconds each takes. */
 export const IDLES = { stretch: 5, sway: 5.4, yawn: 3.4, look: 4.4, lace: 4, pet: 5.6 };
@@ -395,7 +395,7 @@ export function createMotion(rig: Rig) {
         quick = 14;
       }
       // Talking hands move from one gesture to the next, with pauses, not back and forth.
-      const free = chat.x * (act === "pot" || act === "hold" || act === "cheer" || act === "scold" || act === "aghast" || (act === "water" && s > 0) || act === "pour" ? 0 : 1);
+      const free = chat.x * (act === "pot" || act === "hold" || act === "cheer" || act === "scold" || act === "aghast" || act === "puzzled" || (act === "water" && s > 0) || act === "pour" ? 0 : 1);
       if (time > h.next || h.next > time + 4) {
         const lively = Math.random() < (s === (seed > 40 ? 1 : -1) ? 0.72 : 0.4);
         h.beat = { x: s * between(0.07, 0.27), y: between(0.12, 0.36), z: between(0.24, 0.38), on: lively ? between(0.75, 1) : between(0, 0.2) };
@@ -422,6 +422,10 @@ export function createMotion(rig: Rig) {
         [x, y, z] = [s * 0.125, 0.74 + breath * 0.01, 0.09];
         [px, py, pz] = [s, -0.1, 0.25];
         quick = 11;
+      } else if (act === "puzzled" && s > 0) {
+        [x, y, z] = [0.15 + Math.sin(t * 15) * 0.012, 0.7 + Math.sin(t * 15) * 0.018, -0.015];
+        [px, py, pz] = [1, -0.1, 0.1];
+        quick = 13;
       }
       // Hands for the idle moments
       const main = s > 0;
@@ -515,7 +519,7 @@ export function createMotion(rig: Rig) {
     const nod = chat.x * (0.05 * Math.sin(t * 4.1 + Math.sin(t * 1.7) * 2) + 0.05 * drift(t * 2.3, seed + 1));
     look.yaw.to(yaw, keen, dt);
     look.pitch.to(pitch, keen, dt);
-    look.tilt.to(-look.yaw.x * 0.09 - lean * 0.03 + chat.x * drift(t * 1.7, seed + 6) * 0.14, 5, dt);
+    look.tilt.to(-look.yaw.x * 0.09 - lean * 0.03 + chat.x * drift(t * 1.7, seed + 6) * 0.14 + (act === "puzzled" ? 0.24 : 0), 5, dt);
     // The chest comes round a little way after the eyes do.
     torso.rotation.y += look.yaw.x * 0.22;
     if (seated) torso.rotation.set(act === "pot" ? 0.3 + breath * 0.008 : 0.05 + breath * 0.01 + wander * 0.035, look.yaw.x * 0.25 + wander * 0.04, drift(t * 0.7, seed + 8) * 0.04);

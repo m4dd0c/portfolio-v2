@@ -15,6 +15,8 @@ import { buildTapri } from "./tapri";
 
 /** Everything that stands still: roads first, then the districts, then planting in whatever space is left. */
 export function buildWorld(sites: Site[]) {
+  const pasted = { notices: 0, posters: 0 };
+  for (const site of sites) site.pasted = pasted;
   const tarmac = tarmacMaterial(), kerb = toon(), slabs = slabMaterial();
   for (const [k, crossing] of [[TAPRI, 3], [MARKET, 0], [OLD_TOWN, 0], [HILL, 8]]) buildRoad(sites[k], tarmac, kerb, crossing);
   // Slab footpaths: in front of the shops and down the gully

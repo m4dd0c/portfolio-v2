@@ -111,7 +111,7 @@ const BACK: Record<NpcId, string> = {
   juice: "The regular returns. Mosambi or ganna? I already know. I just like asking.",
   cabbie: "You again. Still on foot? The meter is crying.",
   potter: "Come, sit. The clay was asking about you.",
-  florist: "Back for more trouble? It's fresh today.",
+  florist: "You again! Still not flower. Still fire. What will it be?",
   presser: "Come, come, quickly. You won't believe what I heard, and half of it is about you.",
   chacha: "Ah, my best customer. You've bought nothing twice now.",
   mali: "Back to the bagh. The grass missed you. I can tell.",
@@ -125,9 +125,9 @@ const fill = (text: string, deed: Deed) => {
   // A place or a time can end up first in its sentence.
   return said.replace(/(^|[.!?] )([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
 };
-const latest = new Map<string[], string>();
+const latest = new Map<unknown[], unknown>();
 /** One of them, but never the same twice running. */
-const any = (list: string[]) => {
+const any = <T>(list: T[]) => {
   const fresh = list.length > 1 ? list.filter((line) => line !== latest.get(list)) : list;
   const line = fresh[Math.floor(Math.random() * fresh.length)];
   latest.set(list, line);
@@ -162,11 +162,14 @@ export const REMARKS = {
   /** They remember your face */
   again: ["Oh no. You again.", "Not you. Not today.", "Keep walking. The other way."],
   blocked: [["Side, please.", "Excuse me, some of us have places to be."], ["Is this your father's road?", "Hello! Statue! Move!"]],
+  /** Standing in somebody's face */
+  close: ["Bit close, no?", "Arre, let me breathe.", "Is there no other air?", "I'll just... stand over here."],
+  closeShop: ["I can count your eyelashes from here.", "Any closer and you'll have to help with the work."],
   bumped: ["Oye! Eyes in front!", "Arre, slowly!", "That was my foot.", "Ow. No sorry, nothing?"],
   jumped: ["Arre arre arre! Are you mad?", "Hai Ram! Did you see that?", "Somebody check those knees!", "There are STAIRS!"],
   jumpedKid: ["WHOA! Do it again!", "I'm telling everyone!"],
   dived: ["Oho! What a dive!", "Is that allowed?"],
-  hopped: ["Is the floor hot?", "What are you, a pressure cooker?", "Stop, I'm getting tired just watching."],
+  hopped: ["Is this... exercise?", "Did you lose something up there?", "Is the floor hot?", "What are you, a pressure cooker?", "Stop, I'm getting tired just watching."],
   swam: ["In the hat? You're swimming in the HAT?", "Full clothes! Who does this?"],
   pitch: ["Get off the pitch, yaar!", "Oye! Match is on!"],
   climbed: ["Off! Shoes off, feet down!", "Get down from there! That's not a ladder!"],
@@ -192,7 +195,7 @@ export const LOITER: Record<NpcId, string> = {
   juice: "Looking is also five rupees.",
   cabbie: "The meter is running. In my heart.",
   potter: "You're standing in my sunlight.",
-  florist: "They won't talk first either. I will. Hello.",
+  florist: "Stand back a little. I told you it's fire.",
   presser: "If you're listening, at least hold this shirt.",
   chacha: "This is a shop, not a bus stop. But stay.",
   mali: "If you stand there much longer, I'll have to water you.",

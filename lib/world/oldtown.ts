@@ -55,8 +55,8 @@ export function buildOldTown(site: Site) {
   site.clear.push([0, 7.7, 21, 12]);
 
   // Houses shoulder to shoulder round three sides
-  home(site, 3, -7.7, 14.6, Math.PI, 5.1, 4, 7.4, "अतिथि कब जाओगे LODGE");
-  home(site, 1, -2.55, 14.6, Math.PI, 5.1, 4, 5.8, "मिट्टी पाओ");
+  home(site, 3, -7.7, 14.6, Math.PI, 5.1, 4, 7.4, "अतिथि कब जाओगे LODGE", 0, { words: ["CHECK-OUT 11 बजे", "ग्यारह। ELEVEN. 11."] });
+  home(site, 1, -2.55, 14.6, Math.PI, 5.1, 4, 5.8, "मुफ़्त सलाह केंद्र", 0, { words: ["किसी ने माँगी नहीं", "OPEN ANYWAY"] });
   home(site, 6, 2.6, 14.6, Math.PI, 5.1, 4, 8.6);
   salon(site, 8, 7.75, 14.6, Math.PI, 5.1, 4, 6.4);
   home(site, 7, -12.5, 6.7, Math.PI / 2, 4.9, 4.3, 6.2, "फ्लावर नहीं, फायर");
@@ -103,15 +103,15 @@ export function buildOldTown(site: Site) {
     }
     text(c, f, word, w / 2, h * 0.55, h * 0.7, CREAM, w * 0.8, DARK);
   }));
-  const raised = [[4, -5.7, 5.2, 5.2, undefined], [1, -0.4, 5.1, 7, "बाबूराव STYLE"], [7, 5, 5.2, 5.8, undefined]] as const;
-  for (const [n, x, w, h, shop] of raised) home(site, n, x, -14, 0, w, 3.6, h, shop, TERRACE);
+  const raised = [[4, -5.7, 5.2, 5.2, undefined], [1, -0.4, 5.1, 7, "रिश्ता पक्का BUREAU"], [7, 5, 5.2, 5.8, undefined]] as const;
+  for (const [n, x, w, h, shop] of raised) home(site, n, x, -14, 0, w, 3.6, h, shop, TERRACE, { words: ["लड़का करता क्या है?", "RAPPERS: SEPARATE QUEUE"] });
   site.group(0, 0, 0, () => {
     charpai(site, -5.6, -10.2, 0.1);
     laundry(site, -8, -9.2, -2.6, -11.4, 2.4, 3);
     for (let i = 0; i < 6; i++) pot(props, 5 + i * 0.6, 0, -7.6, 1.2 + (i % 2) * 0.2, i);
   }, TERRACE);
-  home(site, 6, -13.2, -6.9, 0, 5, 5, 6.6, "कहना क्या चाहते हो");
-  home(site, 2, 13.2, -6.9, 0, 5, 5, 5.2, "लेग पीस ढाबा");
+  home(site, 6, -13.2, -6.9, 0, 5, 5, 6.6, "जनता MEDICAL STORE", 0, { words: ["घंटी बजाएँ", "RING THE BELL"] });
+  home(site, 2, 13.2, -6.9, 0, 5, 5, 5.2, "लेग पीस ढाबा", 0, { words: ["लेग पीस ख़त्म", "TODAY ALSO"] });
   home(site, 5, -12.6, -13.2, 0, 5, 4.4, 5.4);
   home(site, 3, 12.6, -13.2, 0, 5, 4.4, 7);
 

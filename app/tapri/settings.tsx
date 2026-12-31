@@ -2,13 +2,14 @@
 
 import type { CSSProperties } from "react";
 import type { Volumes } from "@/lib/world/sound";
+import NameField from "./name-field";
 import { InkButton, Key, Paper, SoundIcon } from "./ink";
 import css from "./settings.module.css";
 
 const SLIDERS = [["music", "Music"], ["effects", "Sound effects"]] as const;
 
-/** Two volumes, a way to hush the lot, and a way back to the very beginning. */
-export default function Settings({ volumes, onVolumes, sound, onSound, onRestart, className }: { volumes: Volumes; onVolumes: (volumes: Volumes) => void; sound: boolean; onSound: (on: boolean) => void; onRestart: () => void; className: string }) {
+/** Two volumes, a way to hush the lot, a name for the hoarding, and a way back to the very beginning. */
+export default function Settings({ volumes, onVolumes, sound, onSound, name, onName, onRestart, className }: { volumes: Volumes; onVolumes: (volumes: Volumes) => void; sound: boolean; onSound: (on: boolean) => void; name: string; onName: (name: string) => void; onRestart: () => void; className: string }) {
   return (
     <section id="settings" aria-label="Settings" className={`${css.panel} ${className}`}>
       <Paper seed={8} />
@@ -43,6 +44,7 @@ export default function Settings({ volumes, onVolumes, sound, onSound, onRestart
         {sound ? "Mute all" : "Unmute"}
         <Key>N</Key>
       </InkButton>
+      <NameField name={name} onName={onName} />
       <InkButton tone="cream" seed={3} onClick={onRestart} className="self-start px-4 py-1.5">
         Start over
       </InkButton>

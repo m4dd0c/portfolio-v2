@@ -1,0 +1,15 @@
+.field { display: block; pointer-events: auto; }
+.field span { display: block; margin-bottom: 0.3rem; }
+.field input {
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 2.4px dashed #3a1f33;
+  border-radius: 2px;
+  background: #fffaf0;
+  color: #3a1f33;
+  font: inherit;
+  /* Below this, phones zoom in on the field. */
+  font-size: max(1rem, 16px);
+}
+.field input::placeholder { color: #3a1f3399; }
+.field input:focus-visible { outline: 3px solid #8e2f3b; outline-offset: 1px; }
