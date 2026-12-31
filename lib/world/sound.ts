@@ -11,9 +11,13 @@ type Ground = "stone" | "grass" | "sand" | "water";
 export type Ears = { position: THREE.Vector3; /** The way the right ear points. */ right: THREE.Vector3; /** 0 on the street, 1 up with the drone. */ aloft: number; /** 0 in space, 1 landed. */ arrival: number; talking: boolean };
 
 const { clamp } = THREE.MathUtils;
+/** Footsteps sit under everything else. */
+const STEPS = 0.4;
+/** Waves and wind are full at the first distance from the sea, in metres, and gone by the second. */
+const SHORE = [1.5, 11] as const;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 const POOL = toPlanet(HILL, 0, -7.4), TOP = toPlanet(HILL, 0.6, -14), STOVE = toPlanet(TAPRI, -0.95, -1.5);
-/** How much birdsong and rustling there is, by district. */
+/** How much birdsong there is, by district. */
 const GREEN: Record<number, number> = { [PARK]: 1, [HILL]: 0.9, [TAPRI]: 0.55, [SEASIDE]: 0.3, [OLD_TOWN]: 0.35, [MARKET]: 0.25 };
 
 function groundAt(p: THREE.Vector3): Ground {
@@ -99,11 +103,12 @@ export function createSound() {
     source.stop(at + length + 0.02);
   };
 
-  const step = (ground: Ground, weight: number) => {
+  const step = (ground: Ground, heavy: number) => {
+    const weight = heavy * STEPS;
     const t = ctx!.currentTime, vary = between(0.85, 1.15), side = (foot = 1 - foot) ? 0.12 : -0.12;
     if (ground === "water") {
-      puff(t, 0.2 * weight, 700 * vary, 2100, 0.8, 0.3 * weight, 0.015, side);
-      for (let i = 0; i < 3 * weight; i++) note(t + 0.04 + Math.random() * 0.12, 0.05, [between(450, 900), between(1000, 1700)], 0.045 * weight, side);
+      puff(t, 0.2 * heavy, 700 * vary, 2100, 0.8, 0.3 * weight, 0.015, side);
+      for (let i = 0; i < 2 * heavy; i++) note(t + 0.04 + Math.random() * 0.12, 0.05, [between(350, 600), between(700, 1000)], 0.03 * weight, side);
     } else if (ground === "sand") puff(t, 0.13, 1300 * vary, 600, 0.6, 0.17 * weight, 0.018, side);
     else if (ground === "grass") {
       puff(t, 0.1, 3400 * vary, 2200, 0.7, 0.1 * weight, 0.014, side);
@@ -163,15 +168,15 @@ export function createSound() {
       bed.pan.pan.setTargetAtTime(clamp(side, -0.8, 0.8), ctx!.currentTime, 0.2);
     };
     const p = ears.position, street = 1 - ears.aloft, hush = (ears.talking ? 0.5 : 1) * (0.15 + 0.85 * ears.arrival);
-    const sea = Math.max(0, seaAt(p)), river = Math.max(0, freshAt(p)), green = GREEN[districtAt(p)];
+    const sea = Math.max(0, seaAt(p)), river = Math.max(0, freshAt(p)), beside = 1 - THREE.MathUtils.smoothstep(sea, ...SHORE);
     // The sea lies the opposite way from inland, and fills both ears at the water's edge.
     const seaSide = sea < 60 ? -inland(p, shore, seaAt).dot(ears.right) * 0.7 * Math.min(1, sea / 5) : 0;
     const riverSide = river < 20 ? -inland(p, shore, freshAt).dot(ears.right) * 0.6 * Math.min(1, river / 3) : 0;
-    set("sea", 0.95 * Math.exp(-sea / 7.5) * (1 - ears.aloft * 0.5) + 0.16 * ears.aloft, seaSide);
-    set("stream", 0.62 * Math.exp(-river / 3.4) * street, riverSide);
+    set("sea", 0.42 * beside * (1 - ears.aloft * 0.5), seaSide);
+    set("stream", 0.38 * Math.exp(-river / 3) * street, riverSide);
     set("falls", 0.95 * Math.max(near(ears, POOL, 4.6), near(ears, TOP, 3.4)) * street, sideOf(ears, POOL));
-    set("leaves", 0.07 + 0.2 * green * street + 0.34 * ears.aloft, 0);
-    set("kettle", 0.5 * near(ears, STOVE, 1.8) * street, sideOf(ears, STOVE));
+    set("leaves", 0.12 * beside, 0);
+    set("kettle", 0.18 * near(ears, STOVE, 1.8) * street, sideOf(ears, STOVE));
   };
 
   return {

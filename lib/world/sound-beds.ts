@@ -98,7 +98,7 @@ const stream = () => {
       return (v - bottom(v, 260)) * 0.34 * (1 + 0.18 * Math.sin((TAU * 3 * t) / 13 + side) + 0.12 * Math.sin((TAU * 8 * t) / 13));
     };
   });
-  bubbles(bed, 46, 380, 1500, 0.008, 0.034, 0.34);
+  bubbles(bed, 30, 320, 950, 0.008, 0.03, 0.12);
   return level(bed);
 };
 
@@ -110,7 +110,7 @@ const falls = () => {
       return (v - bottom(v, 70)) * (1 + 9 * slow(white(), 5));
     };
   });
-  bubbles(bed, 40, 240, 900, 0.006, 0.02, 0.3);
+  bubbles(bed, 30, 240, 700, 0.006, 0.02, 0.1);
   return level(bed);
 };
 
@@ -132,7 +132,7 @@ const kettle = () => {
       return (v - dull(v, 2800)) * 0.05;
     };
   });
-  bubbles(bed, 26, 170, 520, 0.012, 0.045, 0.3);
+  bubbles(bed, 20, 150, 380, 0.012, 0.04, 0.12);
   return level(bed);
 };
 
