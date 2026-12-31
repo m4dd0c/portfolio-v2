@@ -48,7 +48,7 @@ export const conversations: Record<NpcId, Conversation> = {
         replies: [{ say: "How much for a full round?", next: "fare" }, { say: "Any tips for a newcomer?", next: "tips" }],
       },
       fare: { text: "By meter. The meter is broken. So, by friendship. But honestly you'll run it in half a minute.", replies: [{ say: "Any tips for a newcomer?", next: "tips" }, { say: "I'll run it, then." }] },
-      tips: { text: "Read the milestones. Look at the clock tower. And never, ever overtake a cow.", replies: [{ say: "Noted. Especially the cow." }] },
+      tips: { text: "Read the milestones. Look at the clock tower. And never, ever honk at Kamla Tai.", replies: [{ say: "Noted. Especially the last one." }] },
     },
   },
   potter: {

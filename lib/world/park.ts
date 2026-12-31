@@ -8,7 +8,7 @@ import { orient, PARK, toPlanet } from "./planet";
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
-import { carrom, cow, dog, garland, hoarding } from "./street";
+import { carrom, dog, garland, hoarding } from "./street";
 
 /** The neighbourhood garden, with an old banyan at the far end and kites above it. */
 export function buildPark(site: Site) {
@@ -51,7 +51,7 @@ export function buildPark(site: Site) {
     bench(site, s * 9.2, 9.8, Math.PI);
     for (const x of [4.2, 5.6]) bush(props, s * x, 10.1, 0.9, s > 0 ? "#e07a9a" : CREAM);
   }
-  avenue(site, [["gulmohar", -7.8, 6.6, 1.45], ["neem", 8.2, 6.4, 1.4], ["ashoka", -2.6, 6, 1], ["ashoka", 2.6, 6, 1], ["ashoka", -2.9, 10.3, 0.95], ["ashoka", 2.9, 10.3, 0.95], ["neem", -9.6, 0.6, 1.35], ["gulmohar", 9.4, 0.2, 1.3], ["palm", 12.8, 9, 1.15], ["neem", -12.4, 7.6, 1.3], ["neem", 11.6, -4.4, 1.2], ["gulmohar", -11.4, -5.2, 1.2], ["neem", 5.6, -13, 1.2], ["ashoka", -6, -12.8, 1.1], ["gulmohar", 7.6, 14.2, 1.1], ["neem", -7.4, 14.4, 1.1]]);
+  avenue(site, [["gulmohar", -7.8, 6.6, 1.45], ["neem", 8.2, 6.4, 1.4], ["ashoka", -2.9, 10.3, 0.95], ["ashoka", 2.9, 10.3, 0.95], ["neem", -9.6, 0.6, 1.35], ["gulmohar", 9.4, 0.2, 1.3], ["palm", 12.8, 9, 1.15], ["neem", 11.6, -4.4, 1.2], ["gulmohar", -11.4, -5.2, 1.2], ["neem", 5.6, -13, 1.2], ["gulmohar", 9.8, 14.4, 1.1], ["neem", -7.4, 14.4, 1.1]]);
   // Swings
   site.group(11.8, 5.6, 0.5, () => {
     for (const s of [-1, 1]) for (const e of [-1, 1]) props.line([[s * 1.3, 0, e * 0.7], [s * 1.3, 2.2, 0]], 0.05, BLUE);
@@ -64,10 +64,10 @@ export function buildPark(site: Site) {
   });
   hoarding(site, -11, 13.6, 0.3, "ऊपर देखो", "LOOK UP. KITES!", BLUE);
   site.ground(0, -1, 1.9, 5.2, "#d8c0a6", slabs, 0.022);
-  for (const s of [-1, 1]) lampPost(site, s * 2.4, 12.4, s > 0 ? 0 : Math.PI);
+  lampPost(site, -2.4, 12.4, Math.PI);
+  lampPost(site, 3.7, 12.3, 0);
   carrom(site, 6.4, -4.4, 0.3);
   dog(site, 4.6, -2.6, 0.8, "#6b4a3f");
-  cow(site, -6.6, -4.8, 1.9);
   site.clear.push([0, -8, 12, 11]);
 
   // The banyan, on a stepped platform

@@ -1,7 +1,6 @@
 import type { Kit } from "./kit";
 import { GATE, PITCH, TREES, WALL_Z } from "./layout";
 import { broadleaf } from "./green";
-import { auto } from "./parts";
 import { carrom, charpai, cycle, dog, handPump, hoarding, kiosk, laundry, milestone, moneyPlant, phoneBooth, postBox, taxi, thela } from "./street";
 import { text } from "./signs";
 import type { Site } from "./site";
@@ -28,7 +27,6 @@ export function buildMaidan(site: Site) {
 
   // Street life around the tapri
   taxi(site, 8.6, 5.25, Math.PI);
-  auto(site, -8.8, 5.3, 0);
   kiosk(site, 10.3, -3.6, 0, "JUICY", "#e0a04a", "#7a3b6b", true);
   phoneBooth(site, -15.2, -4.3, 0.15);
   postBox(site, -5.6, -1.5, 0);
@@ -37,7 +35,7 @@ export function buildMaidan(site: Site) {
   cycle(site, -7.1, -3.55, 0.05);
   cycle(site, 13.6, -3.7, 0.1, "#c8453c");
   moneyPlant(site, 6.1, -3.9);
-  dog(site, 7.4, -1.7, 0.4);
+  dog(site, 13.7, -1.7, 0.4);
   // The maidan, on a normal evening
   carrom(site, -7.6, 9, 0.3);
   charpai(site, -9.8, 12.2, 1.4);
@@ -68,20 +66,13 @@ export function buildMaidan(site: Site) {
   kit.box(4.2, 0.16, 5.2, CREAM, { at: [15, 6.05, -7] });
   walls.box(6.4, 4.6, 5.4, "#b9826f", { at: [2.4, 2.3, -10.9] });
   walls.box(1.5, 2.2, 0.3, "#c9977f", { at: [-8.35, 1.1, -5.7] });
-  // The lane runs through a gap in this wall and on to the park
-  walls.box(0.9, 3, 0.3, "#c9977f", { at: [5.95, 1.5, -13.4] });
-  site.sign(0.8, 0.5, { at: [5.95, 1.9, -13.235] }, (c, w, h, f) => {
-    c.fillStyle = "#2f6b68";
-    c.fillRect(0, 0, w, h);
-    text(c, f, "बाग़ ↑", w / 2, h * 0.54, h * 0.42, CREAM, w * 0.88);
-  });
   for (const x of [14.1, 15.9]) {
     kit.box(0.9, 1.1, 0.08, "#4b3a55", { at: [x, 4.7, -4.47] }).box(1.1, 0.07, 0.3, CREAM, { at: [x, 5.35, -4.4] });
   }
   kit.box(1.1, 2.1, 0.08, "#2f6b68", { at: [15, 1.2, -4.47] });
 
   // One rose, growing where it shouldn't. For 2Pac.
-  const rose: [number, number] = [6.75, -12.7];
+  const rose: [number, number] = [8.24, -12.7];
   for (let i = 0; i < 6; i++) {
     const a = i * 1.05;
     kit.cut([[0, 0], [0.07, 0.26], [-0.05, 0.32]], 0.03, "#8f7d86", { at: [rose[0] + Math.sin(a) * 0.05, 0.02, rose[1] + Math.cos(a) * 0.05], rot: [-Math.PI / 2, 0, a], ink: 1 });

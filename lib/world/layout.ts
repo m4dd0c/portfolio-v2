@@ -13,6 +13,8 @@ export const TREES = [
   [12, 15.5, 1.1],
   [-11.2, 8.2, 0.9],
 ] as const;
+/** The middle of the lane from the road to the park. */
+export const LANE = 7.05;
 export const GATE = { from: 1.4, to: 4.6 };
 export const WALL_Z = 6.1;
 export const PITCH = { x: 2, z: 12.4, length: 9 };
@@ -25,11 +27,10 @@ export const solids: Solid[] = [
   solid(-4.4, -6.2, 6.6, 4.1, 7.6),
   solid(2.4, -6.2, 6.4, 4.1, 3.9),
   solid(2.4, -10.9, 6.4, 5.4, 4.6),
-  solid(10.2, -9, 5, 9, 5.7),
+  solid(10.6, -9, 4.2, 9, 5.7),
   solid(15, -7, 4, 5, 6.1),
   solid(-12.5, -8, 7, 5, 7.4),
   solid(-8.35, -5.7, 1.5, 0.3, 2.2),
-  solid(5.95, -13.4, 0.9, 0.3, 3),
   solid(4.05, -3.7, 3, 0.6, 0.24), // shop step
   // Stall
   solid(0, -1.5, 3.05, 0.85, 1.12),
@@ -44,7 +45,7 @@ export const solids: Solid[] = [
   ...BENCHES.map(([x, z, turn]) => solid(x, z, 1.4, 0.32, 0.48, turn)),
   // Street
   solid(-3, -0.75, 0.2, 0.2, 7),
-  solid(5.4, -1.2, 0.08, 0.08, 2.4),
+  solid(11.9, -1.2, 0.08, 0.08, 2.4),
   solid(SCOOTER.x, SCOOTER.z, 1.85, 0.5, 0.9, SCOOTER.turn),
   solid(2.55, -3.6, 0.42, 0.42, 0.8),
   solid(-2.75, -3.75, 0.36, 0.36, 0.7),

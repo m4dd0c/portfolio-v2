@@ -204,11 +204,11 @@ function buildings(wall: Kit, kit: Kit) {
 
 /** The lane on the right, running away between two walls, and a neighbour on the left. */
 function neighbours(kit: Kit) {
-  kit.box(5, 5.6, 9, "#d18f7e", { at: [10.2, 2.9, -9], ink: 0.9 });
-  kit.box(5.2, 0.16, 9.2, CREAM, { at: [10.2, 5.75, -9] });
+  kit.box(4.2, 5.6, 9, "#d18f7e", { at: [10.6, 2.9, -9], ink: 0.9 });
+  kit.box(4.4, 0.16, 9.2, CREAM, { at: [10.6, 5.75, -9] });
   for (const z of [-6.2, -8.8, -11.4]) {
-    kit.box(0.08, 1.2, 0.9, TEAL_DARK, { at: [7.68, 3.9, z] });
-    kit.box(0.08, 1.9, 1.0, MAROON, { at: [7.68, 1.1, z + 0.4] });
+    kit.box(0.08, 1.2, 0.9, TEAL_DARK, { at: [8.48, 3.9, z] });
+    kit.box(0.08, 1.9, 1.0, MAROON, { at: [8.48, 1.1, z + 0.4] });
   }
   kit.box(7, 7.5, 5, "#b98a94", { at: [-12.5, 3.7, -8] });
 }
@@ -229,7 +229,7 @@ function pole(kit: Kit) {
       ink: 0,
     });
   }
-  const targets: Vec3[] = [[-7.2, 6.2, -3.2], [-3.2, 6.4, -3.2], [-1.2, 6.2, -3.3], [-0.7, 4.6, -4.1], [2.9, 4.9, -4.6], [5.5, 4.6, -4.1], [8.4, 5.6, -5]];
+  const targets: Vec3[] = [[-7.2, 6.2, -3.2], [-3.2, 6.4, -3.2], [-1.2, 6.2, -3.3], [-0.7, 4.6, -4.1], [2.9, 4.9, -4.6], [5.5, 4.6, -4.1], [8.7, 5.6, -5]];
   targets.forEach((t, i) => kit.wire([x + (i % 2 ? 0.3 : 0.65), 6.3 + (i % 3) * 0.2, z], t, 0.25 + (i % 3) * 0.2));
   for (const [dx, y] of [[-0.65, 6.77], [-0.3, 6.77], [0.3, 6.77], [0.65, 6.77], [-0.65, 6.32], [0.65, 6.32]]) {
     kit.wire([x + dx, y, z], [13, y + 0.2, 1.5 + dx], 1.0).wire([x + dx, y, z], [-15, y + 0.2, 1 + dx], 0.9);
@@ -269,8 +269,8 @@ function scooter(kit: Kit) {
 }
 
 function speedSign(kit: Kit) {
-  kit.tube(0.035, 0.035, 2.3, STEEL, { at: [5.4, 1.15, -1.2] });
-  kit.box(1.15, 0.8, 0.05, "#e9a92c", { at: [5.4, 2.05, -1.16], rot: [0, -0.18, 0] });
+  kit.tube(0.035, 0.035, 2.3, STEEL, { at: [11.9, 1.15, -1.2] });
+  kit.box(1.15, 0.8, 0.05, "#e9a92c", { at: [11.9, 2.05, -1.16], rot: [0, -0.18, 0] });
 }
 
 function signs(site: Site) {
@@ -319,7 +319,7 @@ function signs(site: Site) {
     });
 
   // Raftaar means speed: an ordinary "keep your speed low" road sign.
-  site.sign(1.08, 0.73, { at: [5.394, 2.05, -1.128], rot: [0, -0.18, 0] }, (c, w, h, f) => {
+  site.sign(1.08, 0.73, { at: [11.894, 2.05, -1.128], rot: [0, -0.18, 0] }, (c, w, h, f) => {
       c.fillStyle = MUSTARD;
       c.fillRect(0, 0, w, h);
       c.strokeStyle = DARK;

@@ -96,8 +96,8 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const characters = toon();
   const people = createPeople(sites, characters, chaiwala);
   const crowd = createCrowd(sites, planet, characters);
-  const pigeons = createPigeons(characters, [[TAPRI, 5.2, 3.2], [MARKET, 1.2, 0.6], [OLD_TOWN, 2.6, 6.6], [SEASIDE, -2, -3.6], [SEASIDE, 9.6, -1.4], [PARK, 3.4, -1.6], [HILL, -4, 5.4]]);
-  planet.add(pigeons.object);
+  const pigeons = createPigeons(characters);
+  scene.add(pigeons.object);
   sites.forEach((site) => planet.add(site.finish()));
 
   const hideBeyondHorizon = createHorizon(sites.flatMap((site) => site.still));
@@ -401,7 +401,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     ball.update(player.position, player.speed, dt);
     people.update(player.position, talkingTo, time, dt);
     crowd.update(player.position, planet.worldToLocal(probe.copy(camera.position)), time, dt, drone.airborne);
-    pigeons.update(player.position, time, dt);
+    pigeons.update(time);
     updates.forEach((update) => update(time));
     lamp.getWorldPosition(world.uLamp.value);
 

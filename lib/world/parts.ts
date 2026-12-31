@@ -115,23 +115,6 @@ function windowSet(kit: Kit, x: number, y: number, z: number, frame: string, lit
   kit.box(1.15, 0.07, 0.3, CREAM, { at: [x, y + 0.66, z + 0.12] });
 }
 
-/** An auto-rickshaw facing +x. */
-export function auto(site: Site, x: number, z: number, turn: number) {
-  site.group(x, z, turn, () => {
-    const k = site.props;
-    const YELLOW = "#f0b52e";
-    for (const [wx, wz] of [[0.95, 0], [-0.75, 0.55], [-0.75, -0.55]]) k.ring(0.17, 0.06, DARK, { at: [wx, 0.23, wz] }).tube(0.1, 0.1, 0.1, STEEL, { at: [wx, 0.23, wz], rot: [Math.PI / 2, 0, 0] });
-    k.soft(1.75, 0.5, 1.2, 0.1, GREEN, { at: [-0.3, 0.55, 0] });
-    k.cut([[0, 0], [0.55, 0], [0.5, 0.45], [0.2, 0.75], [0, 0.75]], 0.9, GREEN, { at: [0.55, 0.32, 0] }, 0.04);
-    k.soft(1.85, 0.16, 1.28, 0.07, YELLOW, { at: [-0.25, 1.8, 0] });
-    k.soft(0.12, 1.1, 1.2, 0.05, YELLOW, { at: [-1.1, 1.25, 0] });
-    for (const s of [-1, 1]) k.tube(0.03, 0.03, 1.05, DARK, { at: [0.55, 1.28, s * 0.52], rot: [0, 0, -0.12] }).box(0.7, 0.35, 0.05, YELLOW, { at: [-0.75, 0.95, s * 0.58] });
-    k.box(0.03, 0.55, 0.95, "#a9c7d0", { at: [0.72, 1.38, 0], rot: [0, 0, 0.14] });
-    k.soft(0.5, 0.15, 1.0, 0.05, MAROON, { at: [-0.7, 0.9, 0] }).tube(0.09, 0.09, 0.06, "#ffe9b8", { at: [1.12, 0.72, 0], rot: [0, 0, Math.PI / 2] });
-    site.block(-0.1, 0, 2.3, 1.25, 1.85);
-  });
-}
-
 export function lampPost(site: Site, x: number, z: number, turn = 0) {
   site.group(x, z, turn, () => {
     site.props.tube(0.05, 0.08, 3.6, "#5a4654", { at: [0, 1.8, 0] }).line([[0, 3.5, 0], [0.1, 3.9, 0], [0.6, 3.95, 0]], 0.035, "#5a4654");

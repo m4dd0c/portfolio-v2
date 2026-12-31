@@ -7,7 +7,7 @@ import { BLUE, CREAM, DARK, lampPost, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DA
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
-import { bus, charpai, clockTower, cow, cycle, dog, garland, laundry, phoneBooth, rangoli, taxi, thela } from "./street";
+import { bus, charpai, clockTower, cycle, dog, garland, laundry, phoneBooth, rangoli, taxi, thela } from "./street";
 
 const CLAY = "#b9603a", DARK_CLAY = "#9a4a30";
 /** The raised side of the square. */
@@ -166,7 +166,6 @@ export function buildOldTown(site: Site) {
   bus(site, -4.4, -3.25, 0);
   phoneBooth(site, 9.6, 3.2, -0.5);
   cycle(site, -9.6, 12.6, 1.2);
-  cow(site, 1.6, 4.6, 2.2);
   dog(site, -2.4, 5.4, 0.6);
   rangoli(site, 0, 5.1, 1);
   lampPost(site, 3, 3, Math.PI / 2);

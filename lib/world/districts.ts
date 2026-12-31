@@ -1,8 +1,8 @@
-import { auto, bench, BLUE, CREAM, DARK, house, type House, lampPost, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
+import { bench, BLUE, CREAM, DARK, house, type House, lampPost, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
 import { toPlanet } from "./planet";
 import { shoreAt } from "./shore";
 import type { Site } from "./site";
-import { charpai, cow, cycle, dog, garland, laundry, rangoli, sacks, thela } from "./street";
+import { charpai, cycle, dog, garland, laundry, rangoli, sacks, thela } from "./street";
 
 const PLASTERS = ["#cf8f6a", TEAL, "#e9b468", "#b98a94", "#7f9fb0", "#e0a66c", "#d18f7e", "#9fb08a", "#cf8f8a"];
 const SHUTTERS = ["#7ea3b5", "#8fb08a", "#b5949a", "#a9a3b5"];
@@ -72,8 +72,6 @@ export function buildBazaar(site: Site) {
   thela(site, -13.4, 3.1, Math.PI, "fruit");
   thela(site, 7.4, 3.1, Math.PI, "panipuri");
   thela(site, 12.8, -3.1, 0, "coconut");
-  cow(site, 3.2, -2.45, 2.9);
-  auto(site, -5.2, 2.95, 0);
   sacks(site, -4.6, -3.5, 0);
   sacks(site, -5.0, 3.55, Math.PI);
   cycle(site, -9.2, 3.45, 0);

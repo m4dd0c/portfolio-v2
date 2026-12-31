@@ -146,23 +146,6 @@ export function moneyPlant(site: Site, x: number, z: number) {
   site.block(x, z, 0.4, 0.4, 1);
 }
 
-export function cow(site: Site, x: number, z: number, turn: number) {
-  site.group(x, z, turn, () => {
-    const k = site.props;
-    const HIDE = "#efe2cf";
-    k.add(new THREE.CapsuleGeometry(0.36, 0.85, 8, 16), HIDE, { at: [0, 0.98, 0], rot: [0, 0, Math.PI / 2], scale: [1, 1, 0.9] }).ball(0.2, HIDE, { at: [0.42, 1.33, 0], scale: [1.1, 0.8, 0.8] });
-    k.ball(0.2, "#a9714f", { at: [-0.15, 1.12, 0.26], scale: [1.3, 0.9, 0.35], ink: 0.4 }).ball(0.2, "#a9714f", { at: [0.1, 1.12, -0.26], scale: [1.5, 0.9, 0.35], ink: 0.4 });
-    for (const lx of [-0.52, 0.48]) for (const s of [-1, 1]) k.tube(0.075, 0.055, 0.66, HIDE, { at: [lx, 0.4, s * 0.2] }, 10).tube(0.06, 0.065, 0.1, DARK, { at: [lx, 0.05, s * 0.2] }, 10);
-    k.line([[0.6, 1.15, 0], [0.85, 1.3, 0], [0.98, 1.42, 0]], 0.16, HIDE).ball(0.17, HIDE, { at: [1.08, 1.45, 0], scale: [1.15, 0.95, 0.8] }).ball(0.115, "#d9a79a", { at: [1.27, 1.36, 0], scale: [1, 0.85, 0.95] });
-    for (const s of [-1, 1]) {
-      k.line([[1.0, 1.58, s * 0.09], [0.98, 1.7, s * 0.2], [1.04, 1.84, s * 0.2]], 0.026, s > 0 ? BLUE : RED).ball(0.07, HIDE, { at: [0.96, 1.5, s * 0.2], scale: [0.5, 0.6, 1.6] }).ball(0.022, DARK, { at: [1.16, 1.5, s * 0.125], ink: 0 });
-    }
-    k.line([[-0.75, 1.15, 0], [-0.86, 0.9, 0.03], [-0.85, 0.55, 0]], 0.02, HIDE).ball(0.05, DARK, { at: [-0.85, 0.5, 0], scale: [0.8, 1.5, 0.8] });
-    k.ring(0.19, 0.03, MUSTARD, { at: [0.78, 1.24, 0], rot: [0, Math.PI / 2, 0.55] }).ball(0.045, MUSTARD, { at: [0.88, 1.02, 0] });
-    site.block(0.1, 0, 2.1, 0.75, 1.5);
-  });
-}
-
 export function dog(site: Site, x: number, z: number, turn: number, color = "#c98a55") {
   site.group(x, z, turn, () => {
     const k = site.props;

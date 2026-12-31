@@ -1,61 +1,60 @@
 import * as THREE from "three";
 import { Kit } from "./kit";
-import { orient, toPlanet } from "./planet";
 
-const FLIGHT = 5.5;
+const BIRDS = 6;
+/** How far round it starts, how wide it circles, how high, how fast. */
+const FLOCKS = [
+  [0, 15, 5, 0.075],
+  [1.05, 19, 5.6, 0.06],
+  [2.1, 16, 4.4, 0.07],
+  [3.15, 20, 6, 0.055],
+  [4.2, 17, 4.8, 0.065],
+  [5.25, 18, 5.4, 0.06],
+] as const;
 
-/** Flocks that peck about until you run through them. */
-export function createPigeons(material: THREE.Material, spots: [number, number, number][]) {
+/**
+ * Pigeons wheeling over the rooftops. The player is always at the top of the ball, so flocks that circle
+ * that point, one in every direction, are in view more often than not.
+ */
+export function createPigeons(material: THREE.Material) {
   const object = new THREE.Group();
-  const GREY = "#8f93ad";
-  const body = () => new Kit().ball(0.085, GREY, { at: [0, 0.12, 0], scale: [0.85, 0.85, 1.45] }).ball(0.045, "#5f7a86", { at: [0, 0.215, 0.1] }).box(0.07, 0.015, 0.11, "#5a5a75", { at: [0, 0.13, -0.16] }).ball(0.014, "#e8964a", { at: [0, 0.205, 0.148], ink: 0 });
-  const perched = body().mesh(material).geometry;
-  const flying = body().box(0.26, 0.015, 0.12, "#c5c8d8", { at: [0.17, 0.15, 0] }).box(0.26, 0.015, 0.12, "#c5c8d8", { at: [-0.17, 0.15, 0] }).mesh(material).geometry;
-
-  const flocks = spots.map(([k, x, z], f) => {
-    const stand = new THREE.Group();
-    stand.position.copy(toPlanet(k, x, z, 0.06));
-    stand.quaternion.copy(orient(k, x, z));
-    object.add(stand);
-    const birds = Array.from({ length: 7 }, (_, i) => {
-      const mesh = new THREE.Mesh(perched, material);
-      mesh.castShadow = true;
-      const a = i * 2.4 + f;
-      const home = new THREE.Vector3(Math.cos(a) * (0.3 + i * 0.13), 0, Math.sin(a) * (0.3 + i * 0.13));
-      mesh.position.copy(home);
-      mesh.rotation.y = a * 3;
-      stand.add(mesh);
-      return { mesh, home, a };
-    });
-    return { stand, birds, since: FLIGHT };
+  // Three drawings of the wings, flicked through like a cartoon
+  const poses = [0.75, 0.1, -0.5].map((lift) => {
+    const kit = new Kit()
+      .ball(0.085, "#8f93ad", { scale: [0.85, 0.8, 1.7] })
+      .ball(0.05, "#5f7a86", { at: [0, 0.045, 0.14] })
+      .cut([[-0.035, 0], [0.035, 0], [0.075, -0.17], [-0.075, -0.17]], 0.015, "#5a5a75", { at: [0, 0, -0.1], rot: [Math.PI / 2, 0, 0] });
+    for (const s of [-1, 1]) {
+      const wing: [number, number][] = [[0, 0.1], [s * 0.2, 0.12], [s * 0.42, -0.04], [s * 0.2, -0.08], [0, -0.1]];
+      kit.cut(wing, 0.014, "#c5c8d8", { at: [s * 0.04, 0.03, 0], rot: [Math.PI / 2, s * lift, 0] });
+    }
+    return kit.mesh(material).geometry;
   });
+
+  const flocks = FLOCKS.map(([start, wide, high, pace], f) => ({
+    start, wide, high, pace,
+    birds: Array.from({ length: BIRDS }, (_, i) => {
+      const mesh = new THREE.Mesh(poses[0], material);
+      mesh.scale.setScalar(1.75);
+      mesh.rotation.order = "YXZ";
+      object.add(mesh);
+      // A ragged bunch behind the first one
+      return { mesh, behind: i * 0.62 + ((i * 7 + f) % 3) * 0.25, aside: ((i % 2) * 2 - 1) * (0.35 + i * 0.28), beat: 8.5 + ((i * 5 + f) % 4) * 0.7 };
+    }),
+  }));
 
   return {
     object,
-    update(player: THREE.Vector3, time: number, dt: number) {
-      for (const flock of flocks) {
-        const d = flock.stand.position.distanceTo(player);
-        flock.stand.visible = d < 30;
-        if (!flock.stand.visible) continue;
-        flock.since += dt;
-        if (flock.since > FLIGHT && d < 1.9) flock.since = 0;
-        const t = Math.min(flock.since / FLIGHT, 1);
-        const airborne = t < 1;
-        flock.birds.forEach(({ mesh, home, a }, i) => {
-          mesh.geometry = airborne ? flying : perched;
-          if (airborne) {
-            // Up, round in a circle, and back to the same crumbs.
-            const lift = Math.sin(t * Math.PI);
-            const angle = a + t * Math.PI * 2;
-            const r = 3.2 * lift;
-            mesh.position.set(home.x + Math.cos(angle) * r, lift * (3.4 + (i % 3) * 0.5), home.z + Math.sin(angle) * r);
-            mesh.rotation.set(0, -angle, 0);
-            mesh.scale.set(0.55 + 0.45 * Math.abs(Math.sin(time * 16 + i)), 1, 1);
-          } else {
-            mesh.position.copy(home);
-            mesh.scale.set(1, 1, 1);
-            mesh.rotation.set(Math.sin(time * 2 + a * 5) > 0.6 ? 0.75 : 0, a * 3 + Math.floor(time * 0.4 + a) * 0.9, 0);
-          }
+    update(time: number) {
+      for (const { start, wide, high, pace, birds } of flocks) {
+                birds.forEach(({ mesh, behind, aside, beat }, i) => {
+          const angle = start + time * pace - behind / wide;
+          const r = wide + aside + Math.sin(time * 0.31 + i) * 0.35 + Math.sin(angle * 3) * 1.6;
+          mesh.position.set(Math.sin(angle) * r, high + Math.sin(angle * 2 + start) * 1.1 + Math.sin(time * 0.9 + i * 1.7) * 0.2, Math.cos(angle) * r);
+          mesh.rotation.set(0, angle + Math.PI / 2, -0.22);
+          // A burst of flapping, then a glide
+          const gliding = Math.sin(time * 0.7 + i * 0.9 + start) > 0.35;
+          mesh.geometry = poses[gliding ? 1 : [0, 1, 2, 1][Math.floor(time * beat + i) % 4]];
         });
       }
     },

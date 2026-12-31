@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { joinLines, traceCoast } from "./coast";
 import { FALLS } from "./land";
+import { laneIn, laneOut } from "./lane";
 import { TREES } from "./layout";
 import { OLD_TOWN, MARKET, districtAt, districts, HILL, HALF, PARK, TAPRI, SEASIDE, toPlanet } from "./planet";
 import { alongWall } from "./promenade";
@@ -26,12 +27,12 @@ const path = (k: number, points: [number, number][], closed = false) =>
   points.map(([x, z], i) => `${i ? "L" : "M"}${project(k, toPlanet(k, x, z)).map((n) => n.toFixed(1)).join(" ")}`).join("") + (closed ? "Z" : "");
 
 const PATHS: Record<number, () => string> = {
-  [TAPRI]: () => "",
+  [TAPRI]: () => path(TAPRI, laneOut),
   [MARKET]: () => path(MARKET, [[0, -15.8], [0, 15.8]]),
   [OLD_TOWN]: () => path(OLD_TOWN, [[2.4, 0], [2.4, -7]]) + path(OLD_TOWN, [[0, 1], [0, 4.6]]),
   [HILL]: () => path(HILL, [[-16, -2], [-15.4, -11.4], [-6, -11.6], [-1.5, -11.2]]),
   [SEASIDE]: () => path(SEASIDE, [[0, -HALF], [0, -4]]) + path(SEASIDE, Array.from({ length: 21 }, (_, i) => alongWall(-11.2 + i * 1.12, 2.4)).map((p) => [p.x, p.z])),
-  [PARK]: () => path(PARK, [[0, HALF], [0, 6.4]]) + path(PARK, [[0, 1.6], [0, -4]]),
+  [PARK]: () => path(PARK, [...laneIn(), [0, 6.4]]) + path(PARK, [[0, 1.6], [0, -4]]),
 };
 
 /** Draws the map from the world itself, so it can't go out of date. */
