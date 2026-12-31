@@ -11,7 +11,7 @@ const DARK = "#1f1722";
 /** Metres of the player's path the cat stays behind. */
 const LEAD = 1.25;
 const NAP_AFTER = 9;
-/** The cat paddles with its back above the water, however deep you are. */
+/** The cat wades with its back above the water. */
 const PADDLE = R - 0.17;
 const afloat = (p: THREE.Vector3) => (p.length() < PADDLE ? p.setLength(PADDLE) : p);
 

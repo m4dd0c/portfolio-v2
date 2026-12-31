@@ -16,7 +16,7 @@ function bay(x: number, y: number, z: number) {
  * `shore` gives metres to the water's edge for a point on the unit ball, negative in the water.
  * The shader below is the same sum; change them together.
  */
-function shore(x: number, y: number, z: number) {
+function salt(x: number, y: number, z: number) {
   let sea = 1000;
   if (z > 0) {
     const s = z - Math.max(Math.abs(x), -y);
@@ -27,6 +27,11 @@ function shore(x: number, y: number, z: number) {
     sea = d - 2.2 - 0.4 * t * t * (3 - 2 * t) - 0.28 * Math.sin(x * 17 + y * 9) - 0.22 * Math.sin(z * 23 - y * 13);
     if (s > 0) sea = Math.min(sea, bay(x, y, z));
   }
+  return sea;
+}
+
+function shore(x: number, y: number, z: number) {
+  const sea = salt(x, y, z);
   if (x > -0.35 || z < -0.6) return sea;
   // The hill's own flat metres
   const r = Math.hypot(y, z), m = r > 1e-6 ? (R * Math.atan2(r, -x)) / r : R;
@@ -62,6 +67,11 @@ export const shoreAt = (p: THREE.Vector3) => {
   U.copy(p).normalize();
   return shore(U.x, U.y, U.z);
 };
+/** The same for the sea alone, leaving out the river and the pond. */
+export const seaAt = (p: THREE.Vector3) => {
+  U.copy(p).normalize();
+  return salt(U.x, U.y, U.z);
+};
 export const bayAt = (p: THREE.Vector3) => {
   U.copy(p).normalize();
   return bay(U.x, U.y, U.z);
@@ -81,13 +91,13 @@ export const drawnShoreAt = (p: THREE.Vector3) => {
 
 const A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3();
 /** Which way is inland, along the ground. */
-export function inland(p: THREE.Vector3, out: THREE.Vector3) {
+export function inland(p: THREE.Vector3, out: THREE.Vector3, edge = shoreAt) {
   const E = 0.05;
   U.copy(p).normalize();
   A.set(Math.abs(U.y) < 0.9 ? 0 : 1, Math.abs(U.y) < 0.9 ? 1 : 0, 0).cross(U).normalize();
   B.crossVectors(U, A);
   const up = U.clone(), a = A.clone(), b = B.clone();
-  const slope = (t: THREE.Vector3) => shoreAt(N.copy(up).multiplyScalar(R).addScaledVector(t, E)) - shoreAt(N.copy(up).multiplyScalar(R).addScaledVector(t, -E));
+  const slope = (t: THREE.Vector3) => edge(N.copy(up).multiplyScalar(R).addScaledVector(t, E)) - edge(N.copy(up).multiplyScalar(R).addScaledVector(t, -E));
   const da = slope(a), db = slope(b);
   return out.copy(a).multiplyScalar(da).addScaledVector(b, db).normalize();
 }

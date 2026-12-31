@@ -55,6 +55,8 @@ void main() {
   float bend = max(abs(d[0] + d[1] - 2.0 * c.r), abs(d[2] + d[3] - 2.0 * c.r)) / max(nearest, 1e-4);
 
   float edge = max(idEdge, max(smoothstep(0.35, 0.6, normalEdge), smoothstep(0.03, 0.06, bend)));
+  // Leaves overlap in hundreds of places. Only the outside of a crown is worth a line.
+  if (id > 99.5 && idEdge < 0.5) edge = 0.0;
   edge *= ink * smoothstep(0.012, 0.05, nearest);
 
   vec3 result = mix(color.rgb, uInk, edge * 0.92);

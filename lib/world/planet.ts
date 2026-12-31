@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { move, type Solid } from "./physics";
-import { bedAt } from "./water";
+import { bedAt, stopAtSea } from "./water";
 
 /**
  * The world is a ball made of six districts, laid out like the faces of a dice.
@@ -101,6 +101,7 @@ export function walk(w: Walker, velocity: THREE.Vector3, dt: number, radius: num
   const body = { ...flat, vy: w.vy, grounded: w.grounded };
   move(body, vx, vz, dt, radius, height, solids[k], (x, z) => bedAt(toPlanet(k, x, z)));
   toPlanet(k, body.x, body.z, body.y, w.p);
+  stopAtSea(w.p);
   w.vy = body.vy;
   w.grounded = body.grounded;
 }

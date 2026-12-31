@@ -1,6 +1,7 @@
 import type { Kit } from "./kit";
 import { GATE, PITCH, TREES, WALL_Z } from "./layout";
-import { auto, tree } from "./parts";
+import { broadleaf } from "./green";
+import { auto } from "./parts";
 import { carrom, charpai, cycle, dog, handPump, hoarding, kiosk, laundry, milestone, moneyPlant, phoneBooth, postBox, taxi, thela } from "./street";
 import { text } from "./signs";
 import type { Site } from "./site";
@@ -97,7 +98,7 @@ export function buildMaidan(site: Site) {
   wall(kit, -13, 18.5, -1, 18.5);
   wall(kit, 2, 18.5, 14, 18.5);
   for (const x of [GATE.from, GATE.to]) kit.box(0.36, 1.35, 0.36, BRICK, { at: [x, 0.67, WALL_Z] }).box(0.46, 0.1, 0.46, CREAM, { at: [x, 1.4, WALL_Z] });
-  TREES.forEach(([x, z, size]) => tree(kit, x, z, size));
+  TREES.forEach(([x, z, size], i) => broadleaf(kit, x, z, size, i));
 
   // Gully cricket: proper stumps at one end, a brick stack at the other
   const { x, z, length } = PITCH;

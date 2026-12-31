@@ -3,7 +3,7 @@ import { world } from "./materials";
 import { R } from "./planet";
 import { bankAt } from "./water";
 
-/** Rings spreading over the water around a swimmer, who is always at the top of the ball. */
+/** Rings spreading over the water around someone wading, who is always at the top of the ball. */
 export function createRipples() {
   const uniforms = { uTime: world.uTime, uReach: { value: 0 }, uStrength: { value: 0 } };
   const material = new THREE.ShaderMaterial({

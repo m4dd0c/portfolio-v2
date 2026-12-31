@@ -68,6 +68,9 @@ void main() {
     float hang = 1.0 - uv.y;
     transformed += normal * sin(uTime * 1.6 + position.x * 2.3 + position.y) * hang * uSway;
   #endif
+  #ifdef LEAVES
+    if (uv.x > -1.0) transformed += normal * sin(uTime * 1.3 + position.x * 1.9 + position.y * 1.3 + position.z * 1.7) * 0.022;
+  #endif
   #include <project_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
@@ -142,6 +145,29 @@ void main() {
     base *= tex.rgb;
   #endif
 
+  #ifdef LEAVES
+    // The whole part of uv picks a shape, the rest is where we are on the card. Below zero is the dark core.
+    if (vUv.x > -1.0) {
+      vec2 on = fract(vUv) - 0.5;
+      float seed = floor(vUv.x);
+      if (vUv.y < 1.0) {
+        // A rosette of five to seven pointed leaves, no two the same length
+        float n = 5.0 + mod(seed, 3.0);
+        float turn = (atan(on.y, on.x) / 6.2831853 + 0.5) * n;
+        float off = abs(fract(turn) - 0.5) * 2.0;
+        float reach = 0.3 + (0.11 + 0.09 * hash3(vec3(floor(turn) + 1.5, seed + 0.5, 2.5))) * (1.0 - pow(off, 0.75));
+        if (length(on) > reach) discard;
+      } else {
+        // One or two loose leaves
+        vec2 a = on + vec2(0.36, 0.1), b = mat2(0.5, -0.86, 0.86, 0.5) * (on + vec2(-0.02, 0.3));
+        float la = a.x / 0.46, lb = b.x / 0.4;
+        bool first = la > 0.0 && la < 1.0 && abs(a.y) < 0.13 * sin(3.1416 * pow(la, 0.75));
+        bool second = mod(seed, 2.0) > 0.5 && lb > 0.0 && lb < 1.0 && abs(b.y) < 0.11 * sin(3.1416 * pow(lb, 0.75));
+        if (vDepth > 13.0 || !(first || second)) discard;
+      }
+    } else base *= 0.62;
+  #endif
+
   #ifdef EARTH
     // Grass in two greens, worn through to bare earth here and there.
     vec3 on = normalize(vP), stream;
@@ -189,6 +215,9 @@ void main() {
         ring = max(ring, 1.0 - smoothstep(0.02, 0.05, away - 1.5 - (noise(vP * 3.0 + uTime) - 0.5) * 0.9));
         glints = mix(glints, max(smoothstep(0.68, 0.69, streak) * course, ring), moving);
       }
+      // The river is shallow: pebbles show through.
+      vec3 bed = mix(vec3(0.20, 0.44, 0.42), vec3(0.15, 0.37, 0.37), smoothstep(0.6, 0.61, noise(vP * 5.5)));
+      base = mix(base, bed, moving * 0.6);
       base = mix(base, vec3(0.95, 0.82, 0.62), max(foam, glints));
     }
   #endif
@@ -237,7 +266,10 @@ void main() {
   #endif
 
   vec3 n = normalize(vN);
-  if (!gl_FrontFacing) n = -n;
+  #ifndef LEAVES
+    // A card is lit like the crown it belongs to, whichever side you see.
+    if (!gl_FrontFacing) n = -n;
+  #endif
   float ink = vInk * strokes(vP, vDepth);
 
   #ifdef PLASTER
@@ -256,6 +288,9 @@ void main() {
   #ifdef EARTH
     // Lawns stay green in the shade.
     shade *= land < 0.0 ? vec3(1.2, 1.4, 1.0) : vec3(1.0, 1.75, 0.95);
+  #endif
+  #ifdef LEAVES
+    shade *= vec3(0.95, 1.4, 0.9);
   #endif
   #ifdef ROCK
     shade *= grassy ? vec3(1.0, 1.75, 0.95) : vec3(1.12, 1.2, 0.95);

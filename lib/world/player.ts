@@ -27,7 +27,7 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
   const inverse = new THREE.Quaternion();
   const roll = new THREE.Quaternion();
   const top = new THREE.Vector3();
-  const motion = { speed: 0, air: 0, squash: 0, talking: 0, swim: 0 };
+  const motion = { speed: 0, air: 0, squash: 0, talking: 0 };
   let shownY = 0;
   let jumpQueued = 0;
 
@@ -52,15 +52,15 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
     },
     update(want: { x: number; z: number }, talking: number, time: number, dt: number) {
       const wasGrounded = walker.grounded;
-      // Water slows you down the deeper you are in it.
+      // Wading is slower than walking.
       const wet = THREE.MathUtils.clamp((R - walker.p.length()) / DEPTH, 0, 1);
-      want = { x: want.x * (1 - wet * 0.4), z: want.z * (1 - wet * 0.4) };
+      want = { x: want.x * (1 - wet * 0.35), z: want.z * (1 - wet * 0.35) };
       const grip = walker.grounded ? 11 : 3;
       velocity.x = damp(velocity.x, want.x, grip, dt);
       velocity.z = damp(velocity.z, want.z, grip, dt);
       jumpQueued -= dt;
       if (jumpQueued > 0 && walker.grounded) {
-        walker.vy = JUMP * (1 - wet * 0.3);
+        walker.vy = JUMP;
         walker.grounded = false;
         jumpQueued = 0;
       }
@@ -74,7 +74,7 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
       planet.updateMatrixWorld();
       // Keep only the speed we really achieved, so walking into a wall stops the legs.
       if (dt > 0) velocity.copy(this.moved).divideScalar(dt);
-      if (!wasGrounded && walker.grounded && wet < 0.5) motion.squash = 1;
+      if (!wasGrounded && walker.grounded) motion.squash = 1;
 
       motion.speed = velocity.length();
       if (Math.hypot(want.x, want.z) > 0.2) heading = turnTowards(heading, Math.atan2(want.x, want.z), 1 - Math.exp(-dt * 12));
@@ -85,7 +85,6 @@ export function createPlayer(material: THREE.Material, solids: Solid[][], planet
       person.object.rotation.y = heading;
       motion.air = damp(motion.air, walker.grounded ? 0 : 1, 14, dt);
       motion.squash = damp(motion.squash, 0, 9, dt);
-      motion.swim = damp(motion.swim, walker.grounded ? THREE.MathUtils.smoothstep(wet, 0.65, 0.95) : 0, 8, dt);
       motion.talking = talking * 0.35;
       person.animate(motion, time, dt);
     },

@@ -8,15 +8,6 @@ import { text } from "./signs";
 export const CREAM = "#f6e3c0", WOOD = "#9a5f3c", DARK = "#3f2c3c", MAROON = "#8e2f3b", TEAL = "#5fa39a", TEAL_DARK = "#2f6b68";
 export const MUSTARD = "#f2b632", RED = "#c8453c", BLUE = "#3d78a8", STEEL = "#c9c6cf", BRICK = "#c4704f", GREEN = "#5f8f4e";
 
-export function tree(kit: Kit, x: number, z: number, size: number) {
-  kit.line([[x, 0, z], [x + 0.08 * size, 1.4 * size, z], [x - 0.1 * size, 2.8 * size, z + 0.05]], 0.19 * size, WOOD);
-  kit.line([[x, 1.8 * size, z], [x + 0.7 * size, 2.7 * size, z + 0.2]], 0.09 * size, WOOD);
-  const blobs = [[0, 3.6, 0, 1.25], [1.0, 3.2, 0.3, 0.9], [-1.0, 3.3, -0.2, 0.95], [0.3, 3.3, 0.9, 0.85], [-0.2, 3.2, -0.9, 0.85], [0.4, 4.4, 0, 0.8]];
-  blobs.forEach(([dx, y, dz, r], i) => {
-    kit.leaf(r * size, i % 2 ? "#6f9a52" : GREEN, { at: [x + dx * size, y * size, z + dz * size], scale: [1, 0.78, 1], ink: 0.85 });
-  });
-}
-
 export type House = { w: number; d: number; h: number; color: string; accent?: string; shop?: string; shutter?: string; awning?: string; tank?: boolean };
 
 /** A house facing +z in its own space. With `shop` it gets a sign and a shutter. */

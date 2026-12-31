@@ -113,7 +113,7 @@ function footbridge(site: Site, x: number, z: number, turn: number) {
   });
 }
 
-/** A rocky hill: a river from under its summit, waterfalls, a pond to swim in and a bridge on the way to the sea. */
+/** A rocky hill: a river from under its summit, waterfalls, a pond to wade in and a bridge on the way to the sea. */
 export function buildHillSide(site: Site) {
   const { props } = site;
   const place = (geometry: THREE.BufferGeometry, material: THREE.Material, shadow: boolean) => {

@@ -19,6 +19,7 @@ import { MARKET, districtAt, districts, HILL, PARK, TAPRI, orient, R, SEASIDE, O
 import { createPlayer, RUN, turnTowards, WALK } from "./player";
 import { Site } from "./site";
 import { createRipples } from "./ripples";
+import { createSeaWall } from "./sea-wall";
 import { heightAt } from "./water";
 
 const SIGN_SAMPLE = "भाई की टपरी LUNCH ₹";
@@ -111,7 +112,9 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   planet.updateMatrixWorld(true);
   const player = createPlayer(characters, solids, planet, spawn, heading);
   const ripples = createRipples();
+  const seaWall = createSeaWall();
   scene.add(player.object, ripples.object);
+  planet.add(seaWall.object);
 
   // "You are here", for finding yourself from the air
   const pin = new Kit().tube(0.62, 0.06, 1.3, "#c8453c", { at: [0, 0.65, 0] }).tube(0.3, 0.3, 0.12, "#fbe6c6", { at: [0, 1.32, 0] }).mesh(characters);
@@ -275,8 +278,6 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     view.sinceLook = input.looking ? 0 : view.sinceLook + dt;
     let wanted = followDistance;
     let aimHeight = FOLLOW.height + player.object.position.y;
-    // Swimming, the head is all there is to look at.
-    if (player.object.position.y < 0) aimHeight -= player.object.position.y * 0.45;
     lag.sub(player.moved).multiplyScalar(1 - ease(12));
     let aimX = lag.x;
     let aimZ = lag.z;
@@ -394,6 +395,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     const sin = Math.sin(view.yaw);
     const cos = Math.cos(view.yaw);
     player.update({ x: (wish.x * cos - wish.y * sin) * pace, z: (-wish.x * sin - wish.y * cos) * pace }, talkingTo ? 1 : 0, time, dt);
+    seaWall.update(player.position);
     ripples.update(player.position, player.speed);
     cat.update(player.position, time, dt);
     ball.update(player.position, player.speed, dt);

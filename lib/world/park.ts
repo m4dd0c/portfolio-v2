@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { foliage, type Lump } from "./leaves";
 import { avenue, bush, flowerBed, hedge } from "./green";
 import { Kit, newId } from "./kit";
 import { toon } from "./materials";
@@ -85,9 +86,8 @@ export function buildPark(site: Site) {
       const a = i * 1.05;
       props.line([[Math.sin(a) * 0.75, 0.7, Math.cos(a) * 0.75], [Math.sin(a + 0.5) * 0.4, 2.2, Math.cos(a + 0.5) * 0.4], [Math.sin(a + 1) * 1.7, 4.6, Math.cos(a + 1) * 1.7]], 0.27, WOOD);
       props.line([[Math.sin(a) * 2.3, 4.6, Math.cos(a) * 2.3], [Math.sin(a) * 2.35, 2.6 + (i % 3) * 0.5, Math.cos(a) * 2.35]], 0.03, WOOD, { ink: 0.5 });
-      props.leaf(1.75, i % 2 ? "#6f9a52" : GREEN, { at: [Math.sin(a) * 2.2, 5.4 + (i % 2) * 0.4, Math.cos(a) * 2.2], scale: [1, 0.72, 1], ink: 0.85 });
     }
-    props.leaf(2.2, "#7fa85a", { at: [0, 6.5, 0], scale: [1, 0.7, 1], ink: 0.85 });
+    foliage(props, [{ at: [0, 6.5, 0], r: 2.2, scale: [1, 0.7, 1] }, ...Array.from({ length: 6 }, (_, i): Lump => ({ at: [Math.sin(i * 1.05) * 2.2, 5.4 + (i % 2) * 0.4, Math.cos(i * 1.05) * 2.2], r: 1.75, scale: [1, 0.72, 1] }))], GREEN, { sprigs: 24 });
     site.block(0, 0, 1.5, 1.5, 5);
     garland(site, [-0.95, 1.7, 0.95], [0.95, 1.7, 0.95], 3);
   });

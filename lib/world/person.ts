@@ -30,10 +30,9 @@ export type Look = {
 /** Things people do with their hands (or legs) besides walking and talking. */
 export type Act = "sit" | "pot" | "iron" | "water" | "hold" | "cheer";
 
-export type Motion = { speed: number; air: number; squash: number; talking: number; /** 0 on foot, 1 afloat. */ swim?: number; act?: Act };
+export type Motion = { speed: number; air: number; squash: number; talking: number; act?: Act };
 
 const lerp = THREE.MathUtils.lerp;
-const AHEAD = new THREE.Vector3(0, 0, 1);
 
 function joint(parent: THREE.Object3D, x: number, y: number, z: number) {
   const g = new THREE.Group();
@@ -179,8 +178,6 @@ export function createPerson(material: THREE.Material, look: Look) {
 
   let stride = Math.random() * 6;
   let swing = 0;
-  let stroke = 0;
-  let prone = 0;
   const RUN = 5.2;
 
   const perform = (act: Act, time: number) => {
@@ -251,30 +248,6 @@ export function createPerson(material: THREE.Material, look: Look) {
 
       if (m.act) perform(m.act, time);
 
-      const swim = m.swim ?? 0;
-      prone += ((m.speed > 0.4 ? swim : 0) - prone) * (1 - Math.exp(-dt * 5));
-      if (swim < 0.01 && prone < 0.01) {
-        skirt?.update(time, m.speed);
-        body.position.set(0, 0, 0);
-        body.rotation.x = 0;
-        return;
-      }
-      // Moving, the body lies along the surface and crawls; at rest it treads water upright.
-      stroke += dt * (2.2 + m.speed * 1.5);
-      const tilt = prone * 1.25;
-      body.rotation.x = tilt;
-      body.position.set(0, 1.32 * (1 - Math.cos(tilt)) + Math.sin(time * 2.1) * 0.03 * swim, 0).addScaledVector(AHEAD, -Math.sin(tilt));
-      head.rotation.x -= prone * 0.75;
-      limbs.forEach(({ side, thigh, shin, arm, forearm }, i) => {
-        const kick = Math.sin(time * 9 + i * Math.PI) * 0.28;
-        thigh.rotation.x = lerp(thigh.rotation.x, lerp(Math.sin(time * 3 + i * Math.PI) * 0.35 - 0.2, kick, prone), swim);
-        shin.rotation.x = lerp(shin.rotation.x, lerp(0.5, 0.2, prone), swim);
-        // Round and round for the crawl, small sweeps out to the sides when treading.
-        const round = (stroke + i * Math.PI) % (Math.PI * 2);
-        arm.rotation.x = lerp(arm.rotation.x, lerp(-0.7, round, prone), swim);
-        arm.rotation.z = lerp(arm.rotation.z, side * lerp(1.05 + Math.sin(time * 3) * 0.2, 0.12, prone), swim);
-        forearm.rotation.x = lerp(forearm.rotation.x, lerp(-0.4, -0.25 - 0.6 * Math.max(0, Math.sin(round)), prone), swim);
-      });
       skirt?.update(time, m.speed);
     },
   };

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Kit } from "./kit";
 import { floorAt, pushOut, type Solid } from "./physics";
 import { districtAt, flatToTangent, R, toFlat, toPlanet } from "./planet";
-import { bankAt, heightAt } from "./water";
+import { bankAt, heightAt, stopAtSea } from "./water";
 
 const SIZE = 0.09;
 const E = 1e-3;
@@ -23,7 +23,7 @@ export function createBall(material: THREE.Material, solids: Solid[][], start: T
     update(player: THREE.Vector3, speed: number, dt: number) {
       up.copy(p).normalize();
       away.copy(p).sub(player);
-      // A swimmer's feet are far below the ball, which floats.
+      // Someone wading has their feet below the ball, which floats.
       const lift = p.length() - Math.max(player.length(), R);
       away.addScaledVector(up, -away.dot(up));
       if (away.length() < 0.36 && lift < 0.6 && lift > -0.2) {
@@ -46,6 +46,13 @@ export function createBall(material: THREE.Material, solids: Solid[][], start: T
           vz -= 1.6 * into * hit.nz;
         }
         toPlanet(k, foot.x, foot.z, a.y, p);
+        const back = stopAtSea(p);
+        if (back) {
+          // The sea wall sends it back up the beach.
+          const out = v.dot(back);
+          if (out < 0) v.addScaledVector(back, -1.6 * out);
+          break;
+        }
         if (heightAt(p) > foot.y + 0.2) {
           // Bounces back off the hill
           toPlanet(k, a.x, a.z, a.y, p);

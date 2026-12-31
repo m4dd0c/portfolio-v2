@@ -1,18 +1,44 @@
 import * as THREE from "three";
-import type { Kit } from "./kit";
+import { newId, type Kit, type Vec3 } from "./kit";
+import { foliage } from "./leaves";
 import { districts, reach, toPlanet } from "./planet";
 import type { Site } from "./site";
 import { bankAt, heightAt } from "./water";
 
-const WOOD = "#9a5f3c", POT = "#b9603a";
+const WOOD = "#9a5f3c", BARK = "#a3785a", POT = "#b9603a";
 const LEAVES = ["#5f8f4e", "#6f9a52", "#7fa85a", "#4f8050"];
 const FLOWERS = ["#f2b632", "#e8964a", "#e07a9a", "#c8453c", "#f6e3c0"];
 
 export type Tree = "neem" | "gulmohar" | "ashoka" | "palm" | "pine" | "deodar";
 
-/** A small ball of leaves with few faces: there are thousands of these. */
-function clump(kit: Kit, r: number, color: string, at: [number, number, number], scale: [number, number, number] = [1, 0.85, 1], ink = 0.7) {
-  kit.add(new THREE.IcosahedronGeometry(r, 1), color, { at, scale, ink });
+/** One lump of leaves: there are hundreds of these. */
+const clump = (kit: Kit, r: number, color: string, at: Vec3, scale: Vec3 = [1, 0.85, 1]) => foliage(kit, [{ at, r, scale }], color);
+
+/** A branch that thins towards its end. */
+function limb(kit: Kit, points: Vec3[], thick: number, thin: number, id: number) {
+  const segments = 8, sides = 7;
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+  const g = new THREE.TubeGeometry(curve, segments, 1, sides);
+  const { position, normal } = g.attributes;
+  const middle = new THREE.Vector3();
+  for (let i = 0; i <= segments; i++) {
+    curve.getPointAt(i / segments, middle);
+    const r = THREE.MathUtils.lerp(thick, thin, i / segments);
+    for (let j = i * (sides + 1); j < (i + 1) * (sides + 1); j++) position.setXYZ(j, middle.x + normal.getX(j) * r, middle.y + normal.getY(j) * r, middle.z + normal.getZ(j) * r);
+  }
+  kit.add(g, BARK, { id });
+}
+
+/** A broad street tree: a forking trunk under a few flattened clouds of leaves. */
+export function broadleaf(kit: Kit, x: number, z: number, size: number, tone = 0, lean = 0.6, wide = 1, bloom?: string) {
+  const s = (px: number, y: number, pz: number): Vec3 => [x + px * size * wide, y * size, z + pz * size * wide];
+  const fork = s(-0.05 * lean, 1.75, 0);
+  const id = newId();
+  limb(kit, [s(0, -0.05, 0), s(0.09 * lean, 0.9, 0), fork], 0.22 * size, 0.15 * size, id);
+  kit.leaf(0.155 * size, BARK, { at: fork, id });
+  const lumps: [number, number, number, number][] = [[0.05, 4.15, 0, 1.2], [1.2, 3.35, 0.3, 0.92], [-1.2, 3.5, -0.3, 0.95], [0.25, 3.2, 1.1, 0.82], [-0.25, 3.3, -1.1, 0.85], [0.5, 4.85, -0.15, 0.72]];
+  for (const [dx, y, dz] of lumps.slice(0, 5)) limb(kit, [fork, s(dx * 0.42 - 0.04 * lean, 2.4, dz * 0.42), s(dx * 0.85, y - 0.45, dz * 0.85)], 0.115 * size, 0.05 * size, id);
+  foliage(kit, lumps.map(([dx, y, dz, r]) => ({ at: s(dx, y, dz), r: r * size, scale: [wide, bloom ? 0.62 : 0.76, wide] })), LEAVES[tone % 4], { bloom, sprigs: 9 });
 }
 
 /** Draws a tree, makes its trunk solid, and keeps the camera out of its crown. */
@@ -28,18 +54,18 @@ function shape(site: Site, kind: Tree, size: number, lean: number, tone: number)
     // A tall bare trunk with a few flat clouds of needles near the top
     const tip: [number, number, number] = [lean * 0.7 * size, 6.6 * size, 0.2 * size];
     kit.line([[0, 0, 0], [lean * 0.2 * size, 3 * size, 0], tip], 0.13 * size, "#a87a5c");
-    [[0, 6.7, 0, 0.95], [0.75, 5.7, 0.3, 0.7], [-0.7, 5.2, -0.3, 0.72], [0.35, 4.5, -0.6, 0.5]].forEach(([dx, y, dz, r], i) => {
+    const clouds = [[0, 6.7, 0, 0.95], [0.75, 5.7, 0.3, 0.7], [-0.7, 5.2, -0.3, 0.72], [0.35, 4.5, -0.6, 0.5]].map(([dx, y, dz, r], i) => {
       const px = dx + (lean * 0.7 * y) / 6.6;
       if (i) kit.line([[(lean * 0.7 * (y - 0.6)) / 6.6 * size, (y - 0.6) * size, 0], [px * size, y * size, dz * size]], 0.045 * size, "#a87a5c", { ink: 0.6 }, 4);
-      clump(kit, r * size, LEAVES[(i + tone) % 2 ? 3 : 0], [px * size, y * size, dz * size], [1.1, 0.75, 1], 0.85);
-      clump(kit, r * 0.6 * size, LEAVES[i % 3], [(px + 0.4) * size, (y - 0.25) * size, (dz + 0.2) * size], [1.1, 0.7, 1], 0.7);
+      return { at: [px * size, y * size, dz * size] as Vec3, r: r * 1.12 * size, scale: [1.2, 0.66, 1.1] as Vec3 };
     });
+    foliage(kit, clouds, LEAVES[tone % 2 ? 3 : 0], { sprigs: 6 });
     site.block(0, 0, 0.36 * size, 0.36 * size, 4);
     return;
   }
   if (kind === "deodar") {
     kit.tube(0.1 * size, 0.15 * size, 1 * size, WOOD, { at: [0, 0.5 * size, 0] }, 8);
-    for (let i = 0; i < 4; i++) kit.add(new THREE.ConeGeometry((1.15 - i * 0.24) * size, 1.6 * size, 8), LEAVES[(i + tone) % 2 ? 3 : 0], { at: [Math.sin(i * 2 + lean) * 0.05, (1.35 + i * 0.85) * size, 0], rot: [0, i + lean, 0], ink: 0.85 });
+    foliage(kit, [[1.35, 1.12], [2.2, 0.92], [3.05, 0.7], [3.8, 0.48], [4.4, 0.27]].map(([y, r], i) => ({ at: [Math.sin(i * 2 + lean) * 0.08 * size, y * size, 0], r: r * size, scale: [1, 0.82, 1] })), LEAVES[tone % 2 ? 3 : 0], { sprigs: 6 });
     site.block(0, 0, 0.5 * size, 0.5 * size, 3);
     site.overhead.push(...site.upstairs(0, 0, 1.6 * size, 1.6 * size, 4.6 * size, 0.8 * size));
     return;
@@ -47,8 +73,7 @@ function shape(site: Site, kind: Tree, size: number, lean: number, tone: number)
   if (kind === "ashoka") {
     kit.tube(0.09 * size, 0.13 * size, 1.2 * size, WOOD, { at: [x, 0.6 * size, z] }, 8);
     // The tall, narrow kind that lines Delhi driveways
-    kit.turned([[0.02, 0.7], [0.42, 1.0], [0.5, 1.9], [0.4, 3.3], [0.2, 4.5], [0, 5.0]].map(([r, y]): [number, number] => [r * size, y * size]), LEAVES[lean > 0 ? 3 : 0], { at: [x, 0, z] });
-    for (let i = 0; i < 7; i++) clump(kit, 0.24 * size, LEAVES[i % 3], [x + Math.cos(i * 2.4) * 0.34 * size, (1.2 + i * 0.42) * size, z + Math.sin(i * 2.4) * 0.34 * size], [1, 1.5, 1]);
+    foliage(kit, [[1.35, 0.5], [2.15, 0.56], [3, 0.5], [3.8, 0.4], [4.5, 0.28]].map(([y, r]) => ({ at: [x, y * size, z], r: r * size, scale: [1, 1.15, 1] })), LEAVES[lean > 0 ? 3 : 0], { sprigs: 5 });
     site.block(x, z, 0.4 * size, 0.4 * size, 3);
     site.overhead.push(...site.upstairs(x, z, 1.1 * size, 1.1 * size, 5 * size, 0.9 * size));
     return;
@@ -65,24 +90,20 @@ function shape(site: Site, kind: Tree, size: number, lean: number, tone: number)
     return;
   }
   const wide = kind === "gulmohar" ? 1.25 : 1;
-  kit.line([[x, 0, z], [x + 0.1 * lean * size, 1.5 * size, z], [x - 0.12 * lean * size, 3 * size, z]], 0.18 * size, WOOD);
-  for (const s of [-1, 1]) kit.line([[x, 1.7 * size, z], [x + s * 0.75 * size * wide, 2.9 * size, z + s * 0.25]], 0.085 * size, WOOD);
-  const crown = [[0, 3.75, 0, 1.25], [1.05, 3.4, 0.35, 0.95], [-1.05, 3.45, -0.25, 0.95], [0.3, 3.45, 1.0, 0.85], [-0.25, 3.4, -1.0, 0.85], [0.35, 4.45, 0, 0.8]];
-  crown.forEach(([dx, y, dz, r], i) => {
-    const at: [number, number, number] = [x + dx * size * wide, y * size, z + dz * size * wide];
-    kit.leaf(r * size, LEAVES[(i + tone) % 4], { at, scale: [1, kind === "gulmohar" ? 0.6 : 0.8, 1], ink: 0.85 });
-    // Gulmohar in full flower
-    if (kind === "gulmohar") kit.leaf(r * 0.72 * size, i % 2 ? "#e0583c" : "#e8784a", { at: [at[0] + 0.12, at[1] + r * 0.3 * size, at[2] + 0.1], scale: [1, 0.55, 1], ink: 0.7 });
-  });
+  broadleaf(kit, x, z, size, tone, lean, wide, kind === "gulmohar" ? "#e0633f" : undefined);
   site.block(x, z, 0.42 * size, 0.42 * size, 3);
   site.overhead.push(...site.upstairs(x, z, 3.1 * size * wide, 3.1 * size * wide, 5 * size, 2.6 * size));
 }
 
 export function bush(kit: Kit, x: number, z: number, size: number, flower?: string) {
-  for (let i = 0; i < 4; i++) {
+  const lumps = [0, 1, 2, 3].map((i) => {
     const a = i * 1.7 + x;
-    clump(kit, (0.32 + (i % 3) * 0.06) * size, LEAVES[i % 4], [x + Math.cos(a) * 0.27 * size, 0.2 * size, z + Math.sin(a) * 0.27 * size]);
-    if (flower) for (let j = 0; j < 2; j++) kit.add(new THREE.IcosahedronGeometry(0.06, 0), flower, { at: [x + Math.cos(a + j) * 0.36 * size, (0.38 + j * 0.08) * size, z + Math.sin(a + j) * 0.36 * size], ink: 0.5 });
+    return { at: [x + Math.cos(a) * 0.27 * size, (0.22 + (i % 2) * 0.1) * size, z + Math.sin(a) * 0.27 * size] as Vec3, r: (0.34 + (i % 3) * 0.06) * size, scale: [1, 0.85, 1] as Vec3 };
+  });
+  foliage(kit, lumps, LEAVES[Math.abs(Math.round(x * 3 + z)) % 4], { sprigs: 2 });
+  if (flower) for (let i = 0; i < 8; i++) {
+    const a = i * 0.85 + x;
+    kit.add(new THREE.IcosahedronGeometry(0.06, 0), flower, { at: [x + Math.cos(a) * 0.46 * size, (0.42 + (i % 3) * 0.09) * size, z + Math.sin(a) * 0.46 * size], ink: 0.5 });
   }
 }
 
@@ -97,7 +118,11 @@ function tuft(kit: Kit, x: number, z: number, n: number) {
 
 /** A clipped hedge along x, relative to the current group. */
 export function hedge(site: Site, x: number, z: number, length: number, height = 0.75, turn = 0) {
-  site.props.soft(length, height, 0.5, 0.16, LEAVES[0], { at: [x, height / 2, z], rot: [0, turn, 0] });
+  const n = Math.round(length / 0.5);
+  foliage(site.props, Array.from({ length: n }, (_, i) => {
+    const d = ((i + 0.5) / n - 0.5) * (length - 0.2);
+    return { at: [x + Math.cos(turn) * d, height * 0.5, z - Math.sin(turn) * d], r: 0.4, scale: [1, height * 1.25, 0.8] };
+  }), LEAVES[0], { sprigs: Math.round(length) });
   site.block(x, z, length, 0.5, height, turn);
 }
 

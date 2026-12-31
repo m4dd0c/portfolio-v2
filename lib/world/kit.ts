@@ -39,8 +39,16 @@ export function paint(geometry: THREE.BufferGeometry, color: string, ink = 1, gl
 /** Collects simple shapes and merges them into one mesh, so a prop is one draw call. */
 export class Kit {
   private parts: THREE.BufferGeometry[] = [];
-  /** Applied to every new part, for building things in groups. */
-  readonly base = new THREE.Matrix4();
+
+  /** `base` is applied to every new part, for building things in groups. */
+  constructor(readonly base = new THREE.Matrix4()) {}
+
+  private leafKit?: Kit;
+
+  /** Leaf cards are drawn with their own material, so they collect here. Shares this kit's placement. */
+  get leaves(): Kit {
+    return (this.leafKit ??= new Kit(this.base));
+  }
 
   get empty() {
     return this.parts.length === 0;
