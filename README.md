@@ -34,7 +34,7 @@ Then open [localhost:3000/tapri](http://localhost:3000/tapri).
 | Talk to someone, pet the cat | E, or click them | Tap them |
 | Map | M | Map button |
 | Drone | V, then drag or WASD to fly and scroll to zoom | Drone button, then drag and pinch |
-| Settings: volumes, start over | O | Settings button |
+| Settings: volumes, your name, start over | O | Settings button |
 | Mute | N | In settings |
 
 ## What's in it
@@ -47,9 +47,12 @@ Then open [localhost:3000/tapri](http://localhost:3000/tapri).
 - **Six districts** on one small planet: Tapri, Market, Old Town, Hill Side, Sea Side and Park.
 - **Eleven people to talk to**, and a crowd that gets on with its evening.
 - **Neighbours who notice.** Follow someone too long and they lose their temper. Jump off something high and people talk about it, even days later.
+- **Neighbours with lives of their own.** They chat, greet each other on the road and argue across the square. Stand too close and they step away. Listen in too closely and they notice.
+- **Your name on the hoarding.** Type it on the title screen or in Settings.
+- **Small stories and a small game.** Ask around about Raju, or about who was in the kitchen, or play चिड़िया उड़ with Pinky.
 - **A cat** that follows you, once you have woken it, and misbehaves.
 - **Sound and music made in code**, with no audio files.
-- **A saved place.** Your position, the cat's and what people remember about you are kept in the browser's local storage, so you can carry on later.
+- **A saved place.** Your position, your name, your sound settings, where the cat is and what people remember about you are kept in the browser's local storage, so you can carry on later.
 - **Things hidden in plain sight.** Finding them is your job.
 
 To skip the title and start in a district, add its name to the address: `/tapri#market`, `#oldtown`, `#hill`, `#seaside` or `#park`. This replaces your saved place.
@@ -70,6 +73,8 @@ Wrapping lifts the middle of anything long, so a wire or beam that is straight o
 app/tapri/        The page and its interface: title, chat, map, settings
 lib/ink-line.ts   The hand-cut shape behind buttons and panels
 lib/world/        The world itself
+docs/writing-the-mohalla.md
+                  How signs and people are written (spoilers)
 docs/messenger/   Study notes on messenger.abeto.co
 plan.md           The art direction plan, with its results
 ```
@@ -84,13 +89,18 @@ Good places to start in `lib/world/`:
 | District colours | `palette.ts` |
 | Houses, shops and street objects | `parts.ts`, `fronts.ts`, `walls.ts`, `street.ts` |
 | What people say | `dialogue.ts` |
+| What they say to each other | `banter.ts` |
+| Signs, posters and wall ads | `wordplay.ts`, `posters.ts`, `parts.ts` |
+| The crowd, and how it moves | `crowd.ts`, `motion.ts` |
 | Who they are and where they stand | `people.ts` |
 | Movement and collision | `player.ts`, `physics.ts`, `swim.ts` |
-| What people notice and remember | `notice.ts`, `memory.ts`, `gossip.ts` |
+| What people notice, remember and say about it | `notice.ts`, `memory.ts`, `gossip.ts` |
 | The cat | `cat.ts` |
 | Shaders and ink lines | `materials.ts`, `ink.ts` |
 | Sound and music | `sound.ts`, `sound-beds.ts`, `music.ts` |
 | What gets saved | `save.ts` |
+
+Before adding a sign, a poster or a line of dialogue, read [Writing the mohalla](docs/writing-the-mohalla.md).
 
 If you move buildings around, raise the number in `KEY` in `save.ts`, so nobody comes back to a spot inside a wall.
 

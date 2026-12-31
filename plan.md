@@ -154,3 +154,9 @@ Make walls look lived in
     Frame rate on this Mac 60 fps 60 fps 60 fps (met)
     The tapri itself is the busiest view (1,628 scraps). It was left alone on purpose.
     Cracks are drawn as thin shapes on the wall, not through the shader as first planned.
+
+    Since this plan, Jan 1, 2027
+    This plan covers the look of the world and is finished. Some of what it says about signs has changed:
+    • These shops have new names. LOOKING LIKE A WOW is कल पक्का TAILORS, ₹10 वाला बिस्कुट is छुट्टे की टॉफ़ी STORE, प्रशांत CROISSANT is कल की ताज़ी BAKERY, SIDE SMILE STUDIO is हँसना मना है STUDIO, स्टार गैरेज is चलेगी, भाई GARAGE, रसोड़े में कौन था is तीन सीटी बर्तन भंडार, and मोये मोये RADIO is दो थप्पड़ RADIO REPAIR.
+    • Ten more hip-hop signs were added, so the reference counts above are out of date. The rule against artist names is looser: a sign may use a name or title if it also works as an ordinary sign.
+    • The current rules for signs, posters and dialogue are in docs/writing-the-mohalla.md.
