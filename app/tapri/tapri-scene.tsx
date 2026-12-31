@@ -92,7 +92,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   }, [canFly, flying, toggleDrone]);
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#f0b98d] text-[#3b2430]">
+    <main className={`${css.cursors} fixed inset-0 overflow-hidden bg-[#f0b98d] text-[#3b2430]`}>
       <div
         ref={host}
         role="application"

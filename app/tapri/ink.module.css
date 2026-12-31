@@ -1,3 +1,21 @@
+/* Drawn cursors: a paper arrow, a cat's paw over anything that can be clicked, and the paw closed while turning the view. */
+.cursors {
+  --arrow: url("/cursors/arrow.png") 4 3, auto;
+  --paw: url("/cursors/paw.png") 16 3, pointer;
+  --drag: url("/cursors/drag.png") 16 14, grabbing;
+  cursor: var(--arrow);
+}
+@supports (cursor: image-set(url("a.png") 1x) 0 0, auto) {
+  .cursors {
+    --arrow: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 4 3, auto;
+    --paw: image-set(url("/cursors/paw.png") 1x, url("/cursors/paw@2x.png") 2x) 16 3, pointer;
+    --drag: image-set(url("/cursors/drag.png") 1x, url("/cursors/drag@2x.png") 2x) 16 14, grabbing;
+  }
+}
+.cursors button { cursor: var(--paw); }
+.cursors canvas[data-cursor="paw"] { cursor: var(--paw); }
+.cursors canvas[data-cursor="drag"] { cursor: var(--drag); }
+
 .lettered {
   font-family: var(--font-chewy), cursive;
   font-weight: 400;
@@ -32,7 +50,7 @@
   gap: 0.5rem;
   color: #3a1f33;
   line-height: 1.2;
-  cursor: pointer;
+  cursor: var(--paw);
   transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 .button:hover { transform: rotate(-1.2deg) scale(1.05); }
@@ -96,7 +114,7 @@
   visibility: visible;
   transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1), opacity 0.15s;
 }
-[data-state="near"] .bubble { transform: translateX(-50%) scale(1.12); pointer-events: auto; cursor: pointer; }
+[data-state="near"] .bubble { transform: translateX(-50%) scale(1.12); pointer-events: auto; cursor: var(--paw); }
 [data-state="near"] .bubble:hover { transform: translateX(-50%) scale(1.24); }
 [data-state="near"] .bubble:active { transform: translateX(-50%) scale(1.05); }
 .bubble .key { display: none; }

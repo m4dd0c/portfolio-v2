@@ -407,6 +407,18 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     events.onBubble(bubble);
   };
 
+  /** Shows what a click would do: turn the view, or reach for the cat or whoever is close enough to talk to. */
+  const updateCursor = () => {
+    let cursor = "";
+    if (input.looking) cursor = "drag";
+    else if (!drone.airborne && !talkingTo && arrival === 1) {
+      raycaster.setFromCamera(spotOnScreen.set(pointer.x, -pointer.y), camera);
+      if (pointsAt(cat.object.position, 0.18, 0.32) || (near && pointsAt(people.get(near).position, 1, 0.7))) cursor = "paw";
+    }
+    if (canvas.dataset.cursor !== cursor) canvas.dataset.cursor = cursor;
+  };
+  const spotOnScreen = new THREE.Vector2();
+
   const clock = new THREE.Clock();
   const still = { x: 0, y: 0, fast: false };
   const ahead = new THREE.Vector3();
@@ -450,6 +462,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     if (arrival === 1 && (place < 0 || sinceBorder > 0.5) && here !== place) events.onPlace((place = here));
     updateCamera(dt, moving);
     updateBubble();
+    updateCursor();
     hideBeyondHorizon(camera.position, planet);
 
     pipeline.render(scene, camera);

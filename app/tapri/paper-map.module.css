@@ -80,7 +80,7 @@
   overflow: hidden;
   backface-visibility: hidden;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--paw);
 }
 /* Printed panels overlap by a hair, so nothing shows through the creases. */
 .paper { inset: calc(var(--s) * -0.007); background: #9ccbc6; }
