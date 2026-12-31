@@ -1,6 +1,7 @@
 import { type Kit, type Vec3 } from "./kit";
 import { VERGE, bend } from "./road";
-import { districts, HILL, MARKET, OLD_TOWN, TAPRI, toFlat, toPlanet } from "./planet";
+import { occupied } from "./physics";
+import { districtAt, districts, HILL, MARKET, OLD_TOWN, R, TAPRI, toFlat, toPlanet } from "./planet";
 import { room, type Site } from "./site";
 import { bankAt, heightAt } from "./water";
 
@@ -17,6 +18,22 @@ function pole(kit: Kit, h: number) {
     kit.box(0.09, 0.09, 1.6, "#6b5a68", { at: [0, y, 0] });
     for (const z of PINS) kit.tube(0.035, 0.05, 0.13, "#f6e3c0", { at: [0, y + 0.11, z] }, 8);
   }
+}
+
+/**
+ * How far below the flat line between its ends a wire hangs, `t` of the way along.
+ * Wrapping lifts the middle of anything long: over 15 m that is more than a metre, enough to
+ * pull a slack wire straight. So that comes off first, and `sag` is what is really seen.
+ */
+const drop = (a: Vec3, b: Vec3, sag: number, t: number) => {
+  const turned = Math.hypot(b[0] - a[0], b[2] - a[2]) / R;
+  return 4 * t * (1 - t) * (sag + ((R + (a[1] + b[1]) / 2) * turned ** 2) / 8);
+};
+const along = (a: Vec3, b: Vec3, sag: number, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - drop(a, b, sag, t), a[2] + (b[2] - a[2]) * t];
+
+/** A long wire between two points on a district's paper, with a sag that survives the wrapping. */
+export function hang(kit: Kit, a: Vec3, b: Vec3, sag: number) {
+  kit.line(Array.from({ length: 13 }, (_, i) => along(a, b, sag, i / 12)), 0.012, "#33232f", { ink: 0 }, 32);
 }
 
 /** Poles all the way round the ring road, on the same side, every wire running from one to the next until the loop closes. */
@@ -46,6 +63,17 @@ export function buildPowerLine(sites: Site[]) {
       poles.push({ k, x, z, y: ground + h - 0.23, gap: 0.6 });
     }
   }
+  // Tree crowns are the square ones up high, and a wire may well pass through leaves.
+  const inTheWay = sites.map((site) => [...site.solids, ...site.overhead.filter((s) => s.hx !== s.hz || s.top < 3.5)]);
+  /** Is there a hand's breadth of air under the whole wire? */
+  const clear = (k: number, a: Vec3, b: Vec3, sag: number) => {
+    for (let t = 0.06; t < 0.95; t += 0.02) {
+      const [x, y, z] = along(a, b, sag, t), p = toPlanet(k, x, z, y), there = districtAt(p), flat = toFlat(there, p);
+      if (occupied(flat.x, flat.y - 0.1, flat.z, inTheWay[there], 0.06)) return false;
+    }
+    return true;
+  };
+  let n = 0;
   poles.forEach((a, i) => {
     const b = poles[(i + 1) % poles.length];
     for (const pin of PINS) for (const row of [0, 1]) {
@@ -53,7 +81,11 @@ export function buildPowerLine(sites: Site[]) {
       // The next pole may belong to the next district: find it on this one's paper.
       const end = toFlat(a.k, toPlanet(b.k, b.x, b.z + pin, b.y - row * b.gap));
       const start: Vec3 = [a.x, a.y - row * a.gap, a.z + pin];
-      sites[a.k].props.wire(start, [end.x, end.y, end.z], 0.45 + row * 0.15 + Math.abs(pin) * 0.1);
+      const to: Vec3 = [end.x, end.y, end.z];
+      // Every wire was put up by somebody else, so no two are equally slack.
+      let sag = Math.hypot(to[0] - start[0], to[2] - start[2]) * (0.085 + 0.02 * Math.sin(n++ * 2.4) + row * 0.01);
+      while (sag > 0.15 && !clear(a.k, start, to, sag)) sag *= 0.85;
+      hang(sites[a.k].props, start, to, sag);
     }
   });
   return poles;

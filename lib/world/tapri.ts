@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { corrugated, Kit, type Vec3 } from "./kit";
 import { BENCHES, LAMP, SCOOTER, solids, overhead } from "./layout";
 import { steamMaterial, toon } from "./materials";
-import { PINS, TAPRI_POLE } from "./power";
+import { hang, PINS, TAPRI_POLE } from "./power";
 import type { Site } from "./site";
 import { text } from "./signs";
 import { meters } from "./walls";
@@ -199,7 +199,7 @@ function pole(kit: Kit) {
     });
   }
   const targets: Vec3[] = [[-7.2, 6.2, -3.2], [-3.2, 6.4, -3.2], [-1.2, 6.2, -3.3], [-0.7, 4.6, -4.1], [2.9, 4.9, -4.6], [5.5, 4.6, -4.1], [8.7, 5.6, -5]];
-  targets.forEach((t, i) => kit.wire([x, i % 2 ? 6.82 : 6.37, z + PINS[i % 4]], t, 0.25 + (i % 3) * 0.2));
+  targets.forEach((t, i) => hang(kit, [x, i % 2 ? 6.82 : 6.37, z + PINS[i % 4]], t, 0.3 + (i % 3) * 0.22));
   // Feed for the tapri's bulb. Probably not legal.
   kit.wire([x + 0.1, 5.3, z], [0.35, 2.85, -1.75], 0.35, 0.009);
 }

@@ -4,6 +4,7 @@ import { avenue, flowerBed, pot } from "./green";
 import { Kit, type Vec3 } from "./kit";
 import { toon } from "./materials";
 import { BLUE, CREAM, DARK, lampPost, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
+import { hang } from "./power";
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
@@ -115,9 +116,9 @@ export function buildOldTown(site: Site) {
 
   const west = pole(site, -9.3, 3.1, 9.4, 0.9), south = pole(site, 9.3, 11.6, 9, -0.5), east = pole(site, 8.9, -5.4, 9.6, 1.2);
   for (const n of [0, 3]) {
-    props.wire(west(n), east(n), 1.1);
-    props.wire(south(n), east(n, true), 0.9);
-    props.wire(west(n, true), south(n, true), 1.2);
+    hang(props, west(n), east(n), 1.3 + n * 0.12);
+    hang(props, south(n), east(n, true), 1.35 - n * 0.13);
+    hang(props, west(n, true), south(n, true), 1.2 + n * 0.14);
   }
   clockTower(site, 0, 8.4, 0);
   garland(site, [-10.2, 3.6, 9.2], [-1.6, 4.6, 8.8], 6);
