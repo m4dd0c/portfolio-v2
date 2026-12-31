@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { paint } from "./kit";
+import { hump } from "./land";
 import { toon } from "./materials";
 import { OLD_TOWN, MARKET, districts, HILL, HALF, TAPRI, R } from "./planet";
 import type { Site } from "./site";
@@ -24,7 +25,7 @@ export function bendAt(angle: number) {
 }
 
 /** A flat strip following a line of points, between two distances to its left (negative) and right. */
-export function strip(line: [number, number][], from: number, to: number, y: number, color: string) {
+export function strip(line: [number, number][], from: number, to: number, y: number | ((x: number, z: number) => number), color: string) {
   let along = 0;
   const edges = line.map(([x, z], i) => {
     const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, line.length - 1)];
@@ -38,14 +39,15 @@ export function strip(line: [number, number][], from: number, to: number, y: num
   for (let i = 0; i + 1 < edges.length; i++) {
     const [a, b] = edges[i], [c, d] = edges[i + 1];
     for (const p of [a, b, c, c, b, d]) {
-      positions.push(p.x, y, p.z);
+      positions.push(p.x, typeof y === "number" ? y : y(p.x, p.z), p.z);
       uvs.push(p.u, p.side);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(positions.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  if (typeof y === "number") g.setAttribute("normal", new THREE.Float32BufferAttribute(positions.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  else g.computeVertexNormals();
   return paint(g, color, 0.7);
 }
 
@@ -60,10 +62,12 @@ export function buildRoad(site: Site, tarmac: THREE.Material, kerb: THREE.Materi
     mesh.receiveShadow = true;
     site.place(mesh, 0.9);
   };
-  lay(strip(line, -VERGE, VERGE, 0.03, "#828a92"), tarmac);
+  // It climbs over the river on the hill side.
+  const level = (y: number) => (k === HILL ? (x: number) => hump(x) + y : y);
+  lay(strip(line, -VERGE, VERGE, level(0.03), "#828a92"), tarmac);
   for (const s of [-1, 1]) {
     const edges = [s * VERGE, s * (VERGE + KERB)].sort((a, b) => a - b);
-    lay(strip(line, edges[0], edges[1], 0.05, "#e6d3b8"), kerb);
+    lay(strip(line, edges[0], edges[1], level(0.05), "#e6d3b8"), kerb);
   }
   site.clear.push([0, oz, HALF * 2, 2 * (VERGE + KERB) + 1.3]);
 

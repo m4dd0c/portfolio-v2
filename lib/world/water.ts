@@ -1,42 +1,36 @@
 import * as THREE from "three";
-import { brookBank, hillAt, plungeBank } from "./land";
-import { districtAt, HILL, toFlat } from "./planet";
+import { deckAt, hillAt } from "./land";
+import { districtAt, HILL, SEASIDE, toFlat } from "./planet";
 import { shoreAt } from "./shore";
 
 export const RIM = { width: 0.32, height: 0.15 };
 /** Deep enough that only head and shoulders stay dry. */
 export const DEPTH = 1.25;
-const PADDLE = 0.4;
 
-/** Metres to the nearest water: the sea, the pool under the falls, or the brook. Negative in the water. */
+/** The hill's flat metres, or null on the far side of the planet. The rock spills over into the park, so this ignores districts. */
+const onHill = (p: THREE.Vector3) => (p.x > -0.2 * p.length() ? null : toFlat(HILL, p));
+
+/** Metres to the nearest water: sea, river or pond. Negative in the water, except on the bridge over it. */
 export function bankAt(p: THREE.Vector3) {
-  const sea = shoreAt(p);
-  if (districtAt(p) !== HILL) return sea;
-  const { x, z } = toFlat(HILL, p);
-  return Math.min(sea, plungeBank(x, z), brookBank(x, z));
+  const flat = onHill(p);
+  return flat && deckAt(flat.x, flat.z) > 0 ? Infinity : shoreAt(p);
 }
 
-/** Height of the bare land: 0 everywhere except on the hill. */
+/** Height of the bare land: 0 everywhere except on the hill and the road's bridge. */
 export function heightAt(p: THREE.Vector3) {
-  if (districtAt(p) !== HILL) return 0;
-  const { x, z } = toFlat(HILL, p);
-  return hillAt(x, z);
+  const flat = onHill(p);
+  return flat ? Math.max(hillAt(flat.x, flat.z), deckAt(flat.x, flat.z)) : 0;
 }
 
-const slope = (top: number, depth: number, bank: number) => THREE.MathUtils.lerp(top, -depth, THREE.MathUtils.smoothstep(-bank, 0, depth * 0.9));
+/** Whether the water here has a sandy edge rather than a stone one. */
+export const isNatural = (k: number) => k === HILL || k === SEASIDE;
 
-/** What feet stand on: hill, stone rim, or the bed sloping away under the water. */
+/** What feet stand on: hill, bridge, stone rim, or the bed sloping away under the water. */
 export function bedAt(p: THREE.Vector3) {
-  const sea = shoreAt(p);
-  if (sea < 0) return slope(RIM.height, DEPTH, sea);
-  if (districtAt(p) === HILL) {
-    const { x, z } = toFlat(HILL, p);
-    const plunge = plungeBank(x, z), brook = brookBank(x, z);
-    if (plunge < 0) return Math.max(hillAt(x, z), slope(0, DEPTH, plunge));
-    if (brook < 0) return slope(0, PADDLE, brook);
-    const hill = hillAt(x, z);
-    if (hill > 0) return hill;
-  }
-  return sea < RIM.width ? RIM.height : 0;
+  const height = heightAt(p);
+  if (height > 0) return height;
+  const bank = shoreAt(p);
+  if (bank > RIM.width) return 0;
+  const top = isNatural(districtAt(p)) ? 0 : RIM.height;
+  return bank > 0 ? top : THREE.MathUtils.lerp(top, -DEPTH, THREE.MathUtils.smoothstep(-bank, 0, DEPTH * 0.9));
 }
-

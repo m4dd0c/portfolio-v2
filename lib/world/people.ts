@@ -3,11 +3,11 @@ import type { NpcId } from "./dialogue";
 import { Kit } from "./kit";
 import { type Act, createPerson, type Look } from "./person";
 import { MARKET, PARK, TAPRI, orient, SEASIDE, OLD_TOWN, toPlanet } from "./planet";
-import { alongSea } from "./promenade";
+import { alongWall } from "./promenade";
 import type { Site } from "./site";
 
 const at = (x: number, inland: number, y: number): [number, number, number, number, number] => {
-  const p = alongSea(x, inland);
+  const p = alongWall(x, inland);
   return [SEASIDE, p.x, y, p.z, p.turn + Math.PI];
 };
 

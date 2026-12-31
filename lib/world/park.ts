@@ -7,7 +7,7 @@ import { orient, PARK, toPlanet } from "./planet";
 import { slabMaterial } from "./road";
 import { text } from "./signs";
 import type { Site } from "./site";
-import { boat, carrom, cow, dog, garland, hoarding } from "./street";
+import { carrom, cow, dog, garland, hoarding } from "./street";
 
 /** The neighbourhood garden, with an old banyan at the far end and kites above it. */
 export function buildPark(site: Site) {
@@ -68,7 +68,6 @@ export function buildPark(site: Site) {
   dog(site, 4.6, -2.6, 0.8, "#6b4a3f");
   cow(site, -6.6, -4.8, 1.9);
   site.clear.push([0, -8, 12, 11]);
-  for (const [x, z, turn, color] of [[17.4, 5, 1.5, BLUE], [-17.4, -5.6, 1.64, MUSTARD], [-5.4, -17.4, 0.07, RED]] as const) boat(site, x, z, turn, color);
 
   // The banyan, on a stepped platform
   site.group(0, -8, 0, () => {

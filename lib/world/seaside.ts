@@ -5,11 +5,12 @@ import { Kit, newId } from "./kit";
 import { toon } from "./materials";
 import { bench, BLUE, CREAM, DARK, GREEN, MAROON, MUSTARD, RED, STEEL, TEAL, TEAL_DARK, WOOD } from "./parts";
 import { orient, SEASIDE, toPlanet } from "./planet";
-import { alongSea } from "./promenade";
-import { slabMaterial, strip, tarmacMaterial } from "./road";
+import { alongSea, alongWall, BEACH } from "./promenade";
+import { slabMaterial, strip } from "./road";
+import { shoreAt } from "./shore";
 import { text } from "./signs";
 import type { Site } from "./site";
-import { boat, cycle, dog, kiosk, taxi, thela } from "./street";
+import { boat, cycle, dog, kiosk, thela } from "./street";
 
 const END = 14.2;
 /** Gaps in the sea wall, with a way down to the water. */
@@ -44,36 +45,33 @@ function deco(site: Site, x: number, z: number, turn: number, w: number, d: numb
   });
 }
 
-/** A long curve of sea wall, lamps and palms, with everyone out for the evening. */
+/** A beach, then a long curve of sea wall and promenade, with everyone out for the evening. The ground itself is painted by the EARTH shader. */
 export function buildSeaside(site: Site) {
   const { props } = site;
   const line = (inland: number): [number, number][] => Array.from({ length: 41 }, (_, i) => {
     const p = alongSea(-END + (i / 40) * 2 * END, inland);
-    return [p.x, p.z];
-  });
+    return [p.x, p.z] as [number, number];
+  }).filter(([x, z]) => shoreAt(toPlanet(SEASIDE, x, z)) > 1.2);
   const lay = (geometry: THREE.BufferGeometry, material: THREE.Material) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     site.place(mesh, 0.9);
   };
   const slabs = slabMaterial(), kerb = toon();
-  lay(strip(line(2.2), -1.85, 1.85, 0.024, "#d8c0a6"), slabs);
-  lay(strip(line(6.1), -1.9, 1.9, 0.03, "#828a92"), tarmacMaterial());
-  for (const inland of [4.1, 8.1]) lay(strip(line(inland), -0.09, 0.09, 0.05, "#e6d3b8"), kerb);
-  lay(strip(line(8.75), -0.55, 0.55, 0.02, "#d8c0a6"), slabs);
-  site.ground(0, -12.8, 2.2, 12, "#d8c0a6", slabs, 0.018);
-  for (let i = 0; i < 26; i++) {
-    const p = alongSea(-13.5 + i * 1.08, 4.4);
-    site.clear.push([p.x, p.z, 2.6, 9.6]);
+  lay(strip(line(BEACH + 2.3), -1.75, 1.75, 0.024, "#d8c0a6"), slabs);
+  for (const inland of [0.5, 4.1]) lay(strip(line(BEACH + inland), -0.09, 0.09, 0.05, "#e6d3b8"), kerb);
+  site.ground(0, -15.6, 2.2, 6.4, "#d8c0a6", slabs, 0.018);
+  for (let i = 0; i < 26; i++) for (const [inland, deep] of [[1.8, 4.6], [8.6, 10.4]]) {
+    const p = alongSea(-13.5 + i * 1.08, inland);
+    site.clear.push([p.x, p.z, 2.8, deep]);
   }
-  // Zebra crossing in line with the path from the tapri
-  for (let i = -2; i <= 2; i++) props.box(1.7, 0.012, 0.36, "#f1e4cb", { at: [0, 0.038, alongSea(0, 6.1).z + i * 0.68], ink: 0 });
 
-  // The wall everybody sits on, and the concrete jacks that take the waves
+  // The wall everybody sits on, and the concrete jacks that take the waves at either end of the beach
   const [stone, cap] = [newId(), newId()];
   for (let x = -END + 0.5; x <= END - 0.4; x += 1) {
     if (GAPS.some((g) => Math.abs(g - x) < 0.95)) continue;
-    const p = alongSea(x, 0.85);
+    const p = alongWall(x, 0.85);
+    if (shoreAt(toPlanet(SEASIDE, p.x, p.z)) < 0.9) continue;
     const w = 1.04 * Math.hypot(1, Math.tan(p.turn));
     site.group(p.x, p.z, p.turn, () => {
       props.box(w, 0.44, 0.62, "#cdb9a8", { at: [0, 0.22, 0], ink: 0.8, id: stone }).box(w, 0.09, 0.76, CREAM, { at: [0, 0.47, 0], ink: 0.8, id: cap });
@@ -82,7 +80,7 @@ export function buildSeaside(site: Site) {
   }
   for (let i = 0; i < 46; i++) {
     const x = -13.7 + i * 0.6;
-    if (GAPS.some((g) => Math.abs(g - x) < 1.1)) continue;
+    if (Math.abs(x) < 10.8) continue;
     const p = alongSea(x, -0.15 - (i % 3) * 0.42);
     const jack = new THREE.CylinderGeometry(0.1, 0.17, 0.62, 7).translate(0, 0.28, 0);
     const grey = ["#a8a0a6", "#938b96", "#b8aeb0"][i % 3], id = newId();
@@ -98,7 +96,8 @@ export function buildSeaside(site: Site) {
 
   // A string of lamps all the way round the bay, with palms between them
   for (let i = 0; i < 8; i++) {
-    const p = alongSea(-12.6 + i * 3.6, 3.55);
+    const p = alongWall(-12.6 + i * 3.6, 3.55);
+    if (shoreAt(toPlanet(SEASIDE, p.x, p.z)) < 0.8) continue;
     site.group(p.x, p.z, p.turn, () => {
       props.tube(0.05, 0.09, 4.2, "#5a4654", { at: [0, 2.1, 0] }).tube(0.14, 0.17, 0.3, "#5a4654", { at: [0, 0.15, 0] });
       for (const s of [-1, 1]) props.line([[0, 4.1, 0], [0, 4.35, s * 0.35], [0, 4.25, s * 0.75]], 0.035, "#5a4654").ball(0.17, "#ffe3a0", { at: [0, 4.12, s * 0.78], glow: 1, ink: 0.4 });
@@ -106,11 +105,11 @@ export function buildSeaside(site: Site) {
     });
     // No palm in the way of the path, or of the bhutta stall
     if (i === 7 || i === 1 || i === 3) continue;
-    const q = alongSea(-10.8 + i * 3.6, 3.5);
+    const q = alongWall(-10.8 + i * 3.6, 3.5);
     avenue(site, [["palm", q.x, q.z, 1.05 + (i % 3) * 0.12]]);
   }
   for (const x of [-10.4, -4, 3.6, 10.6]) {
-    const p = alongSea(x, 3.1);
+    const p = alongWall(x, 3.1);
     bench(site, p.x, p.z, p.turn);
   }
 
@@ -126,7 +125,7 @@ export function buildSeaside(site: Site) {
 
   // Evening trade along the promenade
   const stall = (x: number, inland: number, build: (x: number, z: number, turn: number) => void) => {
-    const p = alongSea(x, inland);
+    const p = alongWall(x, inland);
     build(p.x, p.z, p.turn);
   };
   stall(-7.2, 3.2, (x, z, turn) => site.group(x, z, turn + Math.PI, () => {
@@ -136,14 +135,35 @@ export function buildSeaside(site: Site) {
     site.overhead.push(...site.upstairs(0.5, -0.2, 2.5, 2.5, 3.1, 2.4));
     site.block(0, 0, 1.6, 0.8, 1.2);
   }));
-  stall(12.6, 3.1, (x, z, turn) => thela(site, x, z, turn, "coconut"));
-  stall(6, 9, (x, z, turn) => thela(site, x, z, turn, "panipuri"));
-  stall(-10.4, 9, (x, z, turn) => kiosk(site, x, z, turn, "गुब्बारे", "#e07a9a", TEAL_DARK));
-  stall(8.2, 5, (x, z, turn) => taxi(site, x, z, turn));
-  stall(-9.2, 7.2, (x, z, turn) => taxi(site, x, z, turn + Math.PI));
+  stall(9.8, 5.2, (x, z, turn) => thela(site, x, z, turn, "coconut"));
+  stall(5.2, 5.2, (x, z, turn) => thela(site, x, z, turn, "panipuri"));
+  stall(-10.6, 5.6, (x, z, turn) => kiosk(site, x, z, turn, "गुब्बारे", "#e07a9a", TEAL_DARK));
   stall(2.2, 3.4, (x, z, turn) => cycle(site, x, z, turn, RED));
   stall(9.1, 2.3, (x, z) => dog(site, x, z, 0.8));
   for (const [x, z, turn, color] of [[-4.6, 9.6, 0.4, RED], [5.8, 11.4, -0.5, BLUE], [0.6, 14.6, 0.15, MUSTARD], [-10.4, 13.2, 0.8, TEAL], [17.3, -4.2, 1.5, TEAL], [-17.3, -6.4, 1.64, RED]] as const) boat(site, x, z, turn, color);
+
+  // The beach: umbrellas, a sandcastle, and boats pulled up out of the water
+  for (const [x, inland, a, b] of [[-4.9, 1.7, RED, CREAM], [3.4, 1.5, BLUE, CREAM], [8.8, 1.8, MUSTARD, CREAM]] as const) {
+    const p = alongSea(x, inland);
+    site.group(p.x, p.z, p.turn + 0.3, () => {
+      props.tube(0.035, 0.035, 2.1, CREAM, { at: [0, 1.02, 0], rot: [0.12, 0, 0] });
+      const id = newId();
+      for (let i = 0; i < 10; i++) props.add(new THREE.ConeGeometry(1.15, 0.42, 3, 1, false, (i / 10) * Math.PI * 2, Math.PI / 5), i % 2 ? b : a, { at: [0, 2.1, 0.12], rot: [0.12, 0, 0], id });
+      props.box(0.75, 0.03, 1.7, x < 0 ? TEAL : x < 5 ? RED : "#e07a9a", { at: [0.75, 0.025, 0.1], rot: [0, 0.15, 0], ink: 0.7 });
+      site.block(0, 0, 0.12, 0.12, 2);
+      site.overhead.push(...site.upstairs(0, 0.1, 2, 2, 2.4, 1.85));
+    });
+  }
+  const castle = alongSea(-1.6, 1.3);
+  site.group(castle.x, castle.z, 0.3, () => {
+    props.box(0.8, 0.2, 0.8, "#e2bd86", { at: [0, 0.1, 0] }).tube(0.16, 0.2, 0.55, "#e2bd86", { at: [0, 0.4, 0] }, 12).tube(0.01, 0.01, 0.3, DARK, { at: [0, 0.8, 0], ink: 0 }).box(0.16, 0.1, 0.01, RED, { at: [0.08, 0.9, 0], ink: 0.5 });
+    for (const a of [-1, 1]) for (const b of [-1, 1]) props.tube(0.09, 0.12, 0.36, "#e2bd86", { at: [a * 0.36, 0.18, b * 0.36] }, 10).add(new THREE.ConeGeometry(0.11, 0.14, 10), "#d9ae74", { at: [a * 0.36, 0.42, b * 0.36] });
+    site.block(0, 0, 0.85, 0.85, 0.35);
+  });
+  for (const [x, turn, color] of [[-9.6, 0.5, BLUE], [6.2, -0.4, TEAL]] as const) {
+    const p = alongSea(x, 1.5);
+    boat(site, p.x, p.z, p.turn + turn, color);
+  }
 
   // The mela wheel at the quiet end, pushed by hand
   const hub = 3.3;

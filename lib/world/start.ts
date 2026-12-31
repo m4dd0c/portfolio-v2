@@ -35,8 +35,8 @@ const LINKS: Record<string, [number, number, number, number]> = {
   market: [MARKET, -7.6, -1.5, 3.7],
   oldtown: [OLD_TOWN, -1.2, 3.2, 0.25],
   park: [PARK, 0.9, 14.3, 3.4],
-  seaside: [SEASIDE, 0.2, 0.6, -0.45],
-  hill: [HILL, 3.2, 3.9, 3.55],
+  seaside: [SEASIDE, 0.2, -3, -0.45],
+  hill: [HILL, 4.9, -3.3, 3.95],
 };
 const ARRIVAL_SECONDS = 4.2;
 
@@ -95,7 +95,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const characters = toon();
   const people = createPeople(sites, characters, chaiwala);
   const crowd = createCrowd(sites, planet, characters);
-  const pigeons = createPigeons(characters, [[TAPRI, 5.2, 3.2], [MARKET, 1.2, 0.6], [OLD_TOWN, 2.6, 6.6], [SEASIDE, -2, -0.4], [SEASIDE, 11.4, 1.8], [PARK, 3.4, -1.6], [HILL, -4, 5.4]]);
+  const pigeons = createPigeons(characters, [[TAPRI, 5.2, 3.2], [MARKET, 1.2, 0.6], [OLD_TOWN, 2.6, 6.6], [SEASIDE, -2, -3.6], [SEASIDE, 9.6, -1.4], [PARK, 3.4, -1.6], [HILL, -4, 5.4]]);
   planet.add(pigeons.object);
   sites.forEach((site) => planet.add(site.finish()));
 

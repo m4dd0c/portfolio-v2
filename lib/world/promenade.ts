@@ -20,3 +20,8 @@ export function alongSea(x: number, inland: number) {
   const nx = -slope / length, nz = 1 / length;
   return { x: x - nx * inland, z: z - nz * inland, turn: Math.atan2(nx, nz) };
 }
+
+/** How much sand there is in front of the promenade. */
+export const BEACH = 3.05;
+/** The same, counted from the foot of the promenade instead of from the water. */
+export const alongWall = (x: number, inland: number) => alongSea(x, inland + BEACH);

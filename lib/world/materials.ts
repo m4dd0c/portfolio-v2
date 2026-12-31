@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { R } from "./planet";
+import { RIVER } from "./land";
 import { shoreShader } from "./shore";
 
 /**
@@ -20,6 +21,7 @@ export const world = {
   uResolution: { value: new THREE.Vector2(1, 1) },
 };
 
+const f = (n: number) => n.toFixed(3);
 const size = /* glsl */ `const float PLANET = ${R.toFixed(1)};`;
 
 const noise3 = /* glsl */ `
@@ -142,16 +144,52 @@ void main() {
 
   #ifdef EARTH
     // Grass in two greens, worn through to bare earth here and there.
-    float land = shore(normalize(vP));
+    vec3 on = normalize(vP), stream;
+    float land = shore(on, stream);
+    vec3 far = abs(on);
+    bool hillside = -on.x > max(far.y, far.z), seaside = on.z > max(far.x, far.y);
     float lawn = fbm(vP * 0.33 + 21.0) * 0.75 + noise(vP * 2.2) * 0.25;
     vec3 grass = mix(vec3(0.29, 0.41, 0.17), vec3(0.21, 0.35, 0.16), smoothstep(0.52, 0.53, fbm(vP * 0.6 + 4.0)));
     base = mix(base, grass, smoothstep(0.395, 0.405, lawn) * step(0.55, land + noise(vP * 3.0) * 0.4));
+    float bayside = seaside ? bay(on) : 1000.0;
+    if ((hillside || seaside) && (land < 2.2 || bayside < 14.4)) {
+      // Sand: a wide beach on the bay, a thin strip along the rest, darker where the water has just been.
+      float edge = (noise(vP * 1.3) - 0.5) * 0.9 + (noise(vP * 4.0) - 0.5) * 0.3;
+      bool paved = bayside > 3.8 && bayside < 14.4 && land > 1.0 + edge;
+      if (paved) {
+        // Big concrete slabs, so the flats stand on something solid.
+        vec2 slab = vec2(asin(on.x), asin(on.y)) * PLANET / vec2(2.6, 2.2);
+        vec2 f = fract(slab), g = min(f, 1.0 - f) * vec2(2.6, 2.2);
+        base = vec3(0.55, 0.48, 0.41) * (0.93 + 0.12 * noise(vec3(floor(slab) * 3.7 + 0.5, 1.5)));
+        base *= 1.0 - 0.08 * smoothstep(0.58, 0.6, fbm(vP * 0.7 + 5.0));
+        float joint = min(g.x, g.y), soft = length(fwidth(slab)) * 1.2 + 0.002;
+        base *= 1.0 - 0.45 * (1.0 - smoothstep(0.014, 0.014 + soft, joint)) * (1.0 - smoothstep(12.0, 26.0, vDepth));
+      } else if (bayside < 3.8 || land < (seaside ? 1.3 : 0.55) + edge) {
+        base = mix(vec3(0.80, 0.56, 0.31), vec3(0.72, 0.48, 0.26), smoothstep(0.52, 0.54, fbm(vP * 1.1 + 2.0)));
+        base *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.03, land - (seaside ? 0.55 : 0.2) - edge * 0.3 - 0.15 * sin(uTime * 0.9)));
+      }
+    }
     if (land < 0.0) {
       // Open water: darker away from the bank, a line of foam along it, and slow glints.
       float wave = noise(vP * 1.6 + vec3(uTime * 0.25)) * 0.6 + noise(vP * 3.7 - vec3(uTime * 0.35)) * 0.4;
       base = mix(vec3(0.13, 0.36, 0.38), vec3(0.06, 0.24, 0.29), smoothstep(-0.9, -0.95, land + wave * 0.5));
       float foam = step(abs(land + 0.28 + 0.12 * sin(uTime * 0.9) + (wave - 0.5) * 0.5), 0.045);
-      base = mix(base, vec3(0.95, 0.82, 0.62), max(foam, smoothstep(0.67, 0.68, wave) * 0.75));
+      float glints = smoothstep(0.67, 0.68, wave) * 0.75;
+      // In the river the glints are drawn out into streaks and carried along; in the pond, rings spread from the falls.
+      float moving = smoothstep(0.6, -0.2, stream.x) * smoothstep(${f(RIVER[RIVER.length - 1][3] - 1)}, ${f(RIVER[RIVER.length - 1][3] - 6)}, stream.y);
+      if (moving > 0.0) {
+        float course = smoothstep(0.4, 2.2, stream.y);
+        vec3 lanes = vec3(stream.z * 2.1, stream.y * 0.55 - uTime * 1.1, 3.0);
+        float streak = noise(lanes) * 0.6 + noise(lanes * vec3(2.2, 1.8, 1.0) + 5.0) * 0.4;
+        base = mix(base, mix(vec3(0.16, 0.43, 0.45), vec3(0.10, 0.31, 0.36), smoothstep(0.45, 0.46, noise(lanes * 0.6 + 2.0))), moving * course);
+        // The foot of the falls, seen from the middle of the hill
+        vec3 foot = normalize(vec3(-1.0, 0.0, -tan(7.3 / PLANET)));
+        float away = distance(on, foot) * PLANET;
+        float ring = step(0.8, sin(away * 5.0 - uTime * 3.0 + noise(vP * 2.0) * 3.0)) * step(0.42, noise(vP * 2.4 + 9.0)) * (1.0 - smoothstep(1.6, 3.4, away));
+        ring = max(ring, 1.0 - smoothstep(0.02, 0.05, away - 1.5 - (noise(vP * 3.0 + uTime) - 0.5) * 0.9));
+        glints = mix(glints, max(smoothstep(0.68, 0.69, streak) * course, ring), moving);
+      }
+      base = mix(base, vec3(0.95, 0.82, 0.62), max(foam, glints));
     }
   #endif
 

@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { avenue, bush } from "./green";
 import { Kit, paint } from "./kit";
-import { BRIDGE, BROOK, FALLS, hillAt, PLUNGE, trail } from "./land";
+import { BRIDGE, FALLS, freshBank, hillAt, hump, lane, MASSIF, RIVER, trail } from "./land";
 import { toon } from "./materials";
 import { CREAM, WOOD } from "./parts";
 import { HILL, toPlanet } from "./planet";
 import type { Site } from "./site";
 import { hoarding } from "./street";
+import { heightAt } from "./water";
 
 const STONES = ["#b59a86", "#a68c80", "#c4a78c"];
 
@@ -46,7 +47,7 @@ function stream(line: [number, number][], width: (i: number) => number, height: 
 
 /** The rock itself, as a fine net over `hillAt`. */
 function massif() {
-  const [x0, x1, z0, z1, step] = [-16.4, 14.6, -16.6, -4.6, 0.25];
+  const { x0, x1, z0, z1 } = MASSIF, step = 0.25;
   const nx = Math.round((x1 - x0) / step), nz = Math.round((z1 - z0) / step);
   const positions: number[] = [], index: number[] = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -67,7 +68,52 @@ function massif() {
   return paint(g, "#c4a07c", 0.9);
 }
 
-/** A rocky hill with a stream along the top, two waterfalls, a pool to swim in and a brook to the sea. */
+/** The road's stone bridge: an open arch on each side, with walls along the top that follow the hump. */
+function bridge(site: Site) {
+  const { props } = site;
+  const { x: cx, reach, half } = BRIDGE;
+  const profile = (lift: number, from = -reach, to = reach) => Array.from({ length: 25 }, (_, i): [number, number] => {
+    const x = from + ((to - from) * i) / 24;
+    return [x, hump(cx + x) + lift];
+  });
+  const arch = Array.from({ length: 21 }, (_, i): [number, number] => [Math.cos((i / 20) * Math.PI) * 2.05, Math.sin((i / 20) * Math.PI) * 0.72 - 0.03]);
+  for (const s of [-1, 1]) {
+    site.group(cx, lane(cx) + s * (half - 0.14), -Math.atan(lane(cx + 0.5) - lane(cx - 0.5)), () => {
+      props.cut([...profile(0.42), [reach, -0.03], ...arch, [-reach, -0.03]], 0.28, "#c9a08f");
+      props.cut([...profile(0.53), ...profile(0.41).reverse()], 0.42, CREAM);
+      const ring = Array.from({ length: 21 }, (_, i): [number, number] => [Math.cos((i / 20) * Math.PI) * 2.3, Math.max(0, Math.sin((i / 20) * Math.PI)) * 0.89 - 0.03]);
+      props.cut([...ring, ...[...arch].reverse()], 0.36, "#a87d74", { ink: 0.8 });
+      for (const e of [-1, 1]) {
+        props.box(0.5, 0.78, 0.5, "#c9a08f", { at: [e * reach, 0.39, 0] }).box(0.6, 0.1, 0.6, CREAM, { at: [e * reach, 0.8, 0] });
+        site.block(e * reach, 0, 0.5, 0.5, 0.85);
+      }
+      for (let x = -reach + 0.4; x < reach; x += 0.8) site.block(x, 0, 0.82, 0.32, hump(cx + x) + 0.53);
+    });
+  }
+}
+
+/** An arched footbridge of planks, for crossing in the meadow. */
+function footbridge(site: Site, x: number, z: number, turn: number) {
+  const { props } = site;
+  const span = 5.6, n = 21;
+  const rise = (t: number) => 0.1 + 0.58 * Math.cos((t * Math.PI) / span) ** 2;
+  site.group(x, z, turn, () => {
+    for (let i = 0; i < n; i++) {
+      const at = ((i + 0.5) / n - 0.5) * span;
+      props.box(span / n - 0.03, 0.07, 1.25, i % 2 ? WOOD : "#a86a44", { at: [at, rise(at) - 0.035, 0], ink: 0.8 });
+      site.block(at, 0, span / n + 0.02, 1.25, rise(at), 0, rise(at) - 0.1);
+    }
+    for (const s of [-1, 1]) {
+      const rail = (lift: number, r: number) => props.line([-0.5, -0.25, 0, 0.25, 0.5].map((t): [number, number, number] => [t * span, rise(t * span) + lift, s * 0.6]), r, WOOD);
+      rail(0.62, 0.035);
+      rail(-0.06, 0.06);
+      for (const t of [-0.48, -0.24, 0, 0.24, 0.48]) props.box(0.08, 0.68, 0.08, WOOD, { at: [t * span, rise(t * span) + 0.3, s * 0.6] });
+      for (const t of [-0.375, -0.125, 0.125, 0.375]) site.block(t * span, s * 0.64, span / 4, 0.08, rise(t * span) + 0.65, 0, rise(t * span));
+    }
+  });
+}
+
+/** A rocky hill: a river from under its summit, waterfalls, a pond to swim in and a bridge on the way to the sea. */
 export function buildHillSide(site: Site) {
   const { props } = site;
   const place = (geometry: THREE.BufferGeometry, material: THREE.Material, shadow: boolean) => {
@@ -80,76 +126,62 @@ export function buildHillSide(site: Site) {
 
   const water = toon({ defines: { FLOW: "" } });
   for (const { width, line } of FALLS) {
-    const points = trail(line, 0.07);
     // Over a lip water leaves the rock behind, so it hangs a little in front of it.
     const surface = (x: number, z: number) => Math.max(hillAt(x, z - 0.28), hillAt(x, z)) + 0.1;
-    place(stream(points, (i) => width * (0.8 + 0.2 * Math.min(1, i / 40)), surface), water, false);
+    place(stream(trail(line, 0.07), (i) => width * (0.8 + 0.2 * Math.min(1, i / 40)), surface), water, false);
   }
-  place(stream(trail(BROOK.line, 0.3).filter(([, z]) => z < BRIDGE.from + 0.2), () => BROOK.width, () => 0.045), water, false);
-  place(stream(trail(BROOK.line, 0.3).filter(([, z]) => z > BRIDGE.to - 0.2), () => BROOK.width, () => 0.045), water, false);
-  // The pool: rings of water spreading from the foot of the fall
-  const rim: [number, number][] = Array.from({ length: 49 }, (_, i) => [Math.sin((i / 24) * Math.PI), Math.cos((i / 24) * Math.PI)]);
-  const pool = new THREE.BufferGeometry();
-  const at: number[] = [], uv: number[] = [];
-  for (let i = 0; i < 48; i++) for (const [s, k] of [[0, i], [1, i], [1, i + 1]]) {
-    at.push(PLUNGE.x + rim[k][0] * s * PLUNGE.rx, 0.055, PLUNGE.z + rim[k][1] * s * PLUNGE.rz);
-    uv.push(s * 0.97, s * 2 + rim[k][0] * 0.3);
-  }
-  pool.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
-  pool.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  pool.computeVertexNormals();
-  place(paint(pool, "#3f8f98", 0.5), water, false);
 
-  // Stones round the pool and along the brook. The big flat one is for sitting on (and, one day, singing).
-  const banks: [number, number, number][] = [[-3.4, -5.1, 0.62], [-2.7, -3.9, 0.4], [4.5, -4.9, 0.55], [3.8, -3.75, 0.36], [-1.9, -6.9, 0.5], [1.9, -7, 0.42], [2.2, 3.6, 0.3], [-0.6, 4.6, 0.26], [3.3, 6.2, 0.4], [-0.7, 8.9, 0.36], [2, 9.8, 0.3], [-2.4, 11.8, 0.42], [1.6, 13.4, 0.34], [-13.2, 3.9, 0.5], [12.6, 4.6, 0.8], [13.6, 5.4, 0.5], [-12.6, 13.2, 0.8], [8, 14.4, 0.6]];
-  banks.forEach(([x, z, r], i) => boulder(site, x, z, r, i));
-  [[-3.8, -13, 0.5], [2.6, -13.2, 0.6], [4.2, -11.2, 0.45], [-2.6, -8.8, 0.4], [1.8, -9.5, 0.32], [0.4, -10.9, 0.16], [2.2, -12.1, 0.2]].forEach(([x, z, r], i) => boulder(site, x, z, r, i + 5, r > 0.3));
-  props.soft(1.7, 0.55, 1.2, 0.2, "#c4a78c", { at: [6.2, 0.26, -4.1], rot: [0, 0.4, 0.03] });
-  site.block(6.2, -4.1, 1.7, 1.2, 0.54, 0.4);
+  // The spring: big stones and trees heaped over the place where the river starts, so nobody ever quite sees it
+  ([[2.1, -18, 1.25], [0.7, -17.7, 0.8], [3.4, -17.2, 0.85], [2.9, -18.5, 0.9]] as const).forEach(([x, z, r], i) => boulder(site, x, z, r, i));
 
-  // Where the road crosses the brook: two low stone parapets with an arch below
-  for (const z of [BRIDGE.from, BRIDGE.to]) {
-    const face = z < 0 ? -1 : 1;
-    props.box(3.2, 0.5, 0.3, "#c9a08f", { at: [0.7, 0.25, z] }).box(3.4, 0.1, 0.42, CREAM, { at: [0.7, 0.54, z] });
-    props.tube(0.62, 0.62, 0.04, "#4b3a55", { at: [0.7, 0.03, z + face * 0.16], rot: [Math.PI / 2, 0, 0] }, 20);
-    site.block(0.7, z, 3.3, 0.36, 0.58);
+  // Stones round the pond and down both banks. The big flat one is for sitting on (and, one day, singing).
+  const banks: [number, number, number][] = [[-13.2, 3.9, 0.5], [12.6, 4.6, 0.8], [13.6, 5.4, 0.5], [-12.6, 13.2, 0.8], [8, 14.4, 0.6]];
+  for (let i = 0; i < 90; i++) {
+    const a = i * 2.4, [rx, rz] = RIVER[Math.floor((i / 90) * RIVER.length)];
+    const pond = i % 3 === 0;
+    const x = pond ? Math.sin(a) * (2 + (i % 7) * 0.65) - 0.4 : rx + (i % 2 ? 1 : -1) * (1.7 + (i % 5) * 0.32);
+    const z = pond ? -5.4 + Math.cos(a) * (1 + (i % 5) * 0.5) : rz + Math.sin(a) * 0.5;
+    const r = 0.18 + (i % 6) * 0.07, bank = freshBank(x, z);
+    if (bank < r * 0.2 || bank > 0.8 || hillAt(x, z) > 0.4 || (Math.abs(z) < 3.4 && Math.abs(x - BRIDGE.x) < 6) || Math.abs(z - 8.1) < 1.3) continue;
+    if (banks.every(([bx, bz, br]) => Math.hypot(bx - x, bz - z) > br + r + 0.35)) banks.push([x, z, r]);
   }
-  // A plank bridge on the meadow
-  site.group(0.75, 8.1, 0.15, () => {
-    for (let i = 0; i < 9; i++) props.box(0.24, 0.07, 1.1, i % 2 ? WOOD : "#a86a44", { at: [-1.08 + i * 0.27, 0.14, 0], ink: 0.8 });
-    for (const s of [-1, 1]) {
-      props.box(2.5, 0.05, 0.05, WOOD, { at: [0, 0.66, s * 0.52] });
-      for (const e of [-1, 0, 1]) props.box(0.07, 0.6, 0.07, WOOD, { at: [e * 1.15, 0.36, s * 0.52] });
-      site.block(0, s * 0.55, 2.4, 0.08, 0.7);
-    }
-    site.block(0, 0, 2.5, 1.1, 0.17);
-  });
+  banks.forEach(([x, z, r], i) => boulder(site, x, z, r, i, r > 0.24));
+  ([[-3.4, -14, 0.5], [2.6, -13.6, 0.5], [2.4, -10.4, 0.45], [-2.8, -9.8, 0.4], [-4.8, -13, 0.6], [6.6, -11, 0.5], [-1.4, -11.4, 0.2], [1.5, -11.2, 0.22]] as const).forEach(([x, z, r], i) => boulder(site, x, z, r, i + 5, r > 0.3));
+  props.soft(1.7, 0.55, 1.2, 0.2, "#c4a78c", { at: [6.4, 0.26, -4.4], rot: [0, 0.4, 0.03] });
+  site.block(6.4, -4.4, 1.7, 1.2, 0.54, 0.4);
+
+  bridge(site);
+  footbridge(site, 2.3, 8.1, 0.12);
   hoarding(site, -10.2, 3.9, Math.PI - 0.25, "ऊपर चलो", "TAKE THE RAMP. JUMP IN.", "#2f6b68");
 
-  site.clear.push([PLUNGE.x, PLUNGE.z, 7.4, 3.6], [-7.6, 9, 7, 6.6], [-15, -7.4, 3.6, 9], [-8, -11.5, 15, 3.4], [-1, -10, 4, 3.4], [6.2, -4.1, 2.4, 2]);
-  avenue(site, [
-    ["pine", -4.8, -14, 1.05], ["pine", -2.2, -13.6, 0.8], ["pine", 3.3, -9.9, 0.7], ["deodar", 5.4, -14.2, 0.8], ["deodar", -5.6, -9.2, 0.7], ["pine", 9, -12.6, 0.75], ["deodar", 7.4, -11.2, 0.7],
-    ["pine", -5.2, -4.4, 1.1], ["deodar", 8.6, -4.2, 1.1], ["pine", 11.6, -5.2, 1.15], ["pine", -9.4, -5.2, 1], ["deodar", -12.6, -5.4, 1.1], ["deodar", 14.4, -5.6, 1],
-    ["pine", 5.8, 4.6, 1.15], ["deodar", 8.6, 8.4, 1.25], ["pine", 10.4, 10.6, 1.1], ["deodar", -14.2, 6.6, 1.2], ["pine", -3.2, 14.2, 1.1], ["gulmohar", 5, 12.4, 1.2],
-  ]);
-  for (const [x, z] of [[-4.2, -6], [5.4, -5.7], [-2.6, -10.4], [6.6, -9]]) site.group(0, 0, 0, () => bush(props, x, z, 1, "#f2b632"), hillAt(x, z));
+  // Lily pads in the still corners of the pond
+  for (const [x, z, r] of [[-3.6, -5.4, 0.3], [-3.1, -5.9, 0.2], [-4.4, -6.3, 0.22], [3.9, -5.2, 0.28], [3.5, -4.8, 0.18]] as const) props.tube(r, r, 0.02, "#6f9a52", { at: [x, 0.03, z], ink: 0.8 }, 14);
 
-  // Spray where the water lands
+  site.clear.push([-7.6, 9, 7, 6.6], [-15, -7.4, 3.6, 9], [-8, -11.5, 15, 3.4], [-1, -11, 7, 4.4], [6.4, -4.4, 2.4, 2], [2.3, 8.1, 7.4, 2]);
+  avenue(site, [
+    ["pine", -4.6, -15.6, 1.05], ["pine", 3.6, -11.6, 0.6], ["deodar", 3.9, -18.2, 0.62], ["deodar", 0.2, -18.4, 0.55], ["pine", 4.6, -16.6, 0.5], ["pine", -5.6, -18, 0.8], ["deodar", -7.2, -17.6, 0.7], ["deodar", 9, -15.2, 0.85], ["pine", 10.6, -13.8, 0.9], ["deodar", 7.4, -14.2, 0.7],
+    ["pine", -6.4, -4.6, 1.1], ["deodar", 8.8, -4.4, 1.1], ["pine", 11.6, -5.2, 1.15], ["pine", -9.4, -5.2, 1], ["deodar", -12.6, -5.4, 1.1], ["deodar", 14.4, -5.6, 1],
+    ["pine", 9.8, 4.6, 1.15], ["deodar", 8.6, 8.4, 1.25], ["pine", 10.4, 10.6, 1.1], ["deodar", -14.2, 6.6, 1.2], ["pine", -4.4, 14, 1.1], ["gulmohar", 5.2, 12.6, 1.2],
+  ]);
+  for (const [x, z] of [[-5.4, -5.2], [5.6, -6.4], [-3.4, -10.6], [6.6, -10]]) site.group(0, 0, 0, () => bush(props, x, z, 1, "#f2b632"), hillAt(x, z));
+
+  // Spray wherever falling water lands: x, z, how wide, how big
   const spray = new THREE.Group();
-  const drops = Array.from({ length: 16 }, (_, i) => {
-    const drop = new Kit().add(new THREE.IcosahedronGeometry(0.2, 1), "#fff4e2", { ink: 0.35, glow: 0.35 }).mesh(water);
-    drop.material = mist;
+  const landings = [[0, -7.75, 1.4, 1.2], [0, -7.75, 1.4, 1.2], [0.4, -13.1, 1.1, 0.9], [4.4, -7, 0.45, 0.6]] as const;
+  const drops = Array.from({ length: 28 }, (_, i) => {
+    const drop = new Kit().add(new THREE.IcosahedronGeometry(0.2, 1), "#fff4e2", { ink: 0.35, glow: 0.35 }).mesh(mist);
     drop.castShadow = false;
     spray.add(drop);
-    return { drop, small: i > 11, a: i * 2.4 };
+    const [x, z, spread, size] = landings[i % 4], a = i * 2.4;
+    return { drop, size, x: x + Math.sin(a) * spread * 0.9, z: z + Math.abs(Math.cos(a)) * 0.35, ground: 0 };
   });
+  for (const d of drops) d.ground = Math.min(heightAt(toPlanet(HILL, d.x, d.z)), 4.4);
   site.root.add(spray);
   return (time: number) => {
-    drops.forEach(({ drop, small, a }, i) => {
-      const t = (time * (0.7 + (i % 4) * 0.12) + i * 0.37) % 1;
-      const [cx, cz, spread] = small ? [3.9, -5.6, 0.4] : [0, -6.75, 1.1];
-      toPlanet(HILL, cx + Math.sin(a) * spread * (0.6 + t * 0.6), cz + Math.abs(Math.cos(a)) * 0.35 + t * 0.4, 0.05 + Math.sin(t * Math.PI) * 0.32, drop.position);
-      drop.scale.setScalar(Math.sin(t * Math.PI) * (small ? 0.6 : 1.1) + 0.01);
+    drops.forEach(({ drop, size, x, z, ground }, i) => {
+      const t = (time * (0.7 + (i % 5) * 0.12) + i * 0.37) % 1;
+      toPlanet(HILL, x, z + t * 0.4, ground + 0.05 + Math.sin(t * Math.PI) * 0.35, drop.position);
+      drop.scale.setScalar(Math.sin(t * Math.PI) * size + 0.01);
     });
   };
 }

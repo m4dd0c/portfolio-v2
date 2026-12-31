@@ -19,6 +19,8 @@ export type Body = { x: number; y: number; z: number; vy: number; grounded: bool
 
 export const STEP = 0.28;
 const GRAVITY = 15;
+/** Rock higher than this is out of bounds: patient feet find a way round any slope. */
+const SUMMIT = 5;
 
 export function solid(x: number, z: number, width: number, depth: number, top: number, turn = 0, bottom = 0): Solid {
   return { x, z, hx: width / 2, hz: depth / 2, top, bottom, cos: Math.cos(turn), sin: Math.sin(turn) };
@@ -83,7 +85,7 @@ export function move(b: Body, vx: number, vz: number, dt: number, radius: number
     let dx = (vx * dt) / steps, dz = (vz * dt) / steps;
     const tooSteep = () => {
       const height = ground(x + dx, z + dz);
-      return height > 0.3 && height - b.y > 0.03 + 1.5 * Math.hypot(dx, dz);
+      return height > SUMMIT || (height > 0.3 && height - b.y > 0.03 + 1.5 * Math.hypot(dx, dz));
     };
     if (tooSteep()) {
       // A cliff: keep only the part of the step that runs along it.
@@ -100,29 +102,24 @@ export function move(b: Body, vx: number, vz: number, dt: number, radius: number
     pushOut(b, radius, height, solids);
   }
   const floor = floorAt(b.x, b.y, b.z, solids, undefined, ground(b.x, b.z));
-  if (b.grounded && b.vy <= 0 && b.y - floor <= STEP) {
-    b.y = floor;
-    b.vy = 0;
-    if (floor > 0.3) {
-      // Nobody can stand on a cliff face, so slide off it.
-      const { gx, gz } = slopeAt(b.x, b.z);
-      const steep = Math.hypot(gx, gz);
-      if (steep > 1.9 && floor === ground(b.x, b.z)) {
-        b.x -= (gx / steep) * 3 * dt;
-        b.z -= (gz / steep) * 3 * dt;
-      }
-    }
-    return;
+  if (!(b.grounded && b.vy <= 0 && b.y - floor <= STEP)) {
+    b.vy -= GRAVITY * dt;
+    b.y += b.vy * dt;
+    // Jumping uphill, the slope can rise faster than you do.
+    if (b.y < ground(b.x, b.z)) b.y = ground(b.x, b.z);
+    b.grounded = b.vy <= 0 && b.y <= floor;
+    if (!b.grounded) return;
   }
-  b.vy -= GRAVITY * dt;
-  b.y += b.vy * dt;
-  // Jumping uphill, the slope can rise faster than you do.
-  if (b.y < ground(b.x, b.z)) b.y = ground(b.x, b.z);
-  b.grounded = b.vy <= 0 && b.y <= floor;
-  if (b.grounded) {
-    b.y = floor;
-    b.vy = 0;
-  }
+  b.y = floor;
+  b.vy = 0;
+  if (floor <= 0.3 || floor !== ground(b.x, b.z)) return;
+  const { gx, gz } = slopeAt(b.x, b.z);
+  const steep = Math.hypot(gx, gz);
+  if (steep <= 1.9) return;
+  // Nobody can stand on a cliff face, so slide off it. There is nothing to jump from either, or you could hop all the way up.
+  b.x -= (gx / steep) * 3 * dt;
+  b.z -= (gz / steep) * 3 * dt;
+  b.grounded = false;
 }
 
 /** Is this point inside, or within `pad` of, a solid? Keeps the camera out of walls. */

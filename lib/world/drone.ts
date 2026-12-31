@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { R } from "./planet";
 
 const UP = new THREE.Vector3(0, 1, 0);
-const LOWEST = R + 14;
+/** Above the summit and its trees. */
+const LOWEST = R + 17;
 const SECONDS = 1.8;
 /** Higher than the evening sun, so that more of the planet is lit from above. */
 const HIGH_SUN = new THREE.Vector3(-0.62, 1, 0.55).normalize();

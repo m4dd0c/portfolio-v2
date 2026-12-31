@@ -35,6 +35,7 @@ function Sheet({ id, faces, font }: { id: string; faces: MapFace[]; font: string
           ))}
           {faces.map((face, i) => (
             <g key={i} transform={`translate(${PLACES[i].x} ${PLACES[i].y})`}>
+              <path d={face.beach} fill="#ecd29a" />
               <path d={face.sea} fill={WATER} stroke={WATER} strokeWidth="0.7" />
             </g>
           ))}

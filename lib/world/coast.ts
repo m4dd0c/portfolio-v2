@@ -9,7 +9,8 @@ const CELLS = 72;
 const onBall = (k: number, [u, v]: Point) => new THREE.Vector3(Math.tan((u * Math.PI) / 4), 1, Math.tan((v * Math.PI) / 4)).normalize().applyQuaternion(districts[k].q);
 
 /** The shoreline inside one district (or wherever else `value` crosses zero), traced on a grid. Points run from -1 to 1 across the district. */
-export function traceCoast(k: number, value: (p: THREE.Vector3) => number = shoreAt) {
+export type Trace = (p: THREE.Vector3) => number;
+export function traceCoast(k: number, value: Trace = shoreAt) {
   const at = (i: number): number => (i / CELLS) * 2 - 1;
   const values = Array.from({ length: CELLS + 1 }, (_, i) => Array.from({ length: CELLS + 1 }, (_, j) => value(onBall(k, [at(i), at(j)]))));
   const segments: [Point, Point][] = [];

@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { Kit } from "./kit";
 import { TERRACE } from "./oldtown";
+import { heightAt } from "./water";
 import { type Act, createPerson, type Look } from "./person";
 import { MARKET, HILL, PARK, TAPRI, orient, R, SEASIDE, standing, OLD_TOWN, toPlanet } from "./planet";
-import { alongSea } from "./promenade";
+import { alongWall } from "./promenade";
 import { bendAt } from "./road";
 import type { Site } from "./site";
 
@@ -41,9 +42,9 @@ const KIDS: Omit<Look, "skin">[] = [
 /** Someone in one place: district, x, z, facing, and optionally who they are, what they do and how high up. */
 type Spot = { at: [number, number, number, number]; look?: Omit<Look, "skin">; act?: Act; y?: number };
 const spots = (list: [number, number, number, number][]): Spot[] => list.map((at) => ({ at }));
-/** On the promenade: `inland` metres from the water, turned `turn` away from facing the sea. */
+/** On the promenade: `inland` metres from the beach, turned `turn` away from facing the sea. */
 const bay = (x: number, inland: number, turn: number, look?: Omit<Look, "skin">): Spot => {
-  const p = alongSea(x, inland);
+  const p = alongWall(x, inland);
   return { at: [SEASIDE, p.x, p.z, p.turn + turn], look };
 };
 /** Sitting on the sea wall, side by side, watching the sun go down. */
@@ -89,7 +90,7 @@ const STANDING: Spot[] = [
   bay(11.4, 2.6, 1.8, TEENS[1]), bay(12.1, 2.3, -1.2, TEENS[5]),
   // Kids cheering the others on
   { at: [HILL, -4.2, 9.4, -1.5], look: KIDS[3], act: "cheer" }, { at: [HILL, -4.6, 7.4, -1.1], look: KIDS[4], act: "cheer" },
-  { at: [HILL, 3.6, 8.9, -1.5], look: KIDS[2] }, { at: [HILL, 2.9, 9.4, 2.4], look: KIDS[0] },
+  { at: [HILL, 5.6, 9.3, -1.5], look: KIDS[2] }, { at: [HILL, 4.9, 9.9, 2.2], look: KIDS[0] },
 ];
 
 /** Lanes on the ring road: distance from its centre line, start angle, direction. */
@@ -144,7 +145,10 @@ export function createCrowd(sites: Site[], planet: THREE.Object3D, material: THR
   const seen = (at: THREE.Vector3, player: THREE.Vector3, eye: THREE.Vector3) =>
     (fromAbove || at.distanceTo(player) < 26) && head.copy(at).setLength(at.length() + 1.4).distanceTo(eye) > 1.5;
   /** A point on the ring road, which is a wavy slice around the z axis. */
-  const along = (angle: number, lane: number, out: THREE.Vector3) => toPlanet(TAPRI, 0, 2.6 + lane + bendAt(angle), 0.03, out).applyAxisAngle(AXIS, -angle);
+  const along = (angle: number, lane: number, out: THREE.Vector3) => {
+    toPlanet(TAPRI, 0, 2.6 + lane + bendAt(angle), 0, out).applyAxisAngle(AXIS, -angle);
+    return out.setLength(R + 0.03 + heightAt(out));
+  };
   const ahead = new THREE.Vector3();
   const facing = new THREE.Vector3();
 
