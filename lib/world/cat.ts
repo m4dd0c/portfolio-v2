@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Kit, newId } from "./kit";
 import type { Solid } from "./physics";
 import { R, standing as standOn, walk, type Walker } from "./planet";
+import type { SavedCat } from "./save";
 
 const FUR = "#625c6e";
 /** The top of the head, the ears, the paws and the tip of the tail */
@@ -305,7 +306,7 @@ type Trick = Generator<void, void, number>;
  * walks the exact path you walked, so it never needs to find its way around walls. Between times it gets
  * up to things. All positions are in the planet's own space.
  */
-export function createCat(material: THREE.Material, solids: Solid[][], bed: { p: THREE.Vector3; q: THREE.Quaternion }, onSplash: (p: THREE.Vector3, along: THREE.Vector3) => void) {
+export function createCat(material: THREE.Material, solids: Solid[][], bed: { p: THREE.Vector3; q: THREE.Quaternion }, onSplash: (p: THREE.Vector3, along: THREE.Vector3) => void, saved?: SavedCat | null) {
   const object = new THREE.Group();
   const curled = createCurled(material);
   const standing = createStanding(material);
@@ -338,6 +339,13 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
   let trick: Trick | null = null, trickName = "", nextTrick = 3, last = "";
   /** The cat's own path since it left yours, for finding its way back. */
   let crumbs: THREE.Vector3[] = [];
+  if (saved) {
+    // Already up: carry on after the player from wherever it had got to.
+    at.copy(saved.p);
+    object.quaternion.copy(saved.q);
+    trail = saved.trail.length ? saved.trail : [saved.p.clone()];
+    state = "following";
+  }
   const pose: Pose = { ...POSE };
   let world: Around;
   let call: { spot: THREE.Vector3; along: THREE.Vector3; ready: boolean; failed: boolean } | null = null;
@@ -533,7 +541,14 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
     trick = TRICKS[name]();
     trick.next();
   };
-  /** Back on to the player's path: retrace its own steps, leaving out every loop. */
+  /** The way back to the player: its own steps in reverse, leaving out every loop. */
+  const wayBack = () => {
+    const path = [...crumbs.slice().reverse(), ...trail];
+    let nearest = 0;
+    path.forEach((p, i) => { if (p.distanceTo(at) < 0.45) nearest = i; });
+    return path.slice(nearest);
+  };
+  /** Gives up on the trick and goes back on to the player's path. */
   const rejoin = () => {
     trick = null;
     trickName = "";
@@ -541,10 +556,7 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
     standing.fish.visible = false;
     state = "following";
     still = 0;
-    const path = [...crumbs.reverse(), ...trail];
-    let nearest = 0;
-    path.forEach((p, i) => { if (p.distanceTo(at) < 0.45) nearest = i; });
-    trail = path.slice(nearest);
+    trail = wayBack();
     crumbs = [];
     nextTrick = 2.5 + Math.random() * 5;
   };
@@ -567,6 +579,11 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
     },
     get awake() {
       return state !== "asleep" && state !== "hopping";
+    },
+    /** Enough to put it back where it is, or null if it has never left its bed. */
+    get saved(): SavedCat | null {
+      if (state === "asleep") return null;
+      return { p: state === "hopping" ? landing : at, q: object.quaternion, trail: state === "tricks" ? wayBack() : trail };
     },
     /** For when no hand can reach it. */
     pet(time: number, player: THREE.Vector3) {

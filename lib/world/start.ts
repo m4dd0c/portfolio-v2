@@ -19,6 +19,7 @@ import { createPigeons } from "./pigeons";
 import { createSound, type Volumes } from "./sound";
 import { MARKET, districtAt, districts, HILL, PARK, TAPRI, orient, R, SEASIDE, OLD_TOWN, toFlat, toPlanet } from "./planet";
 import { createPlayer, RUN, turnTowards } from "./player";
+import { forget, keep, recall } from "./save";
 import { Site } from "./site";
 import { createRipples } from "./ripples";
 import { createSpray } from "./spray";
@@ -42,6 +43,8 @@ const LINKS: Record<string, [number, number, number, number]> = {
   hill: [HILL, 4.4, -2.9, 3.5],
 };
 const ARRIVAL_SECONDS = 4.2;
+/** How much running a crash could cost. Leaving the page normally costs nothing. */
+const SAVE_SECONDS = 2;
 
 /** Whose head the speech bubble is over, if anyone's, and where its tail should point, in pixels. */
 export type Bubble = { id: NpcId | null; x: number; y: number };
@@ -58,13 +61,13 @@ export type Events = {
   /** Every frame, always with the same object. */
   onBubble: (bubble: Readonly<Bubble>) => void;
 };
-export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; dispose: () => void };
+export type World = { talk: () => void; endTalk: () => void; fly: (on: boolean) => void; sound: (on: boolean) => void; volumes: (volumes: Volumes) => void; map: MapFace[]; whereabouts: () => Whereabouts | undefined; /** Forgets where the visitor was and begins again from space. */ restart: () => void; dispose: () => void };
 
 /** Builds the planet inside `host`. */
 export async function start(host: HTMLElement, signFont: string, isCancelled: () => boolean, events: Events): Promise<World> {
   // Signs are drawn to canvas, so the font must be ready first. A missing font is not fatal.
   await document.fonts.load(`64px ${signFont}`, SIGN_SAMPLE).catch(() => undefined);
-  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, dispose() {} };
+  if (isCancelled()) return { talk() {}, endTalk() {}, fly() {}, sound() {}, volumes() {}, map: [], whereabouts: () => undefined, restart() {}, dispose() {} };
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
@@ -115,9 +118,14 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const cameraSolids = sites.map((s) => [...s.solids.filter((b) => b.top > 1.5 && Math.min(b.hx, b.hz) > 0.22), ...s.overhead]);
 
   const link = LINKS[window.location.hash.slice(1)];
-  const [district, x, z, heading] = link ?? [TAPRI, SPAWN.x, SPAWN.z, Math.PI];
-  const spawn = toPlanet(district, x, z);
-  planet.quaternion.copy(orient(district, x, z)).invert();
+  // A link is only for getting here. Left in the address it would undo the saved place on every reload.
+  if (link) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  const saved = link ? null : recall();
+  const [district, x, z, turn] = link ?? [TAPRI, SPAWN.x, SPAWN.z, Math.PI];
+  const heading = saved?.heading ?? turn;
+  const spawn = saved?.p ?? toPlanet(district, x, z);
+  if (saved) planet.quaternion.copy(saved.rolled);
+  else planet.quaternion.copy(orient(district, x, z)).invert();
   planet.updateMatrixWorld(true);
   const sound = createSound();
   const spray = createSpray(), drift = new THREE.Vector3(), inverse = new THREE.Quaternion();
@@ -139,7 +147,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   // The scooter's seat is a little behind its centre.
   const seatX = SCOOTER.x + Math.cos(SCOOTER.turn) * 0.4;
   const seatZ = SCOOTER.z - Math.sin(SCOOTER.turn) * 0.4;
-  const cat = createCat(characters, solids, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) }, (p, along) => spray.splash(p, 0.3, along));
+  const cat = createCat(characters, solids, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) }, (p, along) => spray.splash(p, 0.3, along), saved?.cat);
   const ball = createBall(characters, solids, toPlanet(TAPRI, 3.4, 9.2));
   planet.add(cat.object, cat.loot, ball.object);
   const lull = createLull(player, cat, planet);
@@ -147,11 +155,13 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   const pipeline = new InkPipeline(renderer);
 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const view = { yaw: heading + Math.PI, pitch: 0.2, yawTo: heading + Math.PI, pitchTo: 0.2, distance: FOLLOW.distance, sinceLook: 10 };
+  const facing = saved?.yaw ?? heading + Math.PI;
+  const view = { yaw: facing, pitch: 0.2, yawTo: facing, pitchTo: 0.2, distance: FOLLOW.distance, sinceLook: 10 };
   const focus = new THREE.Vector3(0, FOLLOW.height, 0);
   let begun = false;
-  let blend = link ? 1 : 0; // 0 = opening shot, 1 = following
-  let arrival = calm.matches || link ? 1 : 0; // 0 = out in space, 1 = on the street
+  const straightIn = Boolean(link || saved);
+  let blend = straightIn ? 1 : 0; // 0 = opening shot, 1 = following
+  let arrival = calm.matches || straightIn ? 1 : 0; // 0 = out in space, 1 = on the street
   let openingDistance = OPENING.distance;
   let followDistance = FOLLOW.distance;
   let afloat = 0; // eases to 1 while swimming
@@ -166,6 +176,17 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     begun = true;
     events.onBegin();
   };
+
+  let sinceSave = 0, leaving = false;
+  const save = () => {
+    sinceSave = 0;
+    // Until the first step there is nothing to come back to.
+    if (begun && !leaving) keep({ p: player.position, rolled: planet.quaternion, heading: player.heading, yaw: view.yawTo, cat: cat.saved });
+  };
+  // Phones often close a page without telling it, but they do hide it first.
+  const onHide = () => void (document.visibilityState === "hidden" && save());
+  document.addEventListener("visibilitychange", onHide);
+  window.addEventListener("pagehide", save);
 
   const fly = (on: boolean) => {
     if (on === drone.flying || talkingTo || arrival < 1) return;
@@ -482,13 +503,14 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     // Nothing is in the way of the title shot, or of the drone.
     world.uFocus.value.set(focus.x, focus.y, focus.z, arrival < 1 || drone.airborne ? 0 : blend);
     pipeline.render(scene, camera);
+    if ((sinceSave += dt) > SAVE_SECONDS) save();
   };
 
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
   if (arrival === 1) events.onArrive();
-  if (link) begin();
+  if (straightIn) begin();
   frame();
   renderer.setAnimationLoop(frame);
 
@@ -500,7 +522,15 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
     volumes: (value) => void (sound.volumes = value),
     map,
     whereabouts: () => locate(player.position, player.heading, planet),
+    restart() {
+      leaving = true;
+      forget();
+      window.location.reload();
+    },
     dispose() {
+      save();
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", save);
       renderer.setAnimationLoop(null);
       observer.disconnect();
       window.removeEventListener("pointermove", onPointer);

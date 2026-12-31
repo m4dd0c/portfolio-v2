@@ -7,8 +7,8 @@ import css from "./settings.module.css";
 
 const SLIDERS = [["music", "Music"], ["effects", "Sound effects"]] as const;
 
-/** Two volumes and a way to hush the lot. */
-export default function Settings({ volumes, onVolumes, sound, onSound, className }: { volumes: Volumes; onVolumes: (volumes: Volumes) => void; sound: boolean; onSound: (on: boolean) => void; className: string }) {
+/** Two volumes, a way to hush the lot, and a way back to the very beginning. */
+export default function Settings({ volumes, onVolumes, sound, onSound, onRestart, className }: { volumes: Volumes; onVolumes: (volumes: Volumes) => void; sound: boolean; onSound: (on: boolean) => void; onRestart: () => void; className: string }) {
   return (
     <section id="settings" aria-label="Settings" className={`${css.panel} ${className}`}>
       <Paper seed={8} radius={24} />
@@ -42,6 +42,9 @@ export default function Settings({ volumes, onVolumes, sound, onSound, className
         <SoundIcon on={sound} />
         {sound ? "Mute all" : "Unmute"}
         <Key>N</Key>
+      </InkButton>
+      <InkButton tone="cream" seed={3} radius={20} onClick={onRestart} className="self-start px-4 py-1.5">
+        Start over
       </InkButton>
     </section>
   );

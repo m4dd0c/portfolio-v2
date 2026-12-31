@@ -88,6 +88,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
   }, [signFont]);
 
   const whereabouts = useCallback(() => world.current?.whereabouts(), []);
+  const restart = useCallback(() => world.current?.restart(), []);
   const talk = useCallback(() => world.current?.talk(), []);
   const endTalk = useCallback(() => world.current?.endTalk(), []);
 
@@ -182,7 +183,7 @@ export default function TapriScene({ signFont }: { signFont: string }) {
         />
       )}
       {canFly && settings && (
-        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} className={`right-5 ${flying ? "top-[194px] sm:top-[142px]" : "top-[250px] sm:top-[198px]"}`} />
+        <Settings volumes={volumes} onVolumes={changeVolumes} sound={sound} onSound={toggleSound} onRestart={restart} className={`right-5 ${flying ? "top-[194px] sm:top-[142px]" : "top-[250px] sm:top-[198px]"}`} />
       )}
       {flying && <Hint shown={hint} place="bottom-8" mouse="Drag or WASD to fly · scroll to zoom" touch="Drag to fly · pinch to zoom" />}
       <PlaceName name={place && PLACES[place.index].name} visit={place?.visit} hidden={mapOpen || flying || talking !== null} />
