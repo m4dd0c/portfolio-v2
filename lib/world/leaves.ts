@@ -14,7 +14,7 @@ type Crown = {
 
 let crowns = 0;
 /** IDs from 100 up belong to leaves: the ink pass draws no lines inside them, only round the outside. */
-const crownId = () => 100 + (crowns++ % 60);
+export const crownId = () => 100 + (crowns++ % 60);
 
 const Z = new THREE.Vector3(0, 0, 1);
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));

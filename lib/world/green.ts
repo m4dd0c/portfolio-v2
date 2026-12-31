@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { newId, type Kit, type Vec3 } from "./kit";
 import { lawnAt } from "./grass";
-import { foliage } from "./leaves";
+import { crownId, foliage } from "./leaves";
 import { districts, reach, toPlanet } from "./planet";
 import { isBare } from "./shore";
 import { room, type Site } from "./site";
@@ -17,7 +17,7 @@ export type Tree = "neem" | "gulmohar" | "ashoka" | "palm" | "pine" | "deodar";
 const clump = (kit: Kit, r: number, color: string, at: Vec3, scale: Vec3 = [1, 0.85, 1]) => foliage(kit, [{ at, r, scale }], color);
 
 /** A branch that thins towards its end. */
-function limb(kit: Kit, points: Vec3[], thick: number, thin: number, id: number) {
+function limb(kit: Kit, points: Vec3[], thick: number, thin: number, id: number, color = BARK) {
   const segments = 8, sides = 7;
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
   const g = new THREE.TubeGeometry(curve, segments, 1, sides);
@@ -28,7 +28,7 @@ function limb(kit: Kit, points: Vec3[], thick: number, thin: number, id: number)
     const r = THREE.MathUtils.lerp(thick, thin, i / segments);
     for (let j = i * (sides + 1); j < (i + 1) * (sides + 1); j++) position.setXYZ(j, middle.x + normal.getX(j) * r, middle.y + normal.getY(j) * r, middle.z + normal.getZ(j) * r);
   }
-  kit.add(g, BARK, { id });
+  kit.add(g, color, { id });
 }
 
 /** A broad street tree: a forking trunk under a few flattened clouds of leaves. */
@@ -41,6 +41,81 @@ export function broadleaf(kit: Kit, x: number, z: number, size: number, tone = 0
   const lumps: [number, number, number, number][] = [[0.05, 4.15, 0, 1.2], [1.2, 3.35, 0.3, 0.92], [-1.2, 3.5, -0.3, 0.95], [0.25, 3.2, 1.1, 0.82], [-0.25, 3.3, -1.1, 0.85], [0.5, 4.85, -0.15, 0.72]];
   for (const [dx, y, dz] of lumps.slice(0, 5)) limb(kit, [fork, s(dx * 0.42 - 0.04 * lean, 2.4, dz * 0.42), s(dx * 0.85, y - 0.45, dz * 0.85)], 0.115 * size, 0.05 * size, id);
   foliage(kit, lumps.map(([dx, y, dz, r]) => ({ at: s(dx, y, dz), r: r * size, scale: [wide, bloom ? 0.62 : 0.76, wide] })), LEAVES[tone % 4], { bloom, sprigs: 9 });
+}
+
+/**
+ * One coconut leaf: a rib that rises and then bows under its own weight, with leaflets hanging off both sides.
+ * It grows out along +x from the origin.
+ */
+function frond(length: number, rise: number, droop: number, seed: number) {
+  const positions: number[] = [], normals: number[] = [];
+  const rib = (t: number) => new THREE.Vector3(length * (t - 0.16 * droop * t * t), length * (rise * t - droop * t * t), length * 0.08 * Math.sin(seed) * t * t);
+  const pairs = 17, up = new THREE.Vector3(0, 1, 0);
+  const push = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: THREE.Vector3) => {
+    for (const v of [a, b, c]) {
+      positions.push(v.x, v.y, v.z);
+      normals.push(n.x, n.y, n.z);
+    }
+  };
+  for (let i = 0; i <= pairs; i++) {
+    const t = 0.13 + (0.87 * i) / pairs;
+    const root = rib(t), along = rib(Math.min(1.02, t + 0.02)).sub(rib(t - 0.02)).normalize();
+    // Short near the trunk, longest a third of the way out, short again at the tip
+    const long = length * 0.36 * Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.72)) ** 0.8 * (1 + 0.1 * Math.sin(i * 2.7 + seed));
+    const wide = length * 0.034;
+    for (const side of [-1, 1]) {
+      const out = new THREE.Vector3(0, 0, side).multiplyScalar(1 - 0.45 * t).addScaledVector(along, 0.45 + 0.6 * t);
+      out.y -= 0.34 + 0.12 * Math.sin(i * 1.9 + seed + side);
+      out.normalize();
+      const tip = root.clone().addScaledVector(out, long).addScaledVector(up, -long * 0.16);
+      const waist = root.clone().addScaledVector(out, long * 0.42);
+      const a = waist.clone().addScaledVector(along, wide), b = waist.clone().addScaledVector(along, -wide);
+      const n = new THREE.Vector3().crossVectors(along, out).multiplyScalar(-side).normalize().lerp(up, 0.35).normalize();
+      push(root, a, b, n);
+      push(a, tip, b, n);
+    }
+  }
+  // The rib itself: a thin blade standing on edge, and one lying flat
+  for (let i = 0; i < 8; i++) for (const [dy, dz] of [[1, 0], [0, 1]]) {
+    const a = rib(i / 8), b = rib((i + 1) / 8), w = (s: number) => 0.022 * length * (1 - s * 0.85) * 0.6;
+    const edge = (p: THREE.Vector3, s: number, k: number) => p.clone().add(new THREE.Vector3(0, dy * w(s) * k, dz * w(s) * k));
+    const [p, q, r, s] = [edge(a, i / 8, 1), edge(a, i / 8, -1), edge(b, (i + 1) / 8, 1), edge(b, (i + 1) / 8, -1)];
+    push(p, q, r, up);
+    push(q, s, r, up);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((positions.length / 3) * 2).fill(0), 2));
+  return g;
+}
+
+/** A coconut palm: a ringed trunk that leans and then straightens, a mop of feathery leaves, and coconuts. */
+function palm(kit: Kit, size: number, lean: number, tone: number) {
+  const id = newId(), side = lean < 0 ? -1 : 1, bow = (0.55 + Math.abs(lean) * 0.6) * side;
+  const middle = (t: number): Vec3 => [bow * Math.sin(t * 1.75) * size * 0.9, 5.3 * t * size, 0.35 * t * t * size];
+  const points = Array.from({ length: 9 }, (_, i) => middle(i / 8));
+  points[0][1] = -0.05;
+  limb(kit, points, 0.15 * size, 0.085 * size, id, "#b08a68");
+  kit.turned([[0.27, -0.05], [0.235, 0.12], [0.17, 0.34], [0.14, 0.55]], "#b08a68", { scale: size, id });
+  // The scars old leaves leave behind
+  for (let i = 1; i < 15; i++) {
+    const t = i / 15, at = middle(t), next = middle(t + 0.02);
+    const r = THREE.MathUtils.lerp(0.156, 0.09, t) * size;
+    kit.tube(r, r * 1.05, 0.035 * size, "#8f6c52", { at, rot: [Math.atan2(next[2] - at[2], next[1] - at[1]), 0, -Math.atan2(next[0] - at[0], next[1] - at[1])], id, ink: 0.4 }, 9);
+  }
+  const top = middle(1), greens = ["#7fa85a", "#5f8f4e", "#8fb45f", "#4f8050"];
+  const crown = crownId();
+  const leaf = (n: number, i: number, length: number, rise: number, droop: number, spin: number, color: string) =>
+    kit.add(frond(length * size, rise, droop, i + tone), color, { at: [top[0], top[1] + n * size, top[2]], rot: [0, spin, 0], id: crown, ink: 0.9 });
+  // Old leaves hang, the next ones arch, and the youngest stand up in the middle.
+  for (let i = 0; i < 6; i++) leaf(-0.04, i, 1.95, 0.12, 0.72, i * 1.047 + 0.4, greens[3]);
+  for (let i = 0; i < 8; i++) leaf(0.03, i + 6, 2.35 + (i % 3) * 0.12, 0.5, 0.72, i * 0.785 + tone, greens[i % 2]);
+  for (let i = 0; i < 4; i++) leaf(0.07, i + 14, 1.7, 0.95, 0.68, i * 1.571 + 0.7 + tone, greens[2]);
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05 + tone, r = 0.2 + (i % 2) * 0.05;
+    kit.leaf(0.12 * size, i % 3 ? "#9aa84e" : "#b98146", { at: [top[0] + Math.cos(a) * r * size, top[1] - (0.13 + (i % 2) * 0.13) * size, top[2] + Math.sin(a) * r * size], scale: [1, 1.15, 1], ink: 0.8 });
+  }
 }
 
 /** Draws a tree, makes its trunk solid, and keeps the camera out of its crown. */
@@ -81,13 +156,7 @@ function shape(site: Site, kind: Tree, size: number, lean: number, tone: number)
     return;
   }
   if (kind === "palm") {
-    const top: [number, number, number] = [x + lean * 0.7 * size, 5.2 * size, z + 0.35 * size];
-    kit.line([[x, 0, z], [x + lean * 0.15 * size, 2.4 * size, z], top], 0.13 * size, "#a8805c");
-    for (let i = 0; i < 9; i++) {
-      const frond = new THREE.ConeGeometry(0.34, 2.3, 4).scale(1, 1, 0.16).translate(0, 1.1, 0).rotateY(Math.PI / 2).rotateZ(-(Math.PI / 2 + (i % 2 ? 0.55 : 0.12))).rotateY(i * 0.7);
-      kit.add(frond, LEAVES[i % 3], { at: top, scale: size, ink: 0.8 });
-    }
-    for (let i = 0; i < 3; i++) kit.leaf(0.13 * size, "#8a9a4a", { at: [top[0] + Math.cos(i * 2.1) * 0.18, top[1] - 0.16, top[2] + Math.sin(i * 2.1) * 0.18] });
+    palm(kit, size, lean, tone);
     site.block(x, z, 0.34 * size, 0.34 * size, 3);
     return;
   }
