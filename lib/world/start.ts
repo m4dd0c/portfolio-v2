@@ -139,7 +139,7 @@ export async function start(host: HTMLElement, signFont: string, isCancelled: ()
   // The scooter's seat is a little behind its centre.
   const seatX = SCOOTER.x + Math.cos(SCOOTER.turn) * 0.4;
   const seatZ = SCOOTER.z - Math.sin(SCOOTER.turn) * 0.4;
-  const cat = createCat(characters, solids, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) });
+  const cat = createCat(characters, solids, { p: toPlanet(TAPRI, seatX, seatZ, 0.875), q: orient(TAPRI, seatX, seatZ, SCOOTER.turn) }, (p, along) => spray.splash(p, 0.3, along));
   const ball = createBall(characters, solids, toPlanet(TAPRI, 3.4, 9.2));
   planet.add(cat.object, cat.loot, ball.object);
   const lull = createLull(player, cat, planet);

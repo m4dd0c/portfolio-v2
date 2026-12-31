@@ -11,8 +11,9 @@ const DARK = "#1f1722";
 
 /** Metres of the player's path the cat stays behind. */
 const LEAD = 1.25;
-/** The cat wades with its back above the water. */
+/** Out of its depth the cat floats, this far from the middle of the planet at the soles. */
 const PADDLE = R - 0.17;
+const SWIMS = R - 0.15;
 const afloat = (p: THREE.Vector3) => (p.length() < PADDLE ? p.setLength(PADDLE) : p);
 
 function createHead(material: THREE.Material) {
@@ -87,10 +88,12 @@ type Pose = {
   bat: number;
   /** Rubbing up against a hand. */
   rub: number;
+  /** Paddling along with its chin up. */
+  swim: number;
   /** Where to look, relative to the way it faces. */
   gaze: { yaw: number; pitch: number } | null;
 };
-const POSE: Pose = { sit: 0, crouch: 0, flop: 0, groom: 0, bat: 0, rub: 0, gaze: null };
+const POSE: Pose = { sit: 0, crouch: 0, flop: 0, groom: 0, bat: 0, rub: 0, swim: 0, gaze: null };
 
 const THIGH = 0.122, SHIN = 0.112, SOLE = 0.028;
 
@@ -148,7 +151,7 @@ function createStanding(material: THREE.Material) {
   group.add(body);
 
   const now = { ...POSE, air: 0, go: 0, gallop: 0, yaw: 0, pitch: 0, turn: 0 };
-  let phase = 0, blink = 2, ears = 0;
+  let phase = 0, stroke = 0, blink = 2, ears = 0;
   const lag = [0, 0, 0, 0, 0];
   const foot = new THREE.Vector3(), root = new THREE.Vector3();
   const back = new THREE.Vector3();
@@ -157,13 +160,13 @@ function createStanding(material: THREE.Material) {
     fish,
     /** The top of the shoulders, where a hand goes. */
     back: () => back,
-    update(time: number, dt: number, speed: number, turn: number, happy: number, air: number, rise: number, pose: Pose) {
-      for (const key of ["sit", "crouch", "flop", "groom", "bat", "rub"] as const) now[key] += (pose[key] - now[key]) * ease(key === "bat" ? 16 : key === "crouch" ? 10 : 6.5, dt);
+    update(time: number, dt: number, speed: number, turn: number, happy: number, air: number, rise: number, pose: Pose, onStroke: () => void) {
+      for (const key of ["sit", "crouch", "flop", "groom", "bat", "rub", "swim"] as const) now[key] += (pose[key] - now[key]) * ease(key === "bat" ? 16 : key === "crouch" ? 10 : 6.5, dt);
       now.air += (air - now.air) * ease(18, dt);
       now.go += ((speed > 0.08 ? 1 : 0) - now.go) * ease(12, dt);
       now.gallop += (smoothstep(speed, 2, 3.2) - now.gallop) * ease(8, dt);
       now.turn += (clamp(turn, -5, 5) - now.turn) * ease(8, dt);
-      const { sit, crouch, flop, groom, bat, rub, go, gallop } = now;
+      const { sit, crouch, flop, groom, bat, rub, swim, go, gallop } = now;
 
       // Trotting, opposite legs move together. Galloping, the back pair pushes and the front pair reaches.
       const duty = lerp(0.56, 0.3, gallop), reach = Math.min(0.09 + speed * 0.055, lerp(0.17, 0.27, gallop));
@@ -184,8 +187,22 @@ function createStanding(material: THREE.Material) {
         wiggle * 0.1 + rub * 0.12 * Math.sin(time * 1.3),
         flop * (2.35 + 0.35 * Math.sin(time * 1.7)) + go * now.turn * -0.05 + wiggle * 0.05 + rub * 0.13 * Math.sin(time * 1.3 + 0.5),
       );
+      if (swim > 0.001) {
+        // Quick little strokes, slower on the spot, never quite even
+        const before = stroke;
+        stroke += dt * (1.25 + 0.75 * go + 0.12 * Math.sin(time * 0.9));
+        if (swim > 0.6 && Math.floor(stroke) !== Math.floor(before)) onStroke();
+        const beat = stroke * Math.PI * 2;
+        // The rump hangs low, and the whole cat rocks from paw to paw.
+        body.position.y = lerp(body.position.y, 0.118 + 0.011 * Math.sin(time * 1.6) + 0.007 * Math.sin(beat * 2), swim);
+        body.position.z *= 1 - swim;
+        body.rotation.x = lerp(body.rotation.x, -0.36 + 0.06 * go + 0.035 * Math.sin(beat * 2 + 0.8), swim);
+        body.rotation.y = lerp(body.rotation.y, 0.07 * Math.sin(beat - 0.6), swim);
+        body.rotation.z = lerp(body.rotation.z, 0.1 * Math.sin(beat) - now.turn * 0.07, swim);
+      }
       // The spine bunches up and stretches out
-      trunk.scale.set(1, 1 + go * gallop * 0.05 * after, 1 - go * gallop * 0.09 * after);
+      const spring = go * gallop * (1 - swim);
+      trunk.scale.set(1, 1 + spring * 0.05 * after, 1 - spring * 0.09 * after);
       const pitch = body.rotation.x, cp = Math.cos(pitch), sp = Math.sin(pitch);
 
       legs.forEach(({ sx, sz, thigh, shin, paw }, i) => {
@@ -224,6 +241,13 @@ function createStanding(material: THREE.Material) {
         thigh.rotation.x = lerp(-(Math.atan2(foot.z, down) + bendWay * lead), front ? -0.5 + paddle * 0.35 : 0.2 + paddle * 0.3, flop);
         shin.rotation.x = lerp(bendWay * (Math.PI - inside), front ? -1.1 + paddle * 0.4 : 1.2 - paddle * 0.4, flop);
         paw.rotation.x = lerp(-(thigh.rotation.x + shin.rotation.x) - pitch + (p > duty ? go * 0.7 * Math.sin(((p - duty) / (1 - duty)) * Math.PI) : 0), 0.4, Math.max(flop, busy));
+        if (swim > 0.001) {
+          // Reach out in front with an open paw, pull down and back, fold it up and bring it round again. The back legs do the same, smaller and later.
+          const a = stroke * Math.PI * 2 + (sx > 0 ? Math.PI : 0) + (front ? 0 : 2.2), pull = Math.cos(a);
+          thigh.rotation.x = lerp(thigh.rotation.x, front ? -0.6 + 0.68 * Math.sin(a) : 0.25 + 0.5 * Math.sin(a), swim);
+          shin.rotation.x = lerp(shin.rotation.x, front ? -0.45 + 0.42 * pull : 0.85 - 0.5 * pull, swim);
+          paw.rotation.x = lerp(paw.rotation.x, 0.35 - 0.5 * Math.sin(a - 0.7), swim);
+        }
       });
 
       // Eyes on whatever it is up to; otherwise looking about, and holding still in between
@@ -232,11 +256,12 @@ function createStanding(material: THREE.Material) {
       const nod = pose.gaze?.pitch ?? 0;
       now.yaw += (yaw - now.yaw) * ease(9, dt);
       now.pitch += (nod - now.pitch) * ease(9, dt);
-      head.position.set(0, lerp(0.115, 0.05, crouch) - groom * 0.02, lerp(0.235, 0.25, crouch));
+      // Swimming, the neck is stretched to keep the chin dry.
+      head.position.set(0, lerp(0.115, 0.05, crouch) - groom * 0.02 + swim * 0.012, lerp(0.235, 0.25, crouch) + swim * 0.012);
       head.rotation.set(
         -pitch * 0.92 + now.pitch - happy * 0.32 + groom * (0.42 + 0.1 * Math.sin(time * 7)) - go * gallop * 0.05 * beat,
         now.yaw * (1 - groom * 0.7) + groom * 0.3,
-        happy * 0.22 * Math.sin(time * 2.6) + flop * 0.3 * Math.sin(time * 2.1) - now.yaw * 0.12,
+        swim * -0.05 * Math.sin(stroke * Math.PI * 2 - 0.5) + happy * 0.22 * Math.sin(time * 2.6) + flop * 0.3 * Math.sin(time * 2.1) - now.yaw * 0.12,
       );
 
       // Up like a flag when pleased, out behind at speed, lashing when plotting something
@@ -247,6 +272,12 @@ function createStanding(material: THREE.Material) {
         lag[i] += ((i ? lag[i - 1] : lash) - lag[i]) * ease(lerp(9, 18, plot), dt);
         // Sitting, it lies along the ground and curls round to the side.
         const raise = i === 0 ? lift - pitch : lerp(0.24, 0.1, go * gallop) - (i === 4 ? happy * 0.4 : 0);
+        if (swim > 0.001) {
+          // The tail stands out of the water and steers.
+          const steer = Math.sin(time * 2.6 - i * 0.75) * (0.1 + i * 0.05) - now.turn * 0.07;
+          tail[i].rotation.set(lerp(raise, i ? -0.06 + i * 0.13 : -1.1 - pitch, swim), 0, lerp(lag[i] * (i ? 0.8 : 0.5), steer, swim));
+          return;
+        }
         tail[i].rotation.set(lerp(raise, i === 0 ? -1.5 - pitch : 0, sit), 0, lerp(lag[i] * (i ? 0.8 : 0.5), 0.42 + lag[i] * (0.2 + i * 0.12), sit));
       });
 
@@ -274,7 +305,7 @@ type Trick = Generator<void, void, number>;
  * walks the exact path you walked, so it never needs to find its way around walls. Between times it gets
  * up to things. All positions are in the planet's own space.
  */
-export function createCat(material: THREE.Material, solids: Solid[][], bed: { p: THREE.Vector3; q: THREE.Quaternion }) {
+export function createCat(material: THREE.Material, solids: Solid[][], bed: { p: THREE.Vector3; q: THREE.Quaternion }, onSplash: (p: THREE.Vector3, along: THREE.Vector3) => void) {
   const object = new THREE.Group();
   const curled = createCurled(material);
   const standing = createStanding(material);
@@ -301,6 +332,7 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
   let still = 0, happy = 0, pettedUntil = -1, pace = 0, lead = LEAD, turning = 0, napping = false;
   const facing = new THREE.Quaternion(), before = new THREE.Quaternion();
   const step = new THREE.Vector3(), way = new THREE.Vector3(), up = new THREE.Vector3(), nose = new THREE.Vector3(), from = new THREE.Vector3();
+  const splash = new THREE.Vector3(), heading = new THREE.Vector3();
   const body: Walker = { p: at, vy: 0, grounded: true };
 
   let trick: Trick | null = null, trickName = "", nextTrick = 3, last = "";
@@ -581,14 +613,16 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
           previous = p;
         }
         // Never quite at heel: now dawdling, now catching up in a rush
-        lead += (LEAD + (player.length() < R - 0.9 ? 1.1 : 0) + 0.55 * Math.sin(time * 0.43) + 0.35 * Math.sin(time * 1.1) - lead) * ease(1.5, dt);
-        pace += ((remaining > lead ? Math.min((remaining - lead) * 3.2, 6.8) : 0) - pace) * ease(10, dt);
+        lead += (LEAD + (player.length() < R - 0.9 ? (around.playerSpeed > 0.5 ? 1.1 : 0.55) : 0) + 0.55 * Math.sin(time * 0.43) + 0.35 * Math.sin(time * 1.1) - lead) * ease(1.5, dt);
+        // Afloat there is no rushing, and it glides a little.
+        const swims = at.length() < SWIMS;
+        pace += ((remaining > lead ? Math.min((remaining - lead) * (swims ? 1.4 : 3.2), swims ? 2.5 : 6.8) : 0) - pace) * ease(swims ? 2.5 : 10, dt);
         speed = pace > 0.06 ? pace : 0;
         let budget = speed * dt;
         while (budget > 0 && trail.length > 1) {
           step.copy(trail[0]).sub(at);
           const d = step.length();
-          if (d > 0.01) turn(step, ease(10, dt));
+          if (d > 0.01) turn(step, ease(swims ? 4 : 10, dt));
           if (d <= budget) at.copy(trail.shift()!);
           else at.addScaledVector(step, budget / d);
           budget -= d;
@@ -617,6 +651,12 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
         if (over) rejoin();
       }
 
+      if (at.length() < SWIMS && state !== "hopping") {
+        const { gaze } = pose;
+        Object.assign(pose, POSE, { swim: 1, gaze });
+        // Not letting you out of its sight
+        if (state === "following" && still > 0.4) watch(player, dt, 1.2);
+      }
       const petted = time < pettedUntil || pose.rub > 0;
       happy += ((petted ? 1 : 0) - happy) * ease(petted ? 4 : 2, dt);
       const lying = state === "asleep" || napping;
@@ -625,7 +665,10 @@ export function createCat(material: THREE.Material, solids: Solid[][], bed: { p:
       curled.update(time);
       nose.set(0, 0, 1).applyQuaternion(object.quaternion);
       if (dt > 0) turning = was.cross(nose).dot(up.copy(at).normalize()) / dt;
-      if (!lying) standing.update(time, dt, speed, turning, happy, air, body.vy, pose);
+      if (!lying) standing.update(time, dt, speed, turning, happy, air, body.vy, pose, () => {
+        // Where the front paws come down
+        onSplash(splash.copy(at).addScaledVector(nose, 0.3), heading.copy(nose).multiplyScalar(speed));
+      });
 
       heart.visible = happy > 0.05;
       heart.scale.setScalar(Math.max(happy, 0.001) * 0.8);
