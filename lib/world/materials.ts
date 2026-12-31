@@ -1,0 +1,375 @@
+import * as THREE from "three";
+import { R } from "./planet";
+import { shoreShader } from "./shore";
+
+/**
+ * Every surface writes two images at once:
+ *   oColor = lit colour, and a surface ID in alpha
+ *   oInfo  = 1 / view depth, view normal xy, and how strongly to ink this surface
+ * The ink pass (ink.ts) turns those into outlines.
+ */
+
+export const world = {
+  uTime: { value: 0 },
+  uShade: { value: new THREE.Color("#917db6") },
+  uSun: { value: new THREE.Color("#fff0d2") },
+  uFog: { value: new THREE.Color("#f3b98c") },
+  uLamp: { value: new THREE.Vector3() },
+  /** 0 while the camera is far out in space, so the whole planet stays visible. */
+  uFogAmount: { value: 1 },
+  uResolution: { value: new THREE.Vector2(1, 1) },
+};
+
+const size = /* glsl */ `const float PLANET = ${R.toFixed(1)};`;
+
+const noise3 = /* glsl */ `
+float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { return noise(p) * 0.6 + noise(p * 2.1 + 7.0) * 0.27 + noise(p * 4.7 + 3.0) * 0.13; }
+`;
+
+const vertex = /* glsl */ `
+attribute vec3 aColor;
+attribute float aId;
+attribute float aInk;
+attribute float aGlow;
+
+varying vec3 vColor;
+varying vec3 vWorld;
+varying vec3 vN;
+varying vec3 vWorldN;
+varying float vDepth;
+varying vec3 vP;
+varying vec2 vUv;
+flat varying float vId;
+flat varying float vInk;
+flat varying float vGlow;
+
+#include <common>
+#include <shadowmap_pars_vertex>
+
+uniform float uTime;
+uniform float uSway;
+${size}
+
+void main() {
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  #ifdef SWAY
+    // Cloth hangs from uv.y = 1, so it moves most at the bottom.
+    float hang = 1.0 - uv.y;
+    transformed += normal * sin(uTime * 1.6 + position.x * 2.3 + position.y) * hang * uSway;
+  #endif
+  #include <project_vertex>
+  #include <worldpos_vertex>
+  #include <shadowmap_vertex>
+
+  vColor = aColor;
+  vId = aId;
+  vInk = aInk;
+  vGlow = aGlow;
+  vUv = uv;
+  vN = transformedNormal;
+  vWorldN = inverseTransformDirection(transformedNormal, viewMatrix);
+  vP = position;
+  vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  mvPosition = viewMatrix * vec4(vWorld, 1.0);
+  gl_Position = projectionMatrix * mvPosition;
+  vDepth = -mvPosition.z;
+}
+`;
+
+const fragment = /* glsl */ `
+layout(location = 0) out vec4 oColor;
+layout(location = 1) out vec4 oInfo;
+
+varying vec3 vColor;
+varying vec3 vWorld;
+varying vec3 vN;
+varying vec3 vWorldN;
+varying float vDepth;
+varying vec3 vP;
+varying vec2 vUv;
+flat varying float vId;
+flat varying float vInk;
+flat varying float vGlow;
+
+uniform vec3 uShade;
+uniform vec3 uSun;
+uniform vec3 uFog;
+uniform vec3 uLamp;
+
+#ifdef SIGN
+  uniform sampler2D uMap;
+#endif
+uniform vec2 uResolution;
+uniform float uFogAmount;
+uniform float uTime;
+${size}
+
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+
+${noise3}
+${shoreShader}
+/**
+ * Breaks outlines into pen strokes. The pattern is fixed to the surface, so strokes stay put
+ * as you move, and it doubles in size with distance to keep them a similar length on screen.
+ */
+float strokes(vec3 p, float depth) {
+  float level = log2(max(depth, 1.0) / 5.0);
+  float size = exp2(-floor(level));
+  float n = mix(noise(p * 6.0 * size), noise(p * 3.0 * size), smoothstep(0.35, 0.65, fract(level)));
+  return smoothstep(0.37, 0.42, n);
+}
+
+void main() {
+  vec3 base = vColor;
+  #ifdef SIGN
+    vec4 tex = texture(uMap, vUv);
+    if (tex.a < 0.5) discard;
+    base *= tex.rgb;
+  #endif
+
+  #ifdef EARTH
+    // Grass in two greens, worn through to bare earth here and there.
+    float land = shore(normalize(vP));
+    float lawn = fbm(vP * 0.33 + 21.0) * 0.75 + noise(vP * 2.2) * 0.25;
+    vec3 grass = mix(vec3(0.29, 0.41, 0.17), vec3(0.21, 0.35, 0.16), smoothstep(0.52, 0.53, fbm(vP * 0.6 + 4.0)));
+    base = mix(base, grass, smoothstep(0.395, 0.405, lawn) * step(0.55, land + noise(vP * 3.0) * 0.4));
+    if (land < 0.0) {
+      // Open water: darker away from the bank, a line of foam along it, and slow glints.
+      float wave = noise(vP * 1.6 + vec3(uTime * 0.25)) * 0.6 + noise(vP * 3.7 - vec3(uTime * 0.35)) * 0.4;
+      base = mix(vec3(0.13, 0.36, 0.38), vec3(0.06, 0.24, 0.29), smoothstep(-0.9, -0.95, land + wave * 0.5));
+      float foam = step(abs(land + 0.28 + 0.12 * sin(uTime * 0.9) + (wave - 0.5) * 0.5), 0.045);
+      base = mix(base, vec3(0.95, 0.82, 0.62), max(foam, smoothstep(0.67, 0.68, wave) * 0.75));
+    }
+  #endif
+
+  #ifdef ROCK
+    // Grass wherever it is flat enough to hold on, bare stone with a few cracks where it isn't.
+    float level = dot(normalize(vWorldN), normalize(vWorld + vec3(0.0, PLANET, 0.0)));
+    bool grassy = level + (noise(vP * 1.4) - 0.5) * 0.3 > 0.8;
+    vec3 stone = mix(vec3(0.62, 0.43, 0.29), vec3(0.50, 0.33, 0.24), smoothstep(0.52, 0.53, fbm(vP * vec3(0.7) + 9.0)));
+    float crack = abs(noise(vP * 0.75 + 3.0) - 0.5);
+    stone *= 1.0 - 0.5 * (1.0 - smoothstep(0.004, 0.012, crack)) * step(0.45, noise(vP * 1.9));
+    base = grassy ? mix(vec3(0.29, 0.41, 0.17), vec3(0.21, 0.35, 0.16), smoothstep(0.52, 0.53, fbm(vP * 0.6 + 4.0))) : stone;
+  #endif
+
+  #ifdef FLOW
+    // Running water: uv.x goes from bank to bank, uv.y counts metres downstream. It runs faster where it falls.
+    float steep = 1.0 - smoothstep(0.35, 0.8, dot(normalize(vWorldN), normalize(vWorld + vec3(0.0, PLANET, 0.0))));
+    float run = uTime * mix(0.9, 1.15, steep);
+    vec3 lanes = vec3(vUv.x * 4.0, vUv.y * mix(0.9, 0.45, steep) - run, 3.0);
+    float streak = noise(lanes) * 0.6 + noise(lanes * vec3(2.3, 1.7, 1.0) + 5.0) * 0.4;
+    base = mix(vec3(0.16, 0.43, 0.45), vec3(0.10, 0.31, 0.36), smoothstep(0.45, 0.46, noise(lanes * 0.6 + 2.0)));
+    base = mix(base, vec3(0.93, 0.90, 0.84), smoothstep(mix(0.66, 0.55, steep), mix(0.67, 0.56, steep), streak));
+    base = mix(base, vec3(0.93, 0.90, 0.84), step(mix(0.93, 0.84, steep) + (streak - 0.5) * 0.25, abs(vUv.x)));
+  #endif
+
+  #ifdef ROAD
+    // Smooth tarmac with a few repairs, and a worn cream line just inside each edge.
+    base *= mix(1.0, 0.92, smoothstep(0.57, 0.58, fbm(vP * 0.5 + 2.3)));
+    float soft = fwidth(vUv.y) + 0.004;
+    float paintLine = 1.0 - smoothstep(0.04, 0.04 + soft, abs(abs(vUv.y) - 1.62));
+    base = mix(base, vec3(0.88, 0.77, 0.58), paintLine * step(0.27, noise(vP * 1.9)));
+  #endif
+
+  #ifdef TILES
+    // Stone slabs in a running bond, some of them lost to the grass.
+    vec2 slab = vUv / vec2(1.15, 0.8);
+    slab.x += 0.5 * mod(floor(slab.y), 2.0);
+    vec2 cell = floor(slab), f = fract(slab);
+    float pick = noise(vec3(cell * 3.7 + 0.5, 2.5));
+    base *= 0.93 + 0.14 * pick;
+    float joint = min(min(f.x, 1.0 - f.x) * 1.15, min(f.y, 1.0 - f.y) * 0.8);
+    float width = length(fwidth(vUv)) + 0.002;
+    float line = 1.0 - smoothstep(0.011, 0.011 + width, joint);
+    base = mix(base, vec3(0.27, 0.39, 0.17), step(0.8, pick));
+    base = mix(base, base * 0.42, line * strokes(vP + 7.0, vDepth) * (1.0 - smoothstep(9.0, 20.0, vDepth)));
+  #endif
+
+  vec3 n = normalize(vN);
+  if (!gl_FrontFacing) n = -n;
+  float ink = vInk * strokes(vP, vDepth);
+
+  #ifdef PLASTER
+    // Old plaster: a few large damp stains, darker near the street.
+    float up = length(vP) - PLANET;
+    vec3 q = normalize(vP) * (PLANET * 1.0 + up * 0.45);
+    float stain = fbm(q + 11.0) + 0.2 * smoothstep(1.4, 0.0, up);
+    base *= mix(vec3(1.0), vec3(0.82, 0.84, 0.86), smoothstep(0.62, 0.65, stain));
+  #endif
+
+  float light = dot(n, directionalLights[0].direction);
+  light = smoothstep(0.02, 0.1, light) * smoothstep(0.35, 0.65, getShadowMask());
+
+  // Shade goes violet rather than grey: that contrast with the sun is the mood.
+  vec3 shade = uShade;
+  #ifdef EARTH
+    // Lawns stay green in the shade.
+    shade *= land < 0.0 ? vec3(1.2, 1.4, 1.0) : vec3(1.0, 1.75, 0.95);
+  #endif
+  #ifdef ROCK
+    shade *= grassy ? vec3(1.0, 1.75, 0.95) : vec3(1.12, 1.2, 0.95);
+  #endif
+  #ifdef FLOW
+    shade *= vec3(1.25, 1.4, 1.0);
+  #endif
+  #ifdef ROAD
+    shade *= vec3(1.12, 1.45, 0.92);
+  #endif
+  vec3 lit = mix(base * shade, base * uSun, light);
+
+  // The bulb adds a warm pool in two flat steps.
+  float lampDist = distance(vWorld, uLamp);
+  float lampFacing = step(-0.15, dot(normalize(vWorldN), normalize(uLamp - vWorld)));
+  float lamp = (smoothstep(1.55, 1.45, lampDist) * 0.5 + smoothstep(0.85, 0.78, lampDist) * 0.35) * lampFacing;
+  lit += base * vec3(1.0, 0.62, 0.28) * lamp * (1.0 - light * 0.7);
+
+  #ifdef EARTH
+    if (land < 0.0) {
+      // The sky lies on the water more the flatter you look at it, and the sun leaves a broken golden path.
+      vec3 up = normalize(vWorld + vec3(0.0, PLANET, 0.0));
+      vec3 away = normalize(vWorld - cameraPosition);
+      vec3 bounced = reflect(away, up);
+      vec3 toSun = inverseTransformDirection(directionalLights[0].direction, viewMatrix);
+      float ripple = noise(vP * vec3(2.6) + uTime * 0.4) * 0.6 + noise(vP * 6.0 - uTime * 0.5) * 0.4;
+      float flatness = 1.0 - max(dot(-away, up), 0.0);
+      lit = mix(lit, vec3(0.80, 0.42, 0.33), 0.5 * smoothstep(0.62, 0.95, flatness + (ripple - 0.5) * 0.12));
+      float path = dot(normalize(bounced.xz), normalize(toSun.xz));
+      lit = mix(lit, vec3(1.0, 0.83, 0.5), step(1.0 - (path - 0.95) * 6.0, ripple + 0.3) * smoothstep(0.35, 0.6, flatness) * step(land, -0.5));
+    }
+  #endif
+
+  lit = mix(lit, base, vGlow);
+
+  float fog = 1.0 - exp(-pow(max(vDepth - 9.0, 0.0) * 0.021, 1.25));
+  lit = mix(lit, uFog, uFogAmount * fog * (1.0 - vGlow * 0.6));
+
+  oColor = vec4(lit, vId);
+  oInfo = vec4(1.0 / vDepth, n.xy, ink);
+}
+`;
+
+const uniformsBase = () => ({
+  ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
+  receiveShadow: { value: true },
+  uSway: { value: 0.05 },
+  ...world,
+});
+
+type Options = {
+  defines?: Record<string, string>;
+  uniforms?: Record<string, THREE.IUniform>;
+  side?: THREE.Side;
+};
+
+export function toon({ defines = {}, uniforms = {}, side = THREE.DoubleSide }: Options = {}) {
+  return new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    vertexShader: vertex,
+    fragmentShader: fragment,
+    lights: true,
+    defines,
+    uniforms: { ...uniformsBase(), ...uniforms },
+    side,
+  });
+}
+
+/** Evening sky: a gradient, a low sun and flat-edged clouds. */
+export function skyMaterial(sunDirection: THREE.Vector3) {
+  return new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: { uTime: world.uTime, uSunDir: { value: sunDirection } },
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = (modelMatrix * vec4(position, 0.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      layout(location = 0) out vec4 oColor;
+      layout(location = 1) out vec4 oInfo;
+      varying vec3 vDir;
+      uniform float uTime;
+      uniform vec3 uSunDir;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+                   mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+      }
+      float fbm(vec2 p) { return noise(p) * .5 + noise(p * 2.0 + 5.) * .28 + noise(p * 4.1 + 9.) * .15 + noise(p * 8.3) * .07; }
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = max(d.y, 0.0);
+        vec3 low = vec3(0.95, 0.50, 0.25), mid = vec3(0.90, 0.40, 0.30), high = vec3(0.30, 0.22, 0.42);
+        vec3 c = mix(low, mid, smoothstep(0.0, 0.22, h));
+        c = mix(c, high, smoothstep(0.15, 0.75, h));
+        vec2 p = d.xz / (h + 0.22) * 1.5 + uTime * 0.006;
+        float cloud = fbm(p + vec2(3.0, 0.0));
+        float body = smoothstep(0.53, 0.545, cloud) * smoothstep(0.03, 0.10, h);
+        float rim = smoothstep(0.62, 0.635, cloud);
+        c = mix(c, mix(vec3(1.0, 0.62, 0.36), vec3(0.62, 0.30, 0.36), rim), body * 0.75);
+        float sun = dot(d, normalize(uSunDir));
+        c = mix(c, vec3(1.0, 0.86, 0.55), smoothstep(0.9955, 0.996, sun));
+        oColor = vec4(c, 0.0);
+        oInfo = vec4(0.0, 0.0, 0.0, 1.0);
+      }`,
+  });
+}
+
+/** Cartoon steam: noise with a hard edge, never inked. */
+export function steamMaterial() {
+  return new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    side: THREE.DoubleSide,
+    uniforms: { uTime: world.uTime },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying float vDepth;
+      void main() {
+        vUv = uv;
+        // Always face the camera, but stay upright.
+        vec4 mv = modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0);
+        mv.x += position.x;
+        vDepth = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      layout(location = 0) out vec4 oColor;
+      layout(location = 1) out vec4 oInfo;
+      varying vec2 vUv;
+      varying float vDepth;
+      uniform float uTime;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+                   mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+      }
+      void main() {
+        float bend = (noise(vec2(vUv.y * 2.5 - uTime * 0.7, 1.0)) - 0.5) * 0.7 * vUv.y;
+        float x = abs(vUv.x - 0.5 + bend * 0.6);
+        float width = mix(0.07, 0.2, vUv.y) * smoothstep(1.0, 0.45, vUv.y);
+        float n = noise(vec2(vUv.x * 5.0, vUv.y * 5.0 - uTime * 1.3));
+        if (x > width * (0.35 + n)) discard;
+        oColor = vec4(vec3(1.0, 0.86, 0.72), 90.0);
+        oInfo = vec4(1.0 / vDepth, 0.0, 0.0, 0.0);
+      }`,
+  });
+}

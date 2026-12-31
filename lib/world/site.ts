@@ -1,0 +1,107 @@
+import * as THREE from "three";
+import { quarters } from "./horizon";
+import { Kit, type Vec3 } from "./kit";
+import { toon } from "./materials";
+import { solid, type Solid } from "./physics";
+import { districts, orient, subdivide, toPlanet, wrap } from "./planet";
+import { sign, type Draw } from "./signs";
+
+/** One district under construction: draw on flat paper, then `finish` wraps it onto the ball. */
+export class Site {
+  readonly root = new THREE.Group();
+  readonly props = new Kit();
+  readonly walls = new Kit();
+  readonly solids: Solid[] = [];
+  /** Meshes that never move. */
+  readonly still: THREE.Mesh[] = [];
+  /** Shapes overhead: only the camera avoids them. */
+  readonly overhead: Solid[] = [];
+  /** Where trees ended up, for the map: x, z, size. */
+  readonly trees: [number, number, number][] = [];
+  /** Rectangles to keep free of random trees: x, z, width, depth. */
+  readonly clear: [number, number, number, number][] = [];
+  private readonly floors: Solid[] = [];
+  private origin = { x: 0, y: 0, z: 0, turn: 0 };
+
+  constructor(readonly index: number, readonly font: string) {}
+
+  /** Everything drawn inside `build` is placed at x, z, turned, and raised by `y`. Groups may hold groups. */
+  group(x: number, z: number, turn: number, build: () => void, y = 0) {
+    const outer = this.origin;
+    const c = Math.cos(outer.turn), s = Math.sin(outer.turn);
+    this.enter({ x: outer.x + x * c + z * s, y: outer.y + y, z: outer.z - x * s + z * c, turn: outer.turn + turn });
+    build();
+    this.enter(outer);
+  }
+
+  private enter(origin: typeof this.origin) {
+    this.origin = origin;
+    const matrix = new THREE.Matrix4().makeRotationY(origin.turn).setPosition(origin.x, origin.y, origin.z);
+    this.props.base.copy(matrix);
+    this.walls.base.copy(matrix);
+  }
+
+  block(x: number, z: number, w: number, d: number, top: number, turn = 0, bottom = 0) {
+    const o = this.origin;
+    const c = Math.cos(o.turn), s = Math.sin(o.turn);
+    this.solids.push(solid(o.x + x * c + z * s, o.z - x * s + z * c, w, d, top + o.y, turn + o.turn, bottom && bottom + o.y));
+  }
+
+  /** A camera-only box, relative to the current group. */
+  upstairs(x: number, z: number, w: number, d: number, top: number, bottom: number) {
+    this.block(x, z, w, d, top, 0, bottom);
+    return [this.solids.pop()!];
+  }
+
+  /** Bends finished geometry and adds it to the district. */
+  place(mesh: THREE.Mesh, detail = 1.5) {
+    mesh.updateMatrix();
+    const o = this.origin;
+    mesh.geometry.applyMatrix4(mesh.matrix).applyMatrix4(new THREE.Matrix4().makeRotationY(o.turn).setPosition(o.x, o.y, o.z));
+    mesh.position.set(0, 0, 0);
+    mesh.rotation.set(0, 0, 0);
+    mesh.geometry = wrap(subdivide(mesh.geometry, detail), this.index);
+    this.root.add(mesh);
+    this.still.push(mesh);
+    return mesh;
+  }
+
+  sign(width: number, height: number, place: { at: Vec3; rot?: Vec3; ink?: number }, draw: Draw) {
+    this.place(sign(this.font, width, height, place, draw));
+  }
+
+  /** Stands an unbent object on the ball. */
+  stand<T extends THREE.Object3D>(object: T, x: number, y: number, z: number, turn = 0) {
+    object.position.copy(toPlanet(this.index, x, z, y));
+    object.quaternion.copy(orient(this.index, x, z, turn));
+    this.root.add(object);
+    return object;
+  }
+
+  ground(x: number, z: number, w: number, d: number, color: string, material: THREE.Material, y = 0.02) {
+    const sheet = new THREE.PlaneGeometry(w, d);
+    // Slabs are drawn in metres.
+    const uv = sheet.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d);
+    const mesh = new Kit().add(sheet, color, { at: [x, y, z], rot: [-Math.PI / 2, 0, 0], ink: 0.6 }).mesh(material);
+    mesh.castShadow = false;
+    this.clear.push([x, z, w, d]);
+    this.floors.push(solid(x, z, w, d, y));
+    return this.place(mesh, 0.9);
+  }
+
+  finish() {
+    // Added last, so they never count as obstacles while things are being placed.
+    this.solids.push(...this.floors);
+    for (const [kit, material] of [[this.props, toon()], [this.walls, toon({ defines: { PLASTER: "" } })]] as const) {
+      if (kit.empty) continue;
+      const whole = this.place(kit.mesh(material));
+      this.still.pop();
+      this.root.remove(whole);
+      const parts = quarters(whole, districts[this.index].q);
+      this.root.add(...parts);
+      this.still.push(...parts);
+    }
+    return this.root;
+  }
+}
