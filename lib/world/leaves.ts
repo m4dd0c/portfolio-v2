@@ -104,3 +104,12 @@ export const leafShadow = () => {
   };
   return material;
 };
+
+/** Wires, bulbs and window bars are drawn without a line, and would only scratch the walls with thin shadows. */
+export const solidShadow = () => {
+  const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "attribute float aInk;\n#include <common>").replace("#include <project_vertex>", "if (aInk < 0.05) transformed = vec3(0.0);\n#include <project_vertex>");
+  };
+  return material;
+};

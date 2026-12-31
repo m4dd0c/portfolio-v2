@@ -90,21 +90,3 @@ export class Grass {
     return mesh;
   }
 }
-
-const fract = (n: number) => n - Math.floor(n);
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const hash = (x: number, y: number, z: number) => {
-  const [a, b, c] = [x, y, z].map((n) => fract(n * 0.3183099 + 0.1) * 17);
-  return fract(a * b * c * (a + b + c));
-};
-const noise = (x: number, y: number, z: number) => {
-  const [i, j, k] = [x, y, z].map(Math.floor);
-  const [u, v, w] = [x - i, y - j, z - k].map((f) => f * f * (3 - 2 * f));
-  const along = (b: number, c: number) => mix(hash(i, j + b, k + c), hash(i + 1, j + b, k + c), u);
-  return mix(mix(along(0, 0), along(1, 0), v), mix(along(0, 1), along(1, 1), v), w);
-};
-/** Whether the ground is painted green here. The same sum as `lawn` in materials.ts; change them together. */
-export function lawnAt({ x, y, z }: THREE.Vector3) {
-  const layer = (s: number, o: number) => noise((x * 0.33 + 21) * s + o, (y * 0.33 + 21) * s + o, (z * 0.33 + 21) * s + o);
-  return (layer(1, 0) * 0.6 + layer(2.1, 7) * 0.27 + layer(4.7, 3) * 0.13) * 0.75 + noise(x * 2.2, y * 2.2, z * 2.2) * 0.25 > 0.41;
-}

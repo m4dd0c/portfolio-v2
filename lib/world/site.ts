@@ -2,14 +2,14 @@ import * as THREE from "three";
 import { Grass } from "./grass";
 import { quarters } from "./horizon";
 import { Kit, type Vec3 } from "./kit";
-import { leafShadow } from "./leaves";
+import { leafShadow, solidShadow } from "./leaves";
 import { toon } from "./materials";
 import { poster, posterMaterial } from "./posters";
 import { solid, type Solid } from "./physics";
 import { districts, orient, subdivide, toPlanet, wrap } from "./planet";
 import { sign, type Draw } from "./signs";
 
-const LEAF_SHADOW = leafShadow();
+const LEAF_SHADOW = leafShadow(), SOLID_SHADOW = solidShadow();
 
 /** One district under construction: draw on flat paper, then `finish` wraps it onto the ball. */
 export class Site {
@@ -108,13 +108,14 @@ export class Site {
   finish() {
     // Added last, so they never count as obstacles while things are being placed.
     this.solids.push(...this.floors);
-    for (const [kit, material] of [[this.props, toon()], [this.walls, toon({ defines: { PLASTER: "" } })], [this.props.leaves, toon({ defines: { LEAVES: "" } })], [this.posters, posterMaterial(this.font)]] as const) {
+    for (const [kit, material] of [[this.props, toon()], [this.walls, toon()], [this.props.leaves, toon({ defines: { LEAVES: "" } })], [this.posters, posterMaterial(this.font)]] as const) {
       if (kit.empty) continue;
       const whole = this.place(kit.mesh(material));
       this.still.pop();
       this.root.remove(whole);
       const parts = quarters(whole, districts[this.index].q);
       if (kit === this.props.leaves) for (const part of parts) part.customDepthMaterial = LEAF_SHADOW;
+      if (kit === this.props) for (const part of parts) part.customDepthMaterial = SOLID_SHADOW;
       this.root.add(...parts);
       this.still.push(...parts);
     }

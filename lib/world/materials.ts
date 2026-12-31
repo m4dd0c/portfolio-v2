@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { R } from "./planet";
 import { RIVER } from "./land";
 import { shoreShader } from "./shore";
+import { wornShader } from "./worn";
 
 /**
  * Every surface writes two images at once:
@@ -141,15 +142,20 @@ ${size}
 
 ${noise3}
 ${shoreShader}
+#ifdef EARTH
+${wornShader}
+#endif
 /**
- * Breaks outlines into pen strokes. The pattern is fixed to the surface, so strokes stay put
- * as you move, and it doubles in size with distance to keep them a similar length on screen.
+ * Breaks outlines into long pen strokes with a short, clean gap wherever one ends. The pattern is
+ * fixed to the surface, so strokes stay put as you move, and it doubles in size with distance to
+ * keep them a similar length on screen.
  */
 float strokes(vec3 p, float depth) {
   float level = log2(max(depth, 1.0) / 5.0);
   float size = exp2(-floor(level));
-  float n = mix(noise(p * 6.0 * size), noise(p * 3.0 * size), smoothstep(0.35, 0.65, fract(level)));
-  return smoothstep(0.37, 0.42, n);
+  float n = mix(noise(p * 3.0 * size), noise(p * 1.5 * size), smoothstep(0.35, 0.65, fract(level)));
+  // The pen lifts where the noise crosses the middle: a thin band, so gaps are short.
+  return smoothstep(0.032, 0.04, abs(n - 0.5));
 }
 
 void main() {
@@ -184,14 +190,12 @@ void main() {
   #endif
 
   #ifdef EARTH
-    // Grass in two greens, worn through to bare earth here and there.
+    // One calm green, and bare earth only where people walk.
     vec3 on = normalize(vP), stream;
     float land = shore(on, stream);
     vec3 far = abs(on);
     bool hillside = -on.x > max(far.y, far.z);
-    float lawn = fbm(vP * 0.33 + 21.0) * 0.75 + noise(vP * 2.2) * 0.25;
-    vec3 grass = mix(vec3(0.29, 0.41, 0.17), vec3(0.21, 0.35, 0.16), smoothstep(0.52, 0.53, fbm(vP * 0.6 + 4.0)));
-    base = mix(base, grass, smoothstep(0.395, 0.405, lawn) * step(0.55, land + noise(vP * 3.0) * 0.4));
+    if (!worn(on * PLANET)) base = vec3(0.255, 0.385, 0.165);
     float bayside = bay(on);
     if ((hillside && land < 2.2) || bayside < 15.0) {
       // Sand: a wide beach in front of the promenade, thinner round the bay and thinnest up the river, darker where the water has just been.
@@ -203,11 +207,10 @@ void main() {
         vec2 slab = vec2(asin(on.x), asin(on.y)) * PLANET / vec2(2.6, 2.2);
         vec2 f = fract(slab), g = min(f, 1.0 - f) * vec2(2.6, 2.2);
         base = vec3(0.55, 0.48, 0.41) * (0.93 + 0.12 * noise(vec3(floor(slab) * 3.7 + 0.5, 1.5)));
-        base *= 1.0 - 0.08 * smoothstep(0.58, 0.6, fbm(vP * 0.7 + 5.0));
         float joint = min(g.x, g.y), soft = length(fwidth(slab)) * 1.2 + 0.002;
         base *= 1.0 - 0.45 * (1.0 - smoothstep(0.014, 0.014 + soft, joint)) * (1.0 - smoothstep(12.0, 26.0, vDepth));
       } else if (bayside < beach + edge * (1.0 - front) || land < 0.55 + edge) {
-        base = mix(vec3(0.80, 0.56, 0.31), vec3(0.72, 0.48, 0.26), smoothstep(0.52, 0.54, fbm(vP * 1.1 + 2.0)));
+        base = vec3(0.78, 0.54, 0.30);
         base *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.03, land - (bayside < beach + 0.5 ? 0.55 : 0.2) - edge * 0.3 - 0.15 * sin(uTime * 0.9)));
       }
     }
@@ -245,7 +248,7 @@ void main() {
     vec3 stone = mix(vec3(0.62, 0.43, 0.29), vec3(0.50, 0.33, 0.24), smoothstep(0.52, 0.53, fbm(vP * vec3(0.7) + 9.0)));
     float crack = abs(noise(vP * 0.75 + 3.0) - 0.5);
     stone *= 1.0 - 0.5 * (1.0 - smoothstep(0.004, 0.012, crack)) * step(0.45, noise(vP * 1.9));
-    base = grassy ? mix(vec3(0.29, 0.41, 0.17), vec3(0.21, 0.35, 0.16), smoothstep(0.52, 0.53, fbm(vP * 0.6 + 4.0))) : stone;
+    base = grassy ? vec3(0.255, 0.385, 0.165) : stone;
   #endif
 
   #ifdef FLOW
@@ -260,8 +263,7 @@ void main() {
   #endif
 
   #ifdef ROAD
-    // Smooth tarmac with a few repairs, and a worn cream line just inside each edge.
-    base *= mix(1.0, 0.92, smoothstep(0.57, 0.58, fbm(vP * 0.5 + 2.3)));
+    // Smooth tarmac, and a worn cream line just inside each edge.
     float soft = fwidth(vUv.y) + 0.004;
     float paintLine = 1.0 - smoothstep(0.04, 0.04 + soft, abs(abs(vUv.y) - 1.62));
     base = mix(base, vec3(0.88, 0.77, 0.58), paintLine * step(0.27, noise(vP * 1.9)));
@@ -277,7 +279,7 @@ void main() {
     float joint = min(min(f.x, 1.0 - f.x) * 1.15, min(f.y, 1.0 - f.y) * 0.8);
     float width = length(fwidth(vUv)) + 0.002;
     float line = 1.0 - smoothstep(0.011, 0.011 + width, joint);
-    base = mix(base, vec3(0.27, 0.39, 0.17), step(0.8, pick));
+    base = mix(base, vec3(0.27, 0.39, 0.17), step(0.86, pick));
     base = mix(base, base * 0.42, line * strokes(vP + 7.0, vDepth) * (1.0 - smoothstep(9.0, 20.0, vDepth)));
   #endif
 
@@ -288,16 +290,8 @@ void main() {
   #endif
   float ink = vInk * strokes(vP, vDepth);
 
-  #ifdef PLASTER
-    // Old plaster: a few large damp stains, darker near the street.
-    float up = length(vP) - PLANET;
-    vec3 q = normalize(vP) * (PLANET * 1.0 + up * 0.45);
-    float stain = fbm(q + 11.0) + 0.2 * smoothstep(1.4, 0.0, up);
-    base *= mix(vec3(1.0), vec3(0.82, 0.84, 0.86), smoothstep(0.62, 0.65, stain));
-  #endif
-
   float light = dot(n, directionalLights[0].direction);
-  light = smoothstep(0.02, 0.1, light) * smoothstep(0.35, 0.65, getShadowMask());
+  light = smoothstep(0.02, 0.1, light) * smoothstep(0.44, 0.56, getShadowMask());
 
   // Shade goes violet rather than grey: that contrast with the sun is the mood.
   vec3 shade = uShade;

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { HILL, MARKET, OLD_TOWN, PARK, SEASIDE, TAPRI, districtAt, toFlat, toPlanet } from "./planet";
-import { lawnAt } from "./grass";
+import { wornAt } from "./worn";
 import { createMusic } from "./music";
 import { bend } from "./road";
 import { inland, freshAt, isSand, seaAt } from "./shore";
@@ -32,7 +32,7 @@ function groundAt(p: THREE.Vector3): Ground {
   if (isSand(p)) return "sand";
   const k = districtAt(p), flat = toFlat(k, p);
   if (k <= HILL && Math.abs(flat.z - bend(k, flat.x)) < 2.3) return "stone";
-  return lawnAt(p) ? "grass" : "sand";
+  return wornAt(p) ? "sand" : "grass";
 }
 
 /** Everything you hear. It stays silent, and costs nothing, until `wake` is called from a click or a key press, as browsers insist. */

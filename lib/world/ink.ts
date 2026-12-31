@@ -13,58 +13,52 @@ varying vec2 vUv;
 uniform sampler2D tColor;
 uniform sampler2D tInfo;
 uniform vec2 uPixel;
-uniform float uThickness;
+uniform float uWeight;
 uniform vec3 uInk;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-
-void main() {
-  vec2 px = uPixel * uThickness;
-  // A tiny wobble in where we sample makes lines look drawn by hand.
-  vec2 cell = vUv / uPixel / (uThickness * 14.0);
-  vec2 uv = vUv + (vec2(noise(cell), noise(cell + 40.0)) - 0.5) * px * 1.3;
-
-  vec4 color = texture2D(tColor, vUv);
-  vec4 c = texture2D(tInfo, uv);
-  float id = texture2D(tColor, uv).a;
-
+/** How much of a line there is between this pixel and its neighbours \`reach\` pixels away. */
+float edgeAt(vec4 c, float id, float reach) {
+  vec2 px = uPixel * reach;
   vec2 o[4];
-  o[0] = vec2(px.x, 0.0); o[1] = vec2(-px.x, 0.0);
-  o[2] = vec2(0.0, px.y); o[3] = vec2(0.0, -px.y);
-
-  float idEdge = 0.0, normalEdge = 0.0;
+  o[0] = vec2(px.x, 0.0); o[1] = vec2(0.0, px.y);
+  o[2] = vec2(-px.x, 0.0); o[3] = vec2(0.0, -px.y);
+  float idEdge = 0.0, normalEdge = 0.0, same = 1.0;
   float nearest = c.r, ink = c.a;
   float d[4];
   for (int i = 0; i < 4; i++) {
-    vec4 s = texture2D(tInfo, uv + o[i]);
+    vec4 s = texture2D(tInfo, vUv + o[i]);
+    float other = step(0.5, abs(texture2D(tColor, vUv + o[i]).a - id));
     d[i] = s.r;
-    idEdge = max(idEdge, step(0.5, abs(texture2D(tColor, uv + o[i]).a - id)));
+    same *= 1.0 - other;
+    // Only two of the four sides draw, so a line is one pixel wide and not one on each side of the edge.
+    if (i > 1) continue;
+    idEdge = max(idEdge, other);
     normalEdge = max(normalEdge, distance(s.gb, c.gb));
     // At an edge the nearer surface decides whether a line is allowed.
     if (s.r > nearest * 1.01) { nearest = s.r; ink = s.a; }
   }
-
   // 1/depth is a straight line across any flat surface, so a bend in it is a real
-  // edge. That avoids false lines on ground seen at a shallow angle.
-  float bend = max(abs(d[0] + d[1] - 2.0 * c.r), abs(d[2] + d[3] - 2.0 * c.r)) / max(nearest, 1e-4);
-
-  float edge = max(idEdge, max(smoothstep(0.35, 0.6, normalEdge), smoothstep(0.03, 0.06, bend)));
+  // edge. That avoids false lines on ground seen at a shallow angle. The nearer side draws.
+  float bend = max(2.0 * c.r - d[0] - d[2], 2.0 * c.r - d[1] - d[3]) / max(c.r, 1e-4);
+  float edge = max(idEdge, max(smoothstep(0.35, 0.6, normalEdge), same * smoothstep(0.03, 0.06, bend)));
   // Leaves overlap in hundreds of places. Only the outside of a crown is worth a line.
   if (id > 99.5 && idEdge < 0.5) edge = 0.0;
-  edge *= ink * smoothstep(0.012, 0.05, nearest);
+  return edge * ink * smoothstep(0.012, 0.05, nearest);
+}
 
+void main() {
+  vec4 color = texture2D(tColor, vUv);
+  vec4 c = texture2D(tInfo, vUv);
+  // Whole pixels first, then a fainter one for whatever is left of the width.
+  float edge = 0.0;
+  for (float i = 1.0; i < uWeight + 1.0; i++) {
+    float part = clamp(uWeight - i + 1.0, 0.0, 1.0);
+    if (part > 0.01) edge = max(edge, part * edgeAt(c, color.a, i));
+  }
   vec3 result = mix(color.rgb, uInk, edge * 0.92);
 
-  // Light paper grain and a soft vignette.
-  result *= 0.985 + 0.03 * hash(floor(vUv / uPixel));
   vec2 v = vUv - 0.5;
-  result *= 1.0 - dot(v, v) * 0.28;
+  result *= 1.0 - dot(v, v) * 0.14;
 
   gl_FragColor = vec4(result, 1.0);
   #include <colorspace_fragment>
@@ -101,7 +95,7 @@ export class InkPipeline {
         tColor: { value: this.scene2.textures[0] },
         tInfo: { value: this.scene2.textures[1] },
         uPixel: { value: new THREE.Vector2() },
-        uThickness: { value: 1 },
+        uWeight: { value: 1 },
         uInk: { value: new THREE.Color("#3a1f33") },
       },
     });
@@ -119,7 +113,8 @@ export class InkPipeline {
     this.scene2.setSize(width, height);
     this.flat.setSize(width, height);
     this.ink.uniforms.uPixel.value.set(1 / width, 1 / height);
-    this.ink.uniforms.uThickness.value = THREE.MathUtils.clamp(height / 760, 1, 2.3);
+    // One pixel on a screen 900 pixels high (about 0.7 once smoothed), and in step with it on sharper ones.
+    this.ink.uniforms.uWeight.value = THREE.MathUtils.clamp(height / 900, 1, 2.5);
     this.fxaa.uniforms.resolution.value.set(1 / width, 1 / height);
   }
 

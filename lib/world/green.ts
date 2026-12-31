@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { newId, type Kit, type Vec3 } from "./kit";
-import { lawnAt } from "./grass";
 import { crownId, foliage } from "./leaves";
 import { districts, reach, toPlanet } from "./planet";
 import { isBare } from "./shore";
 import { room, type Site } from "./site";
 import { bankAt, heightAt } from "./water";
+import { wornAt } from "./worn";
 
 const WOOD = "#9a5f3c", BARK = "#a3785a", POT = "#b9603a";
 const LEAVES = ["#5f8f4e", "#6f9a52", "#7fa85a", "#4f8050"];
@@ -254,7 +254,7 @@ export function meadow(site: Site, seed: number, trees: number, bushes: number, 
     const p = toPlanet(site.index, x, z);
     if (paved(x, z) || bankAt(p) < 0.7 || room(site, x, z) < 0.03) return null;
     const height = heightAt(p);
-    if (height < 0.02 && !lawnAt(p)) return null;
+    if (height < 0.02 && wornAt(p)) return null;
     if (isBare(p)) return null;
     return height;
   };
