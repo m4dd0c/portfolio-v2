@@ -1,0 +1,2162 @@
+[
+ {
+  "path": "assets/App3D-DwM1eiaC.js",
+  "bytes": 1926191,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/base.ogg",
+  "bytes": 85309,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/beach.ogg",
+  "bytes": 85767,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/city.ogg",
+  "bytes": 86228,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/factory.ogg",
+  "bytes": 86163,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/forest.ogg",
+  "bytes": 84350,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/temple.ogg",
+  "bytes": 96209,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ambiances/waterfalls.ogg",
+  "bytes": 85435,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/camera/whoosh2.ogg",
+  "bytes": 8166,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/camera/zoom-in-5.ogg",
+  "bytes": 6736,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/camera/zoom-off-5.ogg",
+  "bytes": 6400,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/bubble-ends.ogg",
+  "bytes": 2527,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/bubble-starts.ogg",
+  "bytes": 2551,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/clothes.ogg",
+  "bytes": 3008,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/emoji-ends1.ogg",
+  "bytes": 2531,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/emoji-ends2.ogg",
+  "bytes": 2563,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/emoji-ends3.ogg",
+  "bytes": 2527,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/emoji-starts1.ogg",
+  "bytes": 2541,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/emoji-starts2.ogg",
+  "bytes": 2604,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/emoji-starts3.ogg",
+  "bytes": 2551,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/footsteps-water.ogg",
+  "bytes": 39370,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/footsteps4.ogg",
+  "bytes": 40929,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/jump-land.ogg",
+  "bytes": 1942,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/character/jump-start.ogg",
+  "bytes": 1492,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/female1.ogg",
+  "bytes": 42154,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/female2.ogg",
+  "bytes": 42223,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/female3.ogg",
+  "bytes": 43148,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/male1.ogg",
+  "bytes": 39246,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/male2.ogg",
+  "bytes": 34948,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/male3.ogg",
+  "bytes": 39643,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/quest.ogg",
+  "bytes": 31572,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/dialogues/wtf.ogg",
+  "bytes": 27012,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/button-out.ogg",
+  "bytes": 5896,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/button-turn.ogg",
+  "bytes": 2300,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/letters.ogg",
+  "bytes": 8335,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/rune1.ogg",
+  "bytes": 1777,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/rune2.ogg",
+  "bytes": 1863,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/rune3.ogg",
+  "bytes": 1801,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/intro/rune4.ogg",
+  "bytes": 1718,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/music/bgmusic-highq.ogg",
+  "bytes": 2310818,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/music/bgmusic-mobile.ogg",
+  "bytes": 1144759,
+  "type": "audio/ogg",
+  "found": "static"
+ },
+ {
+  "path": "assets/audio/music/musician.ogg",
+  "bytes": 98494,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/buttons2.ogg",
+  "bytes": 4224,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/click2.ogg",
+  "bytes": 2114,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/click3.ogg",
+  "bytes": 3462,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/customize.ogg",
+  "bytes": 6648,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/hover2.ogg",
+  "bytes": 1124,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/openbox-checklist.ogg",
+  "bytes": 4600,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/openbox-emote.ogg",
+  "bytes": 4070,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/openbox1.ogg",
+  "bytes": 1749,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/openbox2.ogg",
+  "bytes": 2662,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/paper1.ogg",
+  "bytes": 39101,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/paper4.ogg",
+  "bytes": 63541,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/quest-complete.ogg",
+  "bytes": 23394,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/audio/ui/title.ogg",
+  "bytes": 41310,
+  "type": "audio/ogg",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/bitmapworker-DtCLhbWB.js",
+  "bytes": 3641,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/charactergeoworker-D8pdYVWP.js",
+  "bytes": 77610,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/collisionworker-eT5h7hIA.js",
+  "bytes": 125306,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/dracoworker-9mmlh0V-.js",
+  "bytes": 2894,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/exrworker-Dm3Bkfzh.js",
+  "bytes": 85821,
+  "type": "text/javascript",
+  "found": "html"
+ },
+ {
+  "path": "assets/favicon16-B6JSd80n.png",
+  "bytes": 2416,
+  "type": "image/png",
+  "found": "html"
+ },
+ {
+  "path": "assets/favicon32-BC0QIL61.png",
+  "bytes": 1713,
+  "type": "image/png",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/fonts/UglyDave-Alternates-optimized.font",
+  "bytes": 222264,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/fonts/heading.font",
+  "bytes": 27236,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/fonts/planet.font",
+  "bytes": 10412,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/base.drc",
+  "bytes": 7576,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom1.drc",
+  "bytes": 5249,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom2.drc",
+  "bytes": 3762,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom3.drc",
+  "bytes": 4003,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom4.drc",
+  "bytes": 5814,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom5.drc",
+  "bytes": 5484,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom6.drc",
+  "bytes": 4835,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/bottom7.drc",
+  "bytes": 4896,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair1.drc",
+  "bytes": 2293,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair2.drc",
+  "bytes": 2175,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair3.drc",
+  "bytes": 4373,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair4.drc",
+  "bytes": 4007,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair5.drc",
+  "bytes": 2220,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair6.drc",
+  "bytes": 2896,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/hair7.drc",
+  "bytes": 4375,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes1.drc",
+  "bytes": 3190,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes2.drc",
+  "bytes": 3139,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes3.drc",
+  "bytes": 3191,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes4.drc",
+  "bytes": 3064,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes5.drc",
+  "bytes": 1683,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes6.drc",
+  "bytes": 3240,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/shoes7.drc",
+  "bytes": 3877,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top1.drc",
+  "bytes": 6071,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top2.drc",
+  "bytes": 6928,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top3.drc",
+  "bytes": 5060,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top4.drc",
+  "bytes": 8356,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top5.drc",
+  "bytes": 6643,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top6.drc",
+  "bytes": 5891,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top7.drc",
+  "bytes": 6257,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top8.drc",
+  "bytes": 6420,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/accessories/top9.drc",
+  "bytes": 5314,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-afk1.drc",
+  "bytes": 94396,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-afk2.drc",
+  "bytes": 40383,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-afk3.drc",
+  "bytes": 33768,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-air.drc",
+  "bytes": 10590,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-bones.drc",
+  "bytes": 590,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-idle.drc",
+  "bytes": 22235,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-run.drc",
+  "bytes": 5959,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/avatar/avatar-sprint.drc",
+  "bytes": 5977,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/birds/1.drc",
+  "bytes": 1473,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/birds/2.drc",
+  "bytes": 897,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/birds/curve-1.drc",
+  "bytes": 1736,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/birds/curve-2.drc",
+  "bytes": 1288,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/deliveries/clothes.drc",
+  "bytes": 2076,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/deliveries/letterwet.drc",
+  "bytes": 814,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/deliveries/note.drc",
+  "bytes": 808,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/deliveries/offering.drc",
+  "bytes": 1166,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/deliveries/postcard.drc",
+  "bytes": 762,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/deliveries/samplebox.drc",
+  "bytes": 793,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/1.drc",
+  "bytes": 903,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/10.drc",
+  "bytes": 1348,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/2.drc",
+  "bytes": 2416,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/3.drc",
+  "bytes": 2316,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/4.drc",
+  "bytes": 1818,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/5.drc",
+  "bytes": 3734,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/6.drc",
+  "bytes": 2751,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/7.drc",
+  "bytes": 2348,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/8.drc",
+  "bytes": 2352,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/emojis/9.drc",
+  "bytes": 3075,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/alien/alien-bones.drc",
+  "bytes": 708,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/alien/alien-idle.drc",
+  "bytes": 84079,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/alien/alien.drc",
+  "bytes": 14054,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/boss/boss-bones.drc",
+  "bytes": 744,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/boss/boss-idle.drc",
+  "bytes": 21098,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/boss/boss.drc",
+  "bytes": 22889,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/caveman/caveman-bones.drc",
+  "bytes": 698,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/caveman/caveman-idle.drc",
+  "bytes": 45752,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/caveman/caveman.drc",
+  "bytes": 20306,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/chef/chef-bones.drc",
+  "bytes": 699,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/chef/chef-idle.drc",
+  "bytes": 65790,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/chef/chef.drc",
+  "bytes": 22889,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/diver/diver-bones.drc",
+  "bytes": 633,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/diver/diver-idle.drc",
+  "bytes": 32399,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/diver/diver-talk-idle.drc",
+  "bytes": 37230,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/diver/diver-talk.drc",
+  "bytes": 27737,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/diver/diver.drc",
+  "bytes": 18152,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-a/factory-worker-a-bones.drc",
+  "bytes": 697,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-a/factory-worker-a-idle.drc",
+  "bytes": 46537,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-a/factory-worker-a.drc",
+  "bytes": 20608,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-b/curve-1.drc",
+  "bytes": 977,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-b/factory-worker-b-bones.drc",
+  "bytes": 684,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-b/factory-worker-b-talk.drc",
+  "bytes": 9303,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-b/factory-worker-b-walk.drc",
+  "bytes": 10773,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-b/factory-worker-b.drc",
+  "bytes": 20292,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-c/factory-worker-c-bones.drc",
+  "bytes": 684,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-c/factory-worker-c-idle.drc",
+  "bytes": 33781,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/factory-worker-c/factory-worker-c.drc",
+  "bytes": 20514,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/female-scientist/female-scientist-bones.drc",
+  "bytes": 694,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/female-scientist/female-scientist-idle.drc",
+  "bytes": 29897,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/female-scientist/female-scientist.drc",
+  "bytes": 21898,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/fox/fox-bones.drc",
+  "bytes": 502,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/fox/fox-idle.drc",
+  "bytes": 15796,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/fox/fox.drc",
+  "bytes": 8865,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/male-scientist/male-scientist-bones.drc",
+  "bytes": 691,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/male-scientist/male-scientist-idle.drc",
+  "bytes": 48854,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/male-scientist/male-scientist.drc",
+  "bytes": 23766,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/mountainman/mountainman-bones.drc",
+  "bytes": 640,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/mountainman/mountainman-idle.drc",
+  "bytes": 19283,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/mountainman/mountainman.drc",
+  "bytes": 18054,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/musician/musician-bones.drc",
+  "bytes": 644,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/musician/musician-idle.drc",
+  "bytes": 19380,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/musician/musician-talk.drc",
+  "bytes": 12714,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/musician/musician.drc",
+  "bytes": 23409,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-alt.drc",
+  "bytes": 19189,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-bones.drc",
+  "bytes": 631,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-idle-talk.drc",
+  "bytes": 23838,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-idle.drc",
+  "bytes": 74972,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-talk.drc",
+  "bytes": 14376,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-walk-alt.drc",
+  "bytes": 8047,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker-walk.drc",
+  "bytes": 7811,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/office-worker/office-worker.drc",
+  "bytes": 21287,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/oldwoman/oldwoman-bones.drc",
+  "bytes": 650,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/oldwoman/oldwoman-idle.drc",
+  "bytes": 13350,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/oldwoman/oldwoman.drc",
+  "bytes": 16404,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/owl/owl-bones.drc",
+  "bytes": 431,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/owl/owl-idle.drc",
+  "bytes": 6736,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/owl/owl.drc",
+  "bytes": 5237,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/scout/scout-bones.drc",
+  "bytes": 688,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/scout/scout-idle.drc",
+  "bytes": 45076,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/scout/scout.drc",
+  "bytes": 22025,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/tall-man-curve.drc",
+  "bytes": 1296,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/threekid/threekid-bones.drc",
+  "bytes": 639,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/threekid/threekid-idle.drc",
+  "bytes": 16287,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/threekid/threekid.drc",
+  "bytes": 20750,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/young-lady/young-lady-bones.drc",
+  "bytes": 637,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/young-lady/young-lady-idle.drc",
+  "bytes": 29894,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/young-lady/young-lady-talk-idle.drc",
+  "bytes": 15817,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/young-lady/young-lady-talk.drc",
+  "bytes": 15091,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/npcs/present/young-lady/young-lady.drc",
+  "bytes": 16746,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/intro/points.drc",
+  "bytes": 4151,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/beachfoam_vfx.drc",
+  "bytes": 6898,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/butterflies.drc",
+  "bytes": 1557,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/cables-1.drc",
+  "bytes": 3218,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/cables-2.drc",
+  "bytes": 1678,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_0.drc",
+  "bytes": 302516,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_1.drc",
+  "bytes": 288935,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_2.drc",
+  "bytes": 264042,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_3.drc",
+  "bytes": 269737,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_4.drc",
+  "bytes": 230415,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_5.drc",
+  "bytes": 259920,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_6.drc",
+  "bytes": 237215,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_7.drc",
+  "bytes": 209882,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_8.drc",
+  "bytes": 234505,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-1_9.drc",
+  "bytes": 6391,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_0.drc",
+  "bytes": 264695,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_1.drc",
+  "bytes": 246144,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_2.drc",
+  "bytes": 230494,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_3.drc",
+  "bytes": 231512,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_4.drc",
+  "bytes": 199847,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_5.drc",
+  "bytes": 220062,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_6.drc",
+  "bytes": 204298,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_7.drc",
+  "bytes": 192811,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_8.drc",
+  "bytes": 198957,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-2_9.drc",
+  "bytes": 5343,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_0.drc",
+  "bytes": 197538,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_1.drc",
+  "bytes": 186836,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_2.drc",
+  "bytes": 176647,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_3.drc",
+  "bytes": 184307,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_4.drc",
+  "bytes": 156842,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_5.drc",
+  "bytes": 168528,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_6.drc",
+  "bytes": 159269,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_7.drc",
+  "bytes": 151398,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_8.drc",
+  "bytes": 154661,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full-lod-3_9.drc",
+  "bytes": 4292,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_0.drc",
+  "bytes": 324025,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_1.drc",
+  "bytes": 316026,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_2.drc",
+  "bytes": 284887,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_3.drc",
+  "bytes": 293546,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_4.drc",
+  "bytes": 246834,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_5.drc",
+  "bytes": 288290,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_6.drc",
+  "bytes": 266219,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_7.drc",
+  "bytes": 219561,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_8.drc",
+  "bytes": 247213,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/full_9.drc",
+  "bytes": 7162,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/grass.drc",
+  "bytes": 10142,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/hitmesh_0.drc",
+  "bytes": 228430,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/hitmesh_1.drc",
+  "bytes": 273163,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/hitmesh_2.drc",
+  "bytes": 102580,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/hitmesh_3.drc",
+  "bytes": 114845,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/hitmesh_4.drc",
+  "bytes": 281,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/button.drc",
+  "bytes": 356,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/clouds.drc",
+  "bytes": 3678,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/galaxies.drc",
+  "bytes": 1008,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/low/planet.drc",
+  "bytes": 275759,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/planet.drc",
+  "bytes": 336980,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/title_vertical.drc",
+  "bytes": 8441,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/trees.drc",
+  "bytes": 47443,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/intro/water.drc",
+  "bytes": 44733,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_0.drc",
+  "bytes": 284611,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_1.drc",
+  "bytes": 271454,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_2.drc",
+  "bytes": 251532,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_3.drc",
+  "bytes": 252998,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_4.drc",
+  "bytes": 217224,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_5.drc",
+  "bytes": 241600,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_6.drc",
+  "bytes": 223914,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_7.drc",
+  "bytes": 204927,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_8.drc",
+  "bytes": 220780,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-1_9.drc",
+  "bytes": 6100,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_0.drc",
+  "bytes": 178752,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_1.drc",
+  "bytes": 172763,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_2.drc",
+  "bytes": 164056,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_3.drc",
+  "bytes": 171283,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_4.drc",
+  "bytes": 145685,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_5.drc",
+  "bytes": 155694,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_6.drc",
+  "bytes": 147880,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_7.drc",
+  "bytes": 139445,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_8.drc",
+  "bytes": 143427,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full-lod-3_9.drc",
+  "bytes": 4123,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_0.drc",
+  "bytes": 307674,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_1.drc",
+  "bytes": 296417,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_2.drc",
+  "bytes": 268887,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_3.drc",
+  "bytes": 276696,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_4.drc",
+  "bytes": 235673,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_5.drc",
+  "bytes": 267084,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_6.drc",
+  "bytes": 243927,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_7.drc",
+  "bytes": 212501,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_8.drc",
+  "bytes": 239105,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/full_9.drc",
+  "bytes": 6847,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/tree-leaves_0.drc",
+  "bytes": 182682,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/tree-leaves_1.drc",
+  "bytes": 232569,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/tree-leaves_2.drc",
+  "bytes": 245142,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/tree-leaves_3.drc",
+  "bytes": 171602,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/low/tree-leaves_4.drc",
+  "bytes": 4369,
+  "type": "",
+  "found": "template"
+ },
+ {
+  "path": "assets/geometries/planets/present/smoke-1.drc",
+  "bytes": 5896,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/tree-leaves_0.drc",
+  "bytes": 312618,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/tree-leaves_1.drc",
+  "bytes": 261479,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/tree-leaves_2.drc",
+  "bytes": 256835,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/tree-leaves_3.drc",
+  "bytes": 236040,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/tree-leaves_4.drc",
+  "bytes": 49107,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/water.drc",
+  "bytes": 4767,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/waterfall_inlet_vfx.drc",
+  "bytes": 4331,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/waterfall_vfx.drc",
+  "bytes": 12959,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometries/planets/present/waterfallsplash_vfx.drc",
+  "bytes": 27019,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/geometryworker-WyEueJn9.js",
+  "bytes": 54109,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/glyphworker-DoaYwstb.js",
+  "bytes": 91731,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/atlas.png",
+  "bytes": 375,
+  "type": "image/png",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/butterfly-front-highq.ktx2",
+  "bytes": 1202,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/butterfly-highq.ktx2",
+  "bytes": 1278,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/clouds_noise_512.ktx2",
+  "bytes": 74409,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/clouds_noise_64.ktx2",
+  "bytes": 2305,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/controls/circles.avif",
+  "bytes": 15548,
+  "type": "image/avif",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/eye-highq.ktx2",
+  "bytes": 4611,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/galaxy.ktx2",
+  "bytes": 4678,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/grass-blades-highq.ktx2",
+  "bytes": 51306,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/lut.ktx2",
+  "bytes": 96633,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/mainchar-eye-highq.ktx2",
+  "bytes": 3792,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/mouth-highq.ktx2",
+  "bytes": 18160,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/noise-simplex-layered-blur-highq.ktx2",
+  "bytes": 80922,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/noise-simplex-layered-pixellated-highq.ktx2",
+  "bytes": 83772,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/noises-terrain.ktx2",
+  "bytes": 13271,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/particle_sprites.ktx2",
+  "bytes": 1608,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/social.jpg",
+  "bytes": 97393,
+  "type": "image/jpeg",
+  "found": "html"
+ },
+ {
+  "path": "assets/images/trails-noise.ktx2",
+  "bytes": 5763,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/tree-leaves-detail.ktx2",
+  "bytes": 3251,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/tree-leaves.ktx2",
+  "bytes": 8633,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/arrow.icon",
+  "bytes": 880,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/cross.icon",
+  "bytes": 1140,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/0.icon",
+  "bytes": 1680,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/1.icon",
+  "bytes": 952,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/2.icon",
+  "bytes": 1996,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/3.icon",
+  "bytes": 1960,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/4.icon",
+  "bytes": 1200,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/5.icon",
+  "bytes": 1644,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/6.icon",
+  "bytes": 2500,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/7.icon",
+  "bytes": 1672,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/8.icon",
+  "bytes": 2464,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/emojis/9.icon",
+  "bytes": 2652,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/npc-icons/active.icon",
+  "bytes": 588,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/npc-icons/inactive.icon",
+  "bytes": 536,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/quests/cave.icon",
+  "bytes": 1148,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/complete.icon",
+  "bytes": 1928,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/flowerlady.icon",
+  "bytes": 1920,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/frebi.icon",
+  "bytes": 2932,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/frieb.icon",
+  "bytes": 2852,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/house.icon",
+  "bytes": 1440,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/musician.icon",
+  "bytes": 2676,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/officeworker.icon",
+  "bytes": 1532,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/quests/temple.icon",
+  "bytes": 1784,
+  "type": "",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/ui/sidebuttons/list.icon",
+  "bytes": 2276,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/sidebuttons/poo.icon",
+  "bytes": 2000,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/sidebuttons/sound-muted.icon",
+  "bytes": 1736,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/sidebuttons/sound.icon",
+  "bytes": 1348,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/ui/sidebuttons/t-shirt.icon",
+  "bytes": 1548,
+  "type": "",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/images/uv/uvchecker-srgb.ktx2",
+  "bytes": 298298,
+  "type": "image/ktx2",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/uv/uvchecker-srgb.png",
+  "bytes": 434117,
+  "type": "image/png",
+  "found": "static"
+ },
+ {
+  "path": "assets/images/water-noises-highq.ktx2",
+  "bytes": 212083,
+  "type": "image/ktx2",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/libs/basis/basis_transcoder.js",
+  "bytes": 67059,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/libs/basis/basis_transcoder.wasm",
+  "bytes": 472914,
+  "type": "application/wasm",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/libs/draco/draco_decoder.wasm",
+  "bytes": 285948,
+  "type": "application/wasm",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/libs/draco/draco_wasm_wrapper.js",
+  "bytes": 58548,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/libs/glyph/glyph.js",
+  "bytes": 13341,
+  "type": "text/javascript",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/libs/glyph/glyph.wasm",
+  "bytes": 107306,
+  "type": "application/wasm",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/msdfworker-DGxypdow.js",
+  "bytes": 3543,
+  "type": "text/javascript",
+  "found": "html"
+ },
+ {
+  "path": "assets/style-BgpnrCnL.css",
+  "bytes": 1493,
+  "type": "text/css",
+  "found": "runtime"
+ },
+ {
+  "path": "assets/webgl-CS4l6lxD.js",
+  "bytes": 3817,
+  "type": "text/javascript",
+  "found": "runtime"
+ }
+]

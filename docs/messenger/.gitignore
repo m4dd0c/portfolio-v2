@@ -1,0 +1,8 @@
+# Abeto's copyrighted files, kept locally for study. Do not commit or redistribute.
+/assets/
+/assets-converted/
+/source/
+/shaders/
+
+# Pictures of their artwork: kept locally, not in history
+screenshots/

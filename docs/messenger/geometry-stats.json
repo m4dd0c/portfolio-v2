@@ -1,0 +1,3196 @@
+[
+ {
+  "file": "avatar/accessories/base.drc",
+  "kind": "mesh",
+  "points": 889,
+  "triangles": 1560,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom1.drc",
+  "kind": "mesh",
+  "points": 511,
+  "triangles": 838,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom2.drc",
+  "kind": "mesh",
+  "points": 406,
+  "triangles": 684,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom3.drc",
+  "kind": "mesh",
+  "points": 376,
+  "triangles": 732,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom4.drc",
+  "kind": "mesh",
+  "points": 520,
+  "triangles": 932,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom5.drc",
+  "kind": "mesh",
+  "points": 513,
+  "triangles": 838,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom6.drc",
+  "kind": "mesh",
+  "points": 377,
+  "triangles": 696,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/bottom7.drc",
+  "kind": "mesh",
+  "points": 378,
+  "triangles": 760,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair1.drc",
+  "kind": "mesh",
+  "points": 306,
+  "triangles": 600,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair2.drc",
+  "kind": "mesh",
+  "points": 278,
+  "triangles": 528,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair3.drc",
+  "kind": "mesh",
+  "points": 611,
+  "triangles": 1181,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair4.drc",
+  "kind": "mesh",
+  "points": 650,
+  "triangles": 1108,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair5.drc",
+  "kind": "mesh",
+  "points": 278,
+  "triangles": 528,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair6.drc",
+  "kind": "mesh",
+  "points": 397,
+  "triangles": 744,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/hair7.drc",
+  "kind": "mesh",
+  "points": 611,
+  "triangles": 1181,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes1.drc",
+  "kind": "mesh",
+  "points": 316,
+  "triangles": 488,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes2.drc",
+  "kind": "mesh",
+  "points": 292,
+  "triangles": 440,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes3.drc",
+  "kind": "mesh",
+  "points": 316,
+  "triangles": 488,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes4.drc",
+  "kind": "mesh",
+  "points": 324,
+  "triangles": 484,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes5.drc",
+  "kind": "mesh",
+  "points": 152,
+  "triangles": 208,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes6.drc",
+  "kind": "mesh",
+  "points": 298,
+  "triangles": 508,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/shoes7.drc",
+  "kind": "mesh",
+  "points": 472,
+  "triangles": 610,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top1.drc",
+  "kind": "mesh",
+  "points": 651,
+  "triangles": 1046,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top2.drc",
+  "kind": "mesh",
+  "points": 664,
+  "triangles": 1204,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top3.drc",
+  "kind": "mesh",
+  "points": 408,
+  "triangles": 730,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top4.drc",
+  "kind": "mesh",
+  "points": 814,
+  "triangles": 1254,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top5.drc",
+  "kind": "mesh",
+  "points": 597,
+  "triangles": 1070,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top6.drc",
+  "kind": "mesh",
+  "points": 502,
+  "triangles": 932,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top7.drc",
+  "kind": "mesh",
+  "points": 606,
+  "triangles": 966,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top8.drc",
+  "kind": "mesh",
+  "points": 621,
+  "triangles": 922,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/accessories/top9.drc",
+  "kind": "mesh",
+  "points": 418,
+  "triangles": 745,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "avatar/avatar-afk1.drc",
+  "kind": "points",
+  "points": 9768,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 444
+  }
+ },
+ {
+  "file": "avatar/avatar-afk2.drc",
+  "kind": "points",
+  "points": 3960,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 180
+  }
+ },
+ {
+  "file": "avatar/avatar-afk3.drc",
+  "kind": "points",
+  "points": 3080,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 140
+  }
+ },
+ {
+  "file": "avatar/avatar-air.drc",
+  "kind": "points",
+  "points": 880,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 40
+  }
+ },
+ {
+  "file": "avatar/avatar-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "avatar/avatar-idle.drc",
+  "kind": "points",
+  "points": 1980,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 90
+  }
+ },
+ {
+  "file": "avatar/avatar-run.drc",
+  "kind": "points",
+  "points": 506,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 23
+  }
+ },
+ {
+  "file": "avatar/avatar-sprint.drc",
+  "kind": "points",
+  "points": 506,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 23
+  }
+ },
+ {
+  "file": "birds/1.drc",
+  "kind": "mesh",
+  "points": 231,
+  "triangles": 248,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "birds/2.drc",
+  "kind": "mesh",
+  "points": 83,
+  "triangles": 120,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "birds/curve-1.drc",
+  "kind": "points",
+  "points": 432,
+  "triangles": 0,
+  "attributes": {
+   "position_1": "Float32x3"
+  }
+ },
+ {
+  "file": "birds/curve-2.drc",
+  "kind": "points",
+  "points": 296,
+  "triangles": 0,
+  "attributes": {
+   "position_1": "Float32x3"
+  }
+ },
+ {
+  "file": "deliveries/clothes.drc",
+  "kind": "mesh",
+  "points": 213,
+  "triangles": 356,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "deliveries/letterwet.drc",
+  "kind": "mesh",
+  "points": 73,
+  "triangles": 58,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "deliveries/note.drc",
+  "kind": "mesh",
+  "points": 68,
+  "triangles": 46,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "deliveries/offering.drc",
+  "kind": "mesh",
+  "points": 209,
+  "triangles": 170,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "deliveries/postcard.drc",
+  "kind": "mesh",
+  "points": 74,
+  "triangles": 44,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "deliveries/samplebox.drc",
+  "kind": "mesh",
+  "points": 112,
+  "triangles": 96,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/1.drc",
+  "kind": "mesh",
+  "points": 72,
+  "triangles": 140,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/10.drc",
+  "kind": "mesh",
+  "points": 186,
+  "triangles": 230,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/2.drc",
+  "kind": "mesh",
+  "points": 286,
+  "triangles": 489,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/3.drc",
+  "kind": "mesh",
+  "points": 262,
+  "triangles": 508,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/4.drc",
+  "kind": "mesh",
+  "points": 264,
+  "triangles": 168,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/5.drc",
+  "kind": "mesh",
+  "points": 480,
+  "triangles": 828,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/6.drc",
+  "kind": "mesh",
+  "points": 474,
+  "triangles": 696,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/7.drc",
+  "kind": "mesh",
+  "points": 352,
+  "triangles": 568,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/8.drc",
+  "kind": "mesh",
+  "points": 256,
+  "triangles": 472,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "emojis/9.drc",
+  "kind": "mesh",
+  "points": 473,
+  "triangles": 668,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/alien/alien-bones.drc",
+  "kind": "points",
+  "points": 28,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/alien/alien-idle.drc",
+  "kind": "points",
+  "points": 8960,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 320
+  }
+ },
+ {
+  "file": "npcs/present/alien/alien.drc",
+  "kind": "mesh",
+  "points": 2079,
+  "triangles": 2575,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/boss/boss-bones.drc",
+  "kind": "points",
+  "points": 32,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/boss/boss-idle.drc",
+  "kind": "points",
+  "points": 2784,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 87
+  }
+ },
+ {
+  "file": "npcs/present/boss/boss.drc",
+  "kind": "mesh",
+  "points": 2337,
+  "triangles": 3684,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/caveman/caveman-bones.drc",
+  "kind": "points",
+  "points": 27,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/caveman/caveman-idle.drc",
+  "kind": "points",
+  "points": 5535,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 205
+  }
+ },
+ {
+  "file": "npcs/present/caveman/caveman.drc",
+  "kind": "mesh",
+  "points": 2491,
+  "triangles": 3483,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/chef/chef-bones.drc",
+  "kind": "points",
+  "points": 28,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/chef/chef-idle.drc",
+  "kind": "points",
+  "points": 7532,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 269
+  }
+ },
+ {
+  "file": "npcs/present/chef/chef.drc",
+  "kind": "mesh",
+  "points": 2647,
+  "triangles": 3765,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/diver/diver-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/diver/diver-idle.drc",
+  "kind": "points",
+  "points": 2750,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 125
+  }
+ },
+ {
+  "file": "npcs/present/diver/diver-talk-idle.drc",
+  "kind": "points",
+  "points": 2860,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 130
+  }
+ },
+ {
+  "file": "npcs/present/diver/diver-talk.drc",
+  "kind": "points",
+  "points": 1980,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 90
+  }
+ },
+ {
+  "file": "npcs/present/diver/diver.drc",
+  "kind": "mesh",
+  "points": 2223,
+  "triangles": 3539,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-a/factory-worker-a-bones.drc",
+  "kind": "points",
+  "points": 28,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-a/factory-worker-a-idle.drc",
+  "kind": "points",
+  "points": 5740,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 205
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-a/factory-worker-a.drc",
+  "kind": "mesh",
+  "points": 2523,
+  "triangles": 3823,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-b/curve-1.drc",
+  "kind": "points",
+  "points": 255,
+  "triangles": 0,
+  "attributes": {
+   "position_1": "Float32x3"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-b/factory-worker-b-bones.drc",
+  "kind": "points",
+  "points": 27,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-b/factory-worker-b-talk.drc",
+  "kind": "points",
+  "points": 1647,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 61
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-b/factory-worker-b-walk.drc",
+  "kind": "points",
+  "points": 999,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 37
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-b/factory-worker-b.drc",
+  "kind": "mesh",
+  "points": 2523,
+  "triangles": 3849,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-c/factory-worker-c-bones.drc",
+  "kind": "points",
+  "points": 27,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-c/factory-worker-c-idle.drc",
+  "kind": "points",
+  "points": 3780,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 140
+  }
+ },
+ {
+  "file": "npcs/present/factory-worker-c/factory-worker-c.drc",
+  "kind": "mesh",
+  "points": 2511,
+  "triangles": 3849,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/female-scientist/female-scientist-bones.drc",
+  "kind": "points",
+  "points": 27,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/female-scientist/female-scientist-idle.drc",
+  "kind": "points",
+  "points": 3456,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 128
+  }
+ },
+ {
+  "file": "npcs/present/female-scientist/female-scientist.drc",
+  "kind": "mesh",
+  "points": 2629,
+  "triangles": 3648,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/fox/fox-bones.drc",
+  "kind": "points",
+  "points": 18,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/fox/fox-idle.drc",
+  "kind": "points",
+  "points": 2160,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 120
+  }
+ },
+ {
+  "file": "npcs/present/fox/fox.drc",
+  "kind": "mesh",
+  "points": 904,
+  "triangles": 1408,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/male-scientist/male-scientist-bones.drc",
+  "kind": "points",
+  "points": 27,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/male-scientist/male-scientist-idle.drc",
+  "kind": "points",
+  "points": 5913,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 219
+  }
+ },
+ {
+  "file": "npcs/present/male-scientist/male-scientist.drc",
+  "kind": "mesh",
+  "points": 2907,
+  "triangles": 4374,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/mountainman/mountainman-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/mountainman/mountainman-idle.drc",
+  "kind": "points",
+  "points": 2200,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 100
+  }
+ },
+ {
+  "file": "npcs/present/mountainman/mountainman.drc",
+  "kind": "mesh",
+  "points": 2073,
+  "triangles": 3126,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/musician/musician-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/musician/musician-idle.drc",
+  "kind": "points",
+  "points": 2398,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 109
+  }
+ },
+ {
+  "file": "npcs/present/musician/musician-talk.drc",
+  "kind": "points",
+  "points": 1518,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 69
+  }
+ },
+ {
+  "file": "npcs/present/musician/musician.drc",
+  "kind": "mesh",
+  "points": 2879,
+  "triangles": 4100,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-alt.drc",
+  "kind": "mesh",
+  "points": 2357,
+  "triangles": 3626,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-idle-talk.drc",
+  "kind": "points",
+  "points": 2618,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 119
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-idle.drc",
+  "kind": "points",
+  "points": 8338,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 379
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-talk.drc",
+  "kind": "points",
+  "points": 1342,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 61
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-walk-alt.drc",
+  "kind": "points",
+  "points": 814,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 37
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker-walk.drc",
+  "kind": "points",
+  "points": 792,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 36
+  }
+ },
+ {
+  "file": "npcs/present/office-worker/office-worker.drc",
+  "kind": "mesh",
+  "points": 2475,
+  "triangles": 3976,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/oldwoman/oldwoman-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/oldwoman/oldwoman-idle.drc",
+  "kind": "points",
+  "points": 1760,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 80
+  }
+ },
+ {
+  "file": "npcs/present/oldwoman/oldwoman.drc",
+  "kind": "mesh",
+  "points": 1903,
+  "triangles": 2801,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/owl/owl-bones.drc",
+  "kind": "points",
+  "points": 9,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/owl/owl-idle.drc",
+  "kind": "points",
+  "points": 1080,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 120
+  }
+ },
+ {
+  "file": "npcs/present/owl/owl.drc",
+  "kind": "mesh",
+  "points": 722,
+  "triangles": 1132,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/scout/scout-bones.drc",
+  "kind": "points",
+  "points": 28,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/scout/scout-idle.drc",
+  "kind": "points",
+  "points": 4312,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 154
+  }
+ },
+ {
+  "file": "npcs/present/scout/scout.drc",
+  "kind": "mesh",
+  "points": 2702,
+  "triangles": 3380,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/tall-man-curve.drc",
+  "kind": "points",
+  "points": 349,
+  "triangles": 0,
+  "attributes": {
+   "position_1": "Float32x3"
+  }
+ },
+ {
+  "file": "npcs/present/threekid/threekid-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/threekid/threekid-idle.drc",
+  "kind": "points",
+  "points": 1474,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 67
+  }
+ },
+ {
+  "file": "npcs/present/threekid/threekid.drc",
+  "kind": "mesh",
+  "points": 2310,
+  "triangles": 3338,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "npcs/present/young-lady/young-lady-bones.drc",
+  "kind": "points",
+  "points": 22,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3",
+   "hierarchy": "Uint16x1"
+  }
+ },
+ {
+  "file": "npcs/present/young-lady/young-lady-idle.drc",
+  "kind": "points",
+  "points": 3036,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 138
+  }
+ },
+ {
+  "file": "npcs/present/young-lady/young-lady-talk-idle.drc",
+  "kind": "points",
+  "points": 1760,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 80
+  }
+ },
+ {
+  "file": "npcs/present/young-lady/young-lady-talk.drc",
+  "kind": "points",
+  "points": 1540,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "quaternion": "Float32x4",
+   "scale": "Float32x3"
+  },
+  "userData": {
+   "fps": 24,
+   "frames": 70
+  }
+ },
+ {
+  "file": "npcs/present/young-lady/young-lady.drc",
+  "kind": "mesh",
+  "points": 1951,
+  "triangles": 2968,
+  "attributes": {
+   "skinIndex": "Uint16x4",
+   "skinWeight": "Float32x4",
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/intro/points.drc",
+  "kind": "points",
+  "points": 484,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "color": "Float32x3"
+  }
+ },
+ {
+  "file": "planets/present/beachfoam_vfx.drc",
+  "kind": "mesh",
+  "points": 987,
+  "triangles": 1840,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2"
+  }
+ },
+ {
+  "file": "planets/present/butterflies.drc",
+  "kind": "points",
+  "points": 80,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "up": "Float32x3",
+   "randomm": "Float32x4",
+   "instanceId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/cables-1.drc",
+  "kind": "mesh",
+  "points": 306,
+  "triangles": 292,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "nextpos": "Float32x3",
+   "prevpos": "Float32x3",
+   "curvepos": "Float32x3",
+   "randomm": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/present/cables-2.drc",
+  "kind": "mesh",
+  "points": 112,
+  "triangles": 106,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "nextpos": "Float32x3",
+   "prevpos": "Float32x3",
+   "curvepos": "Float32x3",
+   "randomm": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_0.drc",
+  "kind": "mesh",
+  "points": 50794,
+  "triangles": 42086,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_1.drc",
+  "kind": "mesh",
+  "points": 46935,
+  "triangles": 42865,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_2.drc",
+  "kind": "mesh",
+  "points": 43715,
+  "triangles": 36568,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_3.drc",
+  "kind": "mesh",
+  "points": 44908,
+  "triangles": 36897,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_4.drc",
+  "kind": "mesh",
+  "points": 38147,
+  "triangles": 31835,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_5.drc",
+  "kind": "mesh",
+  "points": 41623,
+  "triangles": 36242,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_6.drc",
+  "kind": "mesh",
+  "points": 38579,
+  "triangles": 34206,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_7.drc",
+  "kind": "mesh",
+  "points": 34472,
+  "triangles": 28923,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_8.drc",
+  "kind": "mesh",
+  "points": 36826,
+  "triangles": 33967,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-1_9.drc",
+  "kind": "mesh",
+  "points": 851,
+  "triangles": 616,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_0.drc",
+  "kind": "mesh",
+  "points": 40973,
+  "triangles": 31877,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_1.drc",
+  "kind": "mesh",
+  "points": 36782,
+  "triangles": 30776,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_2.drc",
+  "kind": "mesh",
+  "points": 35466,
+  "triangles": 27685,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_3.drc",
+  "kind": "mesh",
+  "points": 35258,
+  "triangles": 27265,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_4.drc",
+  "kind": "mesh",
+  "points": 31061,
+  "triangles": 24232,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_5.drc",
+  "kind": "mesh",
+  "points": 33039,
+  "triangles": 26918,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_6.drc",
+  "kind": "mesh",
+  "points": 31180,
+  "triangles": 25524,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_7.drc",
+  "kind": "mesh",
+  "points": 28842,
+  "triangles": 22970,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_8.drc",
+  "kind": "mesh",
+  "points": 29682,
+  "triangles": 25446,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-2_9.drc",
+  "kind": "mesh",
+  "points": 638,
+  "triangles": 459,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_0.drc",
+  "kind": "mesh",
+  "points": 27529,
+  "triangles": 20103,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_1.drc",
+  "kind": "mesh",
+  "points": 25300,
+  "triangles": 19555,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_2.drc",
+  "kind": "mesh",
+  "points": 24731,
+  "triangles": 17827,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_3.drc",
+  "kind": "mesh",
+  "points": 25692,
+  "triangles": 18601,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_4.drc",
+  "kind": "mesh",
+  "points": 22279,
+  "triangles": 16051,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_5.drc",
+  "kind": "mesh",
+  "points": 23040,
+  "triangles": 17596,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_6.drc",
+  "kind": "mesh",
+  "points": 21946,
+  "triangles": 16528,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_7.drc",
+  "kind": "mesh",
+  "points": 20048,
+  "triangles": 14884,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_8.drc",
+  "kind": "mesh",
+  "points": 20813,
+  "triangles": 16568,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full-lod-3_9.drc",
+  "kind": "mesh",
+  "points": 466,
+  "triangles": 335,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_0.drc",
+  "kind": "mesh",
+  "points": 56883,
+  "triangles": 48763,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_1.drc",
+  "kind": "mesh",
+  "points": 53599,
+  "triangles": 51582,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_2.drc",
+  "kind": "mesh",
+  "points": 48790,
+  "triangles": 42624,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_3.drc",
+  "kind": "mesh",
+  "points": 51515,
+  "triangles": 44265,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_4.drc",
+  "kind": "mesh",
+  "points": 42462,
+  "triangles": 37014,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_5.drc",
+  "kind": "mesh",
+  "points": 48537,
+  "triangles": 44430,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_6.drc",
+  "kind": "mesh",
+  "points": 44905,
+  "triangles": 42141,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_7.drc",
+  "kind": "mesh",
+  "points": 37326,
+  "triangles": 32074,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_8.drc",
+  "kind": "mesh",
+  "points": 40003,
+  "triangles": 37707,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/full_9.drc",
+  "kind": "mesh",
+  "points": 1114,
+  "triangles": 819,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/grass.drc",
+  "kind": "points",
+  "points": 660,
+  "triangles": 0,
+  "attributes": {
+   "position": "Float32x3",
+   "up": "Float32x3",
+   "randomm": "Float32x4",
+   "instanceId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/hitmesh_0.drc",
+  "kind": "mesh",
+  "points": 51437,
+  "triangles": 45478,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "skipcollision": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/hitmesh_1.drc",
+  "kind": "mesh",
+  "points": 67481,
+  "triangles": 61707,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "skipcollision": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/hitmesh_2.drc",
+  "kind": "mesh",
+  "points": 31186,
+  "triangles": 19485,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "skipcollision": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/hitmesh_3.drc",
+  "kind": "mesh",
+  "points": 33564,
+  "triangles": 21315,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "skipcollision": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/hitmesh_4.drc",
+  "kind": "mesh",
+  "points": 13,
+  "triangles": 5,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "skipcollision": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/button.drc",
+  "kind": "mesh",
+  "points": 24,
+  "triangles": 12,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "vertid": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/clouds.drc",
+  "kind": "mesh",
+  "points": 474,
+  "triangles": 876,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/galaxies.drc",
+  "kind": "mesh",
+  "points": 104,
+  "triangles": 52,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/low/planet.drc",
+  "kind": "mesh",
+  "points": 65118,
+  "triangles": 44089,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/planet.drc",
+  "kind": "mesh",
+  "points": 84102,
+  "triangles": 59399,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/title_vertical.drc",
+  "kind": "mesh",
+  "points": 2934,
+  "triangles": 1636,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/trees.drc",
+  "kind": "mesh",
+  "points": 7627,
+  "triangles": 13926,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/intro/water.drc",
+  "kind": "mesh",
+  "points": 7059,
+  "triangles": 14166,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Float32x1",
+   "elementId": "Int32x1",
+   "dist": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_0.drc",
+  "kind": "mesh",
+  "points": 45810,
+  "triangles": 37119,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_1.drc",
+  "kind": "mesh",
+  "points": 42190,
+  "triangles": 37509,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_2.drc",
+  "kind": "mesh",
+  "points": 39991,
+  "triangles": 32837,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_3.drc",
+  "kind": "mesh",
+  "points": 40191,
+  "triangles": 32313,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_4.drc",
+  "kind": "mesh",
+  "points": 34865,
+  "triangles": 28355,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_5.drc",
+  "kind": "mesh",
+  "points": 37452,
+  "triangles": 31852,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_6.drc",
+  "kind": "mesh",
+  "points": 35168,
+  "triangles": 30418,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_7.drc",
+  "kind": "mesh",
+  "points": 32050,
+  "triangles": 26535,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_8.drc",
+  "kind": "mesh",
+  "points": 33758,
+  "triangles": 30687,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-1_9.drc",
+  "kind": "mesh",
+  "points": 775,
+  "triangles": 558,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_0.drc",
+  "kind": "mesh",
+  "points": 24396,
+  "triangles": 17623,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_1.drc",
+  "kind": "mesh",
+  "points": 22838,
+  "triangles": 17290,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_2.drc",
+  "kind": "mesh",
+  "points": 22619,
+  "triangles": 16025,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_3.drc",
+  "kind": "mesh",
+  "points": 23281,
+  "triangles": 16602,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_4.drc",
+  "kind": "mesh",
+  "points": 20133,
+  "triangles": 14309,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_5.drc",
+  "kind": "mesh",
+  "points": 20938,
+  "triangles": 15762,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_6.drc",
+  "kind": "mesh",
+  "points": 19875,
+  "triangles": 14655,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_7.drc",
+  "kind": "mesh",
+  "points": 18018,
+  "triangles": 13147,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_8.drc",
+  "kind": "mesh",
+  "points": 18931,
+  "triangles": 14763,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full-lod-3_9.drc",
+  "kind": "mesh",
+  "points": 444,
+  "triangles": 312,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_0.drc",
+  "kind": "mesh",
+  "points": 52344,
+  "triangles": 43814,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_1.drc",
+  "kind": "mesh",
+  "points": 48686,
+  "triangles": 45265,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_2.drc",
+  "kind": "mesh",
+  "points": 44843,
+  "triangles": 37893,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_3.drc",
+  "kind": "mesh",
+  "points": 46859,
+  "triangles": 39058,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_4.drc",
+  "kind": "mesh",
+  "points": 39398,
+  "triangles": 33277,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_5.drc",
+  "kind": "mesh",
+  "points": 43393,
+  "triangles": 38292,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_6.drc",
+  "kind": "mesh",
+  "points": 39962,
+  "triangles": 35908,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_7.drc",
+  "kind": "mesh",
+  "points": 35175,
+  "triangles": 29677,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_8.drc",
+  "kind": "mesh",
+  "points": 37794,
+  "triangles": 35177,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/full_9.drc",
+  "kind": "mesh",
+  "points": 929,
+  "triangles": 679,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "surfaceId": "Int32x1",
+   "batchId": "Int32x1",
+   "elementId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/tree-leaves_0.drc",
+  "kind": "mesh",
+  "points": 27586,
+  "triangles": 12192,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/tree-leaves_1.drc",
+  "kind": "mesh",
+  "points": 35582,
+  "triangles": 15766,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/tree-leaves_2.drc",
+  "kind": "mesh",
+  "points": 37314,
+  "triangles": 16496,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/tree-leaves_3.drc",
+  "kind": "mesh",
+  "points": 26120,
+  "triangles": 11494,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/low/tree-leaves_4.drc",
+  "kind": "mesh",
+  "points": 434,
+  "triangles": 192,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/smoke-1.drc",
+  "kind": "mesh",
+  "points": 642,
+  "triangles": 624,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "uv2": "Float32x2",
+   "nextpos": "Float32x3",
+   "prevpos": "Float32x3",
+   "curvepos": "Float32x3",
+   "randomm": "Float32x1",
+   "thickness": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/present/tree-leaves_0.drc",
+  "kind": "mesh",
+  "points": 50202,
+  "triangles": 21530,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/tree-leaves_1.drc",
+  "kind": "mesh",
+  "points": 41024,
+  "triangles": 17594,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/tree-leaves_2.drc",
+  "kind": "mesh",
+  "points": 40872,
+  "triangles": 17432,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/tree-leaves_3.drc",
+  "kind": "mesh",
+  "points": 37338,
+  "triangles": 16008,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/tree-leaves_4.drc",
+  "kind": "mesh",
+  "points": 7210,
+  "triangles": 3068,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "centr": "Float32x3",
+   "centr_tree": "Float32x3",
+   "rand": "Float32x4",
+   "leavescolor": "Int32x1",
+   "detail": "Int32x1",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/water.drc",
+  "kind": "mesh",
+  "points": 1091,
+  "triangles": 1499,
+  "attributes": {
+   "position": "Float32x3",
+   "uv": "Float32x2",
+   "batchId": "Int32x1"
+  }
+ },
+ {
+  "file": "planets/present/waterfall_inlet_vfx.drc",
+  "kind": "mesh",
+  "points": 481,
+  "triangles": 784,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "extrafoam": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/present/waterfall_vfx.drc",
+  "kind": "mesh",
+  "points": 1731,
+  "triangles": 3072,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2",
+   "uv2": "Float32x2",
+   "scalefactor": "Float32x1"
+  }
+ },
+ {
+  "file": "planets/present/waterfallsplash_vfx.drc",
+  "kind": "mesh",
+  "points": 6106,
+  "triangles": 9505,
+  "attributes": {
+   "position": "Float32x3",
+   "normal": "Float32x3",
+   "uv": "Float32x2"
+  }
+ }
+]

@@ -1,0 +1,135 @@
+[
+ {
+  "file": "images/butterfly-front-highq.ktx2",
+  "width": 32,
+  "height": 32,
+  "depth": 1,
+  "mips": 6
+ },
+ {
+  "file": "images/butterfly-highq.ktx2",
+  "width": 32,
+  "height": 32,
+  "depth": 1,
+  "mips": 6
+ },
+ {
+  "file": "images/clouds_noise_512.ktx2",
+  "width": 512,
+  "height": 512,
+  "depth": 1,
+  "mips": 10
+ },
+ {
+  "file": "images/clouds_noise_64.ktx2",
+  "width": 64,
+  "height": 64,
+  "depth": 1,
+  "mips": 7
+ },
+ {
+  "file": "images/eye-highq.ktx2",
+  "width": 256,
+  "height": 64,
+  "depth": 1,
+  "mips": 9
+ },
+ {
+  "file": "images/galaxy.ktx2",
+  "width": 128,
+  "height": 128,
+  "depth": 1,
+  "mips": 8
+ },
+ {
+  "file": "images/grass-blades-highq.ktx2",
+  "width": 1280,
+  "height": 256,
+  "depth": 1,
+  "mips": 11
+ },
+ {
+  "file": "images/lut.ktx2",
+  "width": 32,
+  "height": 32,
+  "depth": 32,
+  "mips": 1
+ },
+ {
+  "file": "images/mainchar-eye-highq.ktx2",
+  "width": 256,
+  "height": 64,
+  "depth": 1,
+  "mips": 9
+ },
+ {
+  "file": "images/mouth-highq.ktx2",
+  "width": 1024,
+  "height": 256,
+  "depth": 1,
+  "mips": 11
+ },
+ {
+  "file": "images/noise-simplex-layered-blur-highq.ktx2",
+  "width": 256,
+  "height": 256,
+  "depth": 1,
+  "mips": 9
+ },
+ {
+  "file": "images/noise-simplex-layered-pixellated-highq.ktx2",
+  "width": 256,
+  "height": 256,
+  "depth": 1,
+  "mips": 9
+ },
+ {
+  "file": "images/noises-terrain.ktx2",
+  "width": 256,
+  "height": 256,
+  "depth": 1,
+  "mips": 9
+ },
+ {
+  "file": "images/particle_sprites.ktx2",
+  "width": 256,
+  "height": 16,
+  "depth": 1,
+  "mips": 9
+ },
+ {
+  "file": "images/trails-noise.ktx2",
+  "width": 128,
+  "height": 128,
+  "depth": 1,
+  "mips": 8
+ },
+ {
+  "file": "images/tree-leaves-detail.ktx2",
+  "width": 640,
+  "height": 128,
+  "depth": 1,
+  "mips": 10
+ },
+ {
+  "file": "images/tree-leaves.ktx2",
+  "width": 512,
+  "height": 512,
+  "depth": 1,
+  "mips": 10
+ },
+ {
+  "file": "images/uv/uvchecker-srgb.ktx2",
+  "width": 2048,
+  "height": 2048,
+  "depth": 1,
+  "mips": 12
+ },
+ {
+  "file": "images/water-noises-highq.ktx2",
+  "width": 512,
+  "height": 512,
+  "depth": 1,
+  "mips": 10
+ }
+]
