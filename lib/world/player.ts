@@ -18,7 +18,10 @@ const UP = new THREE.Vector3(0, 1, 0);
  * That way camera, sun and sky can all pretend the world is flat.
  */
 export function createPlayer(material: THREE.Material, solids: Solid[][], planet: THREE.Object3D, spawn: THREE.Vector3, heading: number) {
-  const person = createPerson(material, { skin: "#b87848", hair: "#2e2030", top: "#fbf1de", bottom: "#3f5f94", shoes: "#f4ece0", accent: "#d9573f", backpack: true });
+  const person = createPerson(material, {
+    skin: "#e2a57c", hair: "#2b2130", top: "#f8edd2", bottom: "#e79a9c", shoes: "#cf8a4e", accent: "#f0703f", height: 0.93,
+    summer: { hat: "#efdcb2", ribbon: "#f0703f", waistcoat: "#a8c0ae", socks: "#c4747a" },
+  });
   const walker: Walker = { p: spawn.clone(), vy: 0, grounded: true };
   const velocity = new THREE.Vector3();
   const inverse = new THREE.Quaternion();

@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { Kit, newId } from "./kit";
 import { R, standing as standOn } from "./planet";
 
-const FUR = "#e8964a";
-const STRIPE = "#b9602c";
-const CREAM = "#fbe6c6";
-const DARK = "#3a1f33";
+const FUR = "#625c6e";
+/** The top of the head, the ears, the paws and the tip of the tail */
+const BLACK = "#38313f";
+const MUZZLE = "#777083";
+const DARK = "#1f1722";
 
 /** Metres of the player's path the cat stays behind. */
 const LEAD = 1.25;
@@ -16,21 +17,24 @@ const afloat = (p: THREE.Vector3) => (p.length() < PADDLE ? p.setLength(PADDLE) 
 
 function createHead(material: THREE.Material) {
   const head = new THREE.Group();
+  const mask = newId();
   const kit = new Kit()
-    .ball(0.115, FUR, { scale: [1.08, 0.92, 0.95] })
-    .ball(0.055, CREAM, { at: [0, -0.035, 0.078], scale: [1.15, 0.75, 0.8], ink: 0 })
-    .ball(0.013, "#d9706b", { at: [0, -0.012, 0.122], ink: 0 });
+    .ball(0.115, BLACK, { scale: [1.08, 0.92, 0.95], id: mask })
+    .ball(0.098, FUR, { at: [0, -0.026, 0.022], scale: [1.08, 0.72, 0.96], ink: 0 })
+    .ball(0.046, MUZZLE, { at: [0, -0.04, 0.084], scale: [1.15, 0.7, 0.7], ink: 0 })
+    .ball(0.012, "#c98079", { at: [0, -0.018, 0.12], scale: [1.2, 0.8, 0.8], ink: 0 });
   for (const s of [-1, 1]) {
-    kit.add(new THREE.ConeGeometry(0.045, 0.09, 4), FUR, { at: [s * 0.067, 0.11, 0], rot: [0, Math.PI / 4, -s * 0.22] });
+    kit.add(new THREE.ConeGeometry(0.052, 0.125, 4), BLACK, { at: [s * 0.068, 0.118, 0], rot: [0, Math.PI / 4, -s * 0.24], id: mask });
+    kit.add(new THREE.ConeGeometry(0.028, 0.085, 3), "#a8757c", { at: [s * 0.068, 0.108, 0.026], rot: [0.05, 0, -s * 0.24], scale: [1, 1, 0.5], ink: 0 });
+    for (const [y, end] of [[-0.03, -0.012], [-0.042, -0.05]]) kit.line([[s * 0.045, y, 0.1], [s * 0.1, y + 0.004, 0.1], [s * 0.165, end, 0.078]], 0.0028, "#d8cfd8", { ink: 0 }, 8);
   }
-  for (const x of [-0.035, 0, 0.035]) kit.box(0.012, 0.045, 0.01, STRIPE, { at: [x, 0.075, 0.075], rot: [-0.6, 0, 0], ink: 0 });
   const closed = new Kit();
   const open = new Kit();
   for (const s of [-1, 1]) {
-    closed.ring(0.02, 0.0045, DARK, { at: [s * 0.05, 0.022, 0.098], rot: [0, s * 0.4, Math.PI], ink: 0 }, Math.PI);
+    closed.ring(0.022, 0.0045, "#d8dd8a", { at: [s * 0.05, 0.022, 0.098], rot: [0, s * 0.4, Math.PI], ink: 0 }, Math.PI);
     open
-      .ball(0.021, "#f4d04e", { at: [s * 0.048, 0.02, 0.09], ink: 0 })
-      .ball(0.011, DARK, { at: [s * 0.05, 0.02, 0.107], scale: [0.6, 1.3, 0.8], ink: 0 });
+      .ball(0.028, "#dfe27c", { at: [s * 0.05, 0.018, 0.087], scale: [1.05, 0.95, 0.8], rot: [0, 0, s * 0.25], ink: 0 })
+      .ball(0.014, DARK, { at: [s * 0.052, 0.018, 0.105], scale: [0.55, 1.35, 0.6], ink: 0 });
   }
   const closedEyes = closed.mesh(material);
   const openEyes = open.mesh(material);
@@ -50,11 +54,8 @@ function createCurled(material: THREE.Material) {
   const kit = new Kit()
     .ball(0.2, FUR, { scale: [1.3, 0.72, 0.95], at: [0, 0.13, 0] })
     .ball(0.13, FUR, { scale: [1, 0.85, 1.1], at: [-0.17, 0.11, 0.05] });
-  for (const x of [-0.13, -0.03, 0.07]) {
-    kit.ring(0.142, 0.012, STRIPE, { at: [x, 0.13, 0], rot: [0, Math.PI / 2, 0], scale: [1.27, 0.98, 1], ink: 0 }, Math.PI);
-  }
   kit.line([[-0.26, 0.08, 0], [-0.27, 0.06, 0.16], [-0.08, 0.05, 0.24], [0.1, 0.055, 0.23]], 0.036, FUR);
-  kit.ball(0.042, CREAM, { at: [0.11, 0.055, 0.23] });
+  kit.ball(0.042, BLACK, { at: [0.11, 0.055, 0.23] });
   const body = kit.mesh(material);
   const { head, eyes } = createHead(material);
   head.position.set(0.24, 0.13, 0.1);
@@ -77,9 +78,8 @@ function createStanding(material: THREE.Material) {
   const fur = newId();
   const body = new THREE.Group();
   body.position.y = 0.27;
-  const kit = new Kit().add(new THREE.CapsuleGeometry(0.095, 0.24, 8, 16), FUR, { rot: [Math.PI / 2, 0, 0], id: fur });
-  for (const z of [-0.12, -0.03, 0.06]) kit.ring(0.094, 0.009, STRIPE, { at: [0, 0.004, z], ink: 0 }, Math.PI);
-  kit.ball(0.07, CREAM, { at: [0, -0.01, 0.17], scale: [0.9, 1, 0.7], ink: 0.4 });
+  const kit = new Kit().add(new THREE.CapsuleGeometry(0.088, 0.25, 8, 16), FUR, { rot: [Math.PI / 2, 0, 0], id: fur });
+  kit.ball(0.072, FUR, { at: [0, 0.035, 0.16], scale: [0.9, 1.1, 0.9], id: fur });
   body.add(kit.mesh(material));
   const { head, eyes } = createHead(material);
   head.position.set(0, 0.115, 0.235);
@@ -89,13 +89,15 @@ function createStanding(material: THREE.Material) {
 
   const tail = new THREE.Group();
   tail.position.set(0, 0.04, -0.2);
-  tail.add(new Kit().line([[0, 0, 0], [0, 0.09, -0.1], [0, 0.24, -0.12], [0, 0.36, -0.07]], 0.026, FUR, { id: fur }).ball(0.03, CREAM, { at: [0, 0.37, -0.065] }).mesh(material));
+  tail.add(new Kit().line([[0, 0, 0], [0, 0.09, -0.1], [0, 0.25, -0.11], [0, 0.36, -0.05], [0, 0.4, 0.02]], 0.022, FUR, { id: fur }).ball(0.023, BLACK, { at: [0, 0.4, 0.024], scale: [1, 1, 1.4] }).mesh(material));
   body.add(tail);
 
   const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => {
     const leg = new THREE.Group();
     leg.position.set(sx * 0.055, -0.03, sz * 0.14);
-    leg.add(new Kit().add(new THREE.CapsuleGeometry(0.028, 0.17, 5, 10), FUR, { at: [0, -0.11, 0], id: fur }).ball(0.034, CREAM, { at: [0, -0.21, 0.012], scale: [1, 0.7, 1.2] }).mesh(material));
+    const limb = new Kit().add(new THREE.CapsuleGeometry(0.026, 0.17, 5, 10), FUR, { at: [0, -0.11, 0], id: fur }).ball(0.032, BLACK, { at: [0, -0.21, 0.012], scale: [1, 0.7, 1.25], ink: 0.8 });
+    if (sz < 0) limb.ball(0.062, FUR, { at: [sx * 0.012, -0.03, 0.012], scale: [0.62, 1.2, 1.1], id: fur });
+    leg.add(limb.mesh(material));
     body.add(leg);
     return leg;
   });
@@ -103,15 +105,21 @@ function createStanding(material: THREE.Material) {
 
   let stride = 0;
   let swing = 0;
+  let sit = 0;
+  /** How far the back tips up when sitting. */
+  const TIP = 0.78;
   return {
     group,
-    update(time: number, dt: number, speed: number, happy: number) {
+    update(time: number, dt: number, speed: number, happy: number, sitting: boolean) {
+      sit += ((sitting ? 1 : 0) - sit) * (1 - Math.exp(-dt * 6));
       stride += speed * dt * 9;
       swing += ((speed > 0.1 ? Math.min(0.35 + speed * 0.09, 0.75) : 0) - swing) * (1 - Math.exp(-dt * 12));
-      legs.forEach((leg, i) => (leg.rotation.x = Math.sin(stride + (i === 0 || i === 3 ? 0 : Math.PI)) * swing));
-      body.position.y = 0.27 + Math.abs(Math.sin(stride)) * swing * 0.03;
-      tail.rotation.set(-swing * 0.5, 0, Math.sin(time * 2.4) * 0.25);
-      head.rotation.set(-happy * 0.45, Math.sin(time * 0.7) * 0.3 * (1 - swing), Math.sin(time * 9) * 0.12 * happy);
+      legs.forEach((leg, i) => (leg.rotation.x = Math.sin(stride + (i === 0 || i === 3 ? 0 : Math.PI)) * swing + sit * (i < 2 ? TIP + 0.04 : TIP - 1.5)));
+      // Sitting: chest up on straight front legs, haunches on the ground
+      body.rotation.x = -TIP * sit;
+      body.position.y = 0.27 - 0.108 * sit + Math.abs(Math.sin(stride)) * swing * 0.03;
+      tail.rotation.set(-swing * 0.5 + sit * 0.35, 0, Math.sin(time * 2.4) * 0.25);
+      head.rotation.set(-happy * 0.45 + sit * TIP * 0.92, Math.sin(time * 0.7) * 0.3 * (1 - swing), Math.sin(time * 9) * 0.12 * happy);
       eyes(happy < 0.4 && time % 4.3 > 0.13);
     },
   };
@@ -207,7 +215,7 @@ export function createCat(material: THREE.Material, bed: { p: THREE.Vector3; q: 
       curled.group.visible = lying;
       standing.group.visible = !lying;
       curled.update(time);
-      standing.update(time, dt, speed, happy);
+      standing.update(time, dt, speed, happy, state === "following" && still > 1.1 && at.length() > R - 0.03);
 
       heart.visible = happy > 0.05;
       heart.scale.setScalar(Math.max(happy, 0.001));
